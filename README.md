@@ -78,11 +78,11 @@ npm run build
 composer run dev
 ```
 
-Cette commande démarre en même temps le serveur PHP, la file d'attente, les logs et Vite (CSS/JS). L'application est ensuite visible sur http://localhost:8000.
+Cette commande démarre en même temps le serveur PHP, la file d'attente et Vite (CSS/JS). Les logs ne sont pas affichés ici : l'outil Laravel Pail demande l'extension PHP `pcntl`, qui n'existe pas sous Windows. Pour les suivre, ouvrir un second terminal et lancer `Get-Content storage\logs\laravel.log -Wait -Tail 20`. L'application est ensuite visible sur http://localhost:8000.
 
 ## Connexion en local (code SMS)
 
-Aucun SMS n’est vraiment envoyé en développement : le message est écrit dans `storage/logs/laravel.log` (à suivre avec `php artisan pail`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
+Aucun SMS n’est vraiment envoyé en développement : le message est écrit dans `storage/logs/laravel.log` (à suivre en direct dans un second terminal PowerShell avec `Get-Content storage\logs\laravel.log -Wait -Tail 20`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
 
 1. Aller sur http://localhost:8000/inscription
 2. Saisir un nom et un numéro béninois à 10 chiffres (par exemple `01 97 00 00 01`)
