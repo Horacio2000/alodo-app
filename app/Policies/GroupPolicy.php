@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Role;
 use App\Models\Group;
 use App\Models\Mutuelle;
 use App\Models\User;
@@ -34,5 +35,39 @@ class GroupPolicy
         }
 
         return $target === null || $user->owns($target);
+    }
+
+    /** F-05 : ajouter, modifier, désactiver des membres (président et trésorier). */
+    public function manageMembers(User $user, Group $group): bool
+    {
+        return in_array($user->roleIn($group), [Role::President, Role::Tresorier], true);
+    }
+
+    /** F-06 : attribuer un rôle (président seulement). */
+    public function assignRoles(User $user, Group $group): bool
+    {
+        return $user->isPresidentOf($group);
+    }
+
+    /** F-07 : tirer l'ordre des tours (président seulement). */
+    public function manageTurns(User $user, Group $group): bool
+    {
+        return $user->isPresidentOf($group);
+    }
+
+    /** F-09 à F-11 : saisir et annuler des cotisations (trésorier, et président qui a ses droits). */
+    public function recordOperations(User $user, Group $group): bool
+    {
+        return in_array($user->roleIn($group), [Role::President, Role::Tresorier], true);
+    }
+
+    /**
+     * RM-32 / US-05 : la liste des membres et leurs soldes. Les gestionnaires la voient toujours ;
+     * un simple membre seulement si le groupe l'a autorisé (règle balances_visible_to_members).
+     */
+    public function viewMembers(User $user, Group $group): bool
+    {
+        return $this->manageMembers($user, $group)
+            || ($this->view($user, $group) && $group->rule('balances_visible_to_members', false));
     }
 }

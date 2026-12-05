@@ -7,6 +7,7 @@ use App\Enums\GroupType;
 use App\Http\Requests\StoreGroupRequest;
 use App\Models\Group;
 use App\Services\Groups\GroupService;
+use App\Services\Ledger\MemberLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,13 +33,30 @@ class GroupController extends Controller
         return redirect()->route('groups.show', $group)->with('status', 'Groupe créé. Vous en êtes le président.');
     }
 
-    public function show(Request $request, Group $group): View
+    public function show(Request $request, Group $group, MemberLedger $ledger): View
     {
         Gate::authorize('view', $group);
 
         $user = $request->user();
+        $canViewMembers = $user->can('viewMembers', $group);
+
+        // Tableau de bord du groupe (F-15, version simple) : chaque membre et son solde calculé.
+        $members = $canViewMembers
+            ? $group->memberships()->with('user')->get()
+                ->sortBy([['active', 'desc'], ['user.name', 'asc']])
+                ->map(fn ($m) => ['membership' => $m, 'balance' => $ledger->balance($m)])
+            : collect();
+
+        $cycle = $group->currentCycle();
 
         return view('groups.show', [
+            'members' => $members,
+            'canViewMembers' => $canViewMembers,
+            'canManageMembers' => $user->can('manageMembers', $group),
+            'canManageTurns' => $user->can('manageTurns', $group),
+            'canRecord' => $user->can('recordOperations', $group),
+            'myMembership' => $group->memberships()->where('user_id', $user->id)->first(),
+            'nextTurn' => $cycle?->turns()->whereNull('paid_out_at')->where('due_on', '>=', today())->with('membership.user')->first(),
             'group' => $group->load('mutuelle'),
             'role' => $user->roleIn($group),
             'canChangeMutuelle' => $user->can('changeMutuelle', [$group, null]),

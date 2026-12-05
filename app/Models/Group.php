@@ -44,6 +44,27 @@ class Group extends Model
         return $this->hasMany(Membership::class);
     }
 
+    public function activeMemberships(): HasMany
+    {
+        return $this->memberships()->where('active', true);
+    }
+
+    public function cycles(): HasMany
+    {
+        return $this->hasMany(Cycle::class)->orderBy('number');
+    }
+
+    /** Le cycle en cours (non clôturé), ou null si les tours n'ont pas encore été tirés. */
+    public function currentCycle(): ?Cycle
+    {
+        return $this->cycles()->whereNull('closed_at')->latest('number')->first();
+    }
+
+    public function operations(): HasMany
+    {
+        return $this->hasMany(Operation::class);
+    }
+
     /** L'adhésion du président du groupe (il y en a une seule à la création). */
     public function president(): ?User
     {
