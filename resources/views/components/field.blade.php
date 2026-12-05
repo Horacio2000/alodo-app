@@ -1,22 +1,26 @@
 {{--
-    Un champ de formulaire avec son libellé et son message d'erreur.
-    Exemple : <x-field name="name" label="Votre nom" :value="old('name')" required />
+    Champ de formulaire (Figma : « Champ de formulaire », type Texte).
+    Exemple : <x-field name="name" label="Votre nom" :value="old('name')" placeholder="Ex. Afi Houngbo" required />
 --}}
 @props(['name', 'label', 'type' => 'text', 'value' => null, 'hint' => null])
-<div class="space-y-1">
-    <label for="{{ $name }}" class="block font-medium">{{ $label }}</label>
+<div class="space-y-2">
+    <label for="{{ $attributes->get('id', $name) }}" class="etiquette-champ">{{ $label }}</label>
     <input
-        id="{{ $name }}"
+        id="{{ $attributes->get('id', $name) }}"
         name="{{ $name }}"
         type="{{ $type }}"
         @if ($type !== 'file') value="{{ $value }}" @endif
-        {{ $attributes->merge(['class' => 'block min-h-12 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-rouge focus:ring-rouge']) }}
-        @error($name) aria-invalid="true" @enderror
+        {{ $attributes->except('id')->class([
+            'champ',
+            'py-3 file:mr-3 file:rounded-full file:border-0 file:bg-brume file:px-4 file:py-2 file:font-semibold' => $type === 'file',
+            'border-rouge-texte' => $errors->has($name),
+        ]) }}
+        @error($name) aria-invalid="true" aria-describedby="{{ $name }}-erreur" @enderror
     >
     @if ($hint)
-        <p class="text-sm text-gray-600">{{ $hint }}</p>
+        <p class="text-sm text-encre-doux">{{ $hint }}</p>
     @endif
     @error($name)
-        <p class="text-sm text-red-700">{{ $message }}</p>
+        <p id="{{ $name }}-erreur" class="text-sm text-rouge-texte">{{ $message }}</p>
     @enderror
 </div>

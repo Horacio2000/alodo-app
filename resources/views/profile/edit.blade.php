@@ -1,14 +1,14 @@
 <x-layout title="Mon profil">
-    <h1 class="mb-6 text-2xl font-bold">Mon profil</h1>
+    <h1 class="mb-6 text-2xl md:text-[28px]">Mon profil</h1>
 
     {{-- enctype="multipart/form-data" est obligatoire pour envoyer un fichier (la photo). --}}
-    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-4 rounded-xl bg-white p-5 shadow-sm">
+    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-4 carte">
         @csrf
         @method('PUT')
 
         <div class="flex items-center gap-4">
             <x-avatar :user="$user" size="lg" />
-            <div class="text-sm text-gray-700">
+            <div class="text-sm text-encre-doux">
                 <p>{{ $user->displayPhone() }}</p>
                 <p>Votre nom et votre photo apparaissent sur vos Mutuelles.</p>
             </div>
