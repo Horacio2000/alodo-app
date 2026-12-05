@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+
+/** Une ligne du journal des actions (F-20). Ce journal ne se modifie pas. */
+#[Fillable(['group_id', 'user_id', 'action', 'details'])]
+class AuditLog extends Model
+{
+    // Une ligne du journal n'est jamais modifiée : pas de colonne updated_at.
+    const UPDATED_AT = null;
+
+    protected function casts(): array
+    {
+        return [
+            'details' => 'array',
+            'created_at' => 'datetime',
+        ];
+    }
+}
