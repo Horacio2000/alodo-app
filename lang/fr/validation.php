@@ -5,6 +5,11 @@
  * Seules les règles utilisées par Alodo sont traduites ; on complétera au besoin.
  */
 return [
+    'array' => 'Le champ :attribute doit être une liste.',
+    'before_or_equal' => 'Le champ :attribute doit être une date antérieure ou égale à :date.',
+    'in' => 'La valeur choisie pour :attribute n\x27est pas valide.',
+    'required_if' => 'Le champ :attribute est obligatoire.',
+    'uuid' => 'Le champ :attribute n\x27est pas valide.',
     'after_or_equal' => 'Le champ :attribute doit être une date postérieure ou égale au :date.',
     'boolean' => 'Le champ :attribute doit être vrai ou faux.',
     'date' => 'Le champ :attribute n\'est pas une date valide.',

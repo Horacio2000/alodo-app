@@ -98,6 +98,10 @@ Aucun SMS n’est vraiment envoyé en développement : le message est écrit dan
 | Créer et gérer une Mutuelle | `/mutuelles/nouvelle`, `/mutuelles/{id}` | F-26, RM-29 à RM-33 |
 | Page publique d’une Mutuelle | `/m/{slug}` | RM-32 |
 | Créer un groupe, le rattacher à une Mutuelle | `/groupes/nouveau`, `/groupes/{id}` | F-03 (simple), RM-17 à RM-19, RM-30 |
+| Membres : ajout, mains, rôle, désactivation, lien WhatsApp | `/groupes/{id}/membres/...` | F-05, F-06, US-02 |
+| Ordre des tours (tirage ou manuel) et calendrier | `/groupes/{id}/tours` | F-07, RM-05, RM-07 |
+| Encaisser une cotisation (complète, partielle, avance), reçu WhatsApp, annulation | `/groupes/{id}/cotisations/nouvelle` | F-09 à F-11, F-17, RM-01 à RM-04 |
+| Espace membre par lien personnel | `/a/{jeton}` | F-16, US-05 |
 
 ## Lancer les tests
 

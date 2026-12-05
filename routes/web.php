@@ -3,12 +3,16 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerifyCodeController;
+use App\Http\Controllers\ContributionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupMutuelleController;
+use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MemberSpaceController;
 use App\Http\Controllers\MutuelleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMutuelleController;
+use App\Http\Controllers\TurnController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -16,6 +20,9 @@ Route::view('/', 'welcome')->name('home');
 // Pages publiques d'une Mutuelle (RM-32) : accessibles sans compte.
 Route::get('/m/{mutuelle:slug}', [PublicMutuelleController::class, 'show'])->name('mutuelles.public');
 Route::get('/m/{mutuelle:slug}/reglement.pdf', [PublicMutuelleController::class, 'rulesPdf'])->name('mutuelles.public.rules');
+
+// Espace membre par lien personnel (F-16) : le jeton du lien sert de clé, sans mot de passe.
+Route::get('/a/{token}', [MemberSpaceController::class, 'show'])->middleware('throttle:30,1')->name('member-space.show');
 
 // Inscription et connexion : réservées aux visiteurs non connectés ("guest").
 // "throttle:10,1" = 10 envois de formulaire par minute au maximum (contre les robots).
@@ -46,4 +53,24 @@ Route::middleware('auth')->group(function () {
     Route::post('/groupes', [GroupController::class, 'store'])->name('groups.store');
     Route::get('/groupes/{group}', [GroupController::class, 'show'])->name('groups.show');
     Route::put('/groupes/{group}/mutuelle', [GroupMutuelleController::class, 'update'])->name('groups.mutuelle.update');
+    // Tout ce qui est "dans" un groupe. scopeBindings() vérifie que le membre ou l'opération
+    // de l'adresse appartient bien à CE groupe : /groupes/1/membres/57 renvoie 404 si
+    // l'adhésion 57 est dans un autre groupe (cloisonnement, specs section 6).
+    Route::scopeBindings()->prefix('/groupes/{group}')->group(function () {
+        Route::get('/membres/nouveau', [MemberController::class, 'create'])->name('members.create');
+        Route::post('/membres', [MemberController::class, 'store'])->name('members.store');
+        Route::get('/membres/{membership}', [MemberController::class, 'show'])->name('members.show');
+        Route::put('/membres/{membership}', [MemberController::class, 'update'])->name('members.update');
+        Route::patch('/membres/{membership}/statut', [MemberController::class, 'toggleActive'])->name('members.toggle');
+        Route::post('/membres/{membership}/lien', [MemberController::class, 'sendLink'])->name('members.link.send');
+        Route::delete('/membres/{membership}/lien', [MemberController::class, 'revokeLink'])->name('members.link.revoke');
+
+        Route::get('/tours', [TurnController::class, 'edit'])->name('turns.edit');
+        Route::post('/tours', [TurnController::class, 'store'])->name('turns.store');
+
+        Route::get('/cotisations/nouvelle', [ContributionController::class, 'create'])->name('contributions.create');
+        Route::post('/cotisations', [ContributionController::class, 'store'])->name('contributions.store');
+        Route::get('/operations/{operation}/recu', [ContributionController::class, 'receipt'])->name('operations.receipt');
+        Route::post('/operations/{operation}/annulation', [ContributionController::class, 'cancel'])->name('operations.cancel');
+    });
 });
