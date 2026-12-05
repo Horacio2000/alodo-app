@@ -16,13 +16,13 @@
         <img src="{{ $mutuelle->bannerUrl() }}" alt="" class="mb-4 w-full rounded-xl">
     @endif
 
-    <h1 class="mb-3 text-2xl font-bold">{{ $mutuelle->name }}</h1>
+    <h1 class="mb-3 text-2xl md:text-[28px]">{{ $mutuelle->name }}</h1>
 
     <div class="mb-6 flex items-center gap-3">
         <x-avatar :user="$owner" />
         <div>
             <p class="font-semibold">{{ $owner->name }}</p>
-            <p class="text-sm text-gray-600">Responsable</p>
+            <p class="text-sm text-encre-doux">Responsable</p>
         </div>
     </div>
 
@@ -31,18 +31,18 @@
     @endif
 
     <section class="mb-6">
-        <h2 class="mb-3 text-xl font-semibold">Groupes</h2>
+        <h2 class="mb-3 text-xl">Groupes</h2>
         @forelse ($groups as $group)
-            <article class="mb-3 rounded-xl bg-white p-4 shadow-sm">
+            <article class="mb-3 carte p-4">
                 <h3 class="font-semibold">{{ $group->name }}</h3>
                 <dl class="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-                    <dt class="text-gray-600">Type</dt>
+                    <dt class="text-encre-doux">Type</dt>
                     <dd>{{ $group->type->label() }}</dd>
-                    <dt class="text-gray-600">Cotisation</dt>
+                    <dt class="text-encre-doux">Cotisation</dt>
                     <dd>{{ \App\Support\Fcfa::format($group->amount_fcfa) }}, {{ mb_strtolower($group->frequency->label()) }}</dd>
-                    <dt class="text-gray-600">Début</dt>
+                    <dt class="text-encre-doux">Début</dt>
                     <dd>{{ $group->starts_on->translatedFormat('j F Y') }}</dd>
-                    <dt class="text-gray-600">Pénalité de retard</dt>
+                    <dt class="text-encre-doux">Pénalité de retard</dt>
                     <dd>
                         @if ($group->rule('penalty_fcfa', 0) > 0)
                             {{ \App\Support\Fcfa::format($group->rule('penalty_fcfa')) }} après {{ $group->rule('grace_days') }} jour(s)
@@ -50,23 +50,23 @@
                             Aucune
                         @endif
                     </dd>
-                    <dt class="text-gray-600">Commission du responsable</dt>
+                    <dt class="text-encre-doux">Commission du responsable</dt>
                     <dd>{{ $group->rule('commission.enabled') ? 'Oui, détaillée dans les règles du groupe' : 'Aucune' }}</dd>
                 </dl>
             </article>
         @empty
-            <p class="rounded-xl bg-white p-4 text-gray-700 shadow-sm">Aucun groupe pour le moment.</p>
+            <p class="carte p-4 text-encre-doux">Aucun groupe pour le moment.</p>
         @endforelse
     </section>
 
     @if ($mutuelle->hasRules())
-        <section class="rounded-xl bg-white p-5 shadow-sm">
-            <h2 class="mb-3 text-xl font-semibold">Règlement</h2>
+        <section class="carte">
+            <h2 class="mb-3 text-xl">Règlement</h2>
             @if ($mutuelle->rules_text)
                 <div class="mb-4 whitespace-pre-line text-sm">{{ $mutuelle->rules_text }}</div>
             @endif
             @if ($mutuelle->rules_pdf_path)
-                <a href="{{ route('mutuelles.public.rules', $mutuelle->slug) }}" class="inline-flex min-h-12 items-center rounded-lg border border-encre px-4 font-semibold">
+                <a href="{{ route('mutuelles.public.rules', $mutuelle->slug) }}" class="btn btn-contour btn-compact">
                     Télécharger le règlement (PDF)
                 </a>
             @endif

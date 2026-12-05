@@ -1,83 +1,118 @@
+{{-- Tableau du groupe (Figma : « Téléphone / Tableau du groupe »). --}}
+@php
+    $activeRows = $members->where('membership.active', true);
+    $upToDate = $activeRows->filter(fn ($row) => ! $row['balance']->isLate())->count();
+@endphp
 <x-layout :title="$group->name">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold">{{ $group->name }}</h1>
-        <span class="rounded-full bg-white px-3 py-1 text-sm shadow-sm">Mon rôle : {{ $role->label() }}</span>
+    <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl md:text-[28px]">{{ $group->name }}</h1>
+            <p class="text-encre-doux">
+                {{ $group->activeMemberships()->count() }} membres · {{ \App\Support\Fcfa::format($group->amount_fcfa) }} {{ mb_strtolower($group->frequency->label()) }}
+            </p>
+        </div>
+        <span class="pastille pastille-neutre">Mon rôle : {{ $role->label() }}</span>
     </div>
 
-    {{-- Action principale du trésorier, en haut et bien visible (NF-15). --}}
-    @if ($canRecord)
-        <a href="{{ route('contributions.create', $group) }}"
-           class="mb-6 flex min-h-14 w-full items-center justify-center rounded-xl bg-rouge text-lg font-semibold text-white hover:bg-rouge-fonce">
-            Encaisser une cotisation
-        </a>
-    @endif
+    {{-- Carte sombre : le tour en cours, la cagnotte et qui est à jour. --}}
+    <section class="mb-5 rounded-2xl bg-encre p-5 text-white">
+        @if ($nextTurn)
+            <p class="surtitre text-white/60">Tour {{ $nextTurn->position }} sur {{ $turnsCount }}</p>
+        @else
+            <p class="surtitre text-white/60">Cagnotte d'un tour</p>
+        @endif
+        <p class="mt-2 font-display text-4xl font-medium">{{ \App\Support\Fcfa::format($potFcfa) }}</p>
+        @if ($nextTurn)
+            <p class="mt-2 flex items-center gap-2 text-white/80">
+                <span class="size-2 shrink-0 rounded-full bg-rouge" aria-hidden="true"></span>
+                C'est le tour de {{ $nextTurn->membership->user->name }} · {{ $nextTurn->due_on->translatedFormat('l j F') }}
+            </p>
+        @elseif ($group->type === \App\Enums\GroupType::Rotative)
+            <p class="mt-2 text-white/80">L'ordre des tours n'est pas encore tiré.</p>
+        @endif
 
-    @if ($nextTurn)
-        <section class="mb-6 rounded-xl bg-encre p-5 text-white">
-            <p class="text-sm opacity-80">Prochain tour</p>
-            <p class="text-lg font-semibold">{{ $nextTurn->membership->user->name }} · {{ $nextTurn->due_on->translatedFormat('j F Y') }}</p>
-        </section>
-    @endif
+        @if ($canViewMembers && $activeRows->isNotEmpty())
+            <div class="mt-5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar"
+                 aria-valuemin="0" aria-valuemax="{{ $activeRows->count() }}" aria-valuenow="{{ $upToDate }}">
+                <div class="h-full rounded-full bg-[#3FA37F]" style="width: {{ round($upToDate / $activeRows->count() * 100) }}%"></div>
+            </div>
+            <p class="mt-2 text-sm text-white/70">{{ $upToDate }} sur {{ $activeRows->count() }} sont à jour</p>
+        @endif
+    </section>
 
-    {{-- Membres et soldes (F-15). --}}
+    {{-- Membres et soldes (F-15), dans une seule carte comme la maquette. --}}
     @if ($canViewMembers)
-        <section class="mb-6">
+        <section class="mb-5">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <h2 class="text-xl font-semibold">Membres ({{ $members->where('membership.active', true)->count() }})</h2>
+                <h2 class="text-xl">Membres</h2>
                 <div class="flex gap-2">
                     @if ($canManageTurns && $group->type === \App\Enums\GroupType::Rotative)
-                        <a href="{{ route('turns.edit', $group) }}" class="inline-flex min-h-12 items-center rounded-lg border border-encre px-4 font-semibold">Tours</a>
+                        <a href="{{ route('turns.edit', $group) }}" class="btn btn-contour btn-compact">Tours</a>
                     @endif
                     @if ($canManageMembers)
-                        <a href="{{ route('members.create', $group) }}" class="inline-flex min-h-12 items-center rounded-lg bg-rouge px-4 font-semibold text-white hover:bg-rouge-fonce">+ Membre</a>
+                        <a href="{{ route('members.create', $group) }}" class="btn btn-sombre btn-compact">+ Membre</a>
                     @endif
                 </div>
             </div>
 
-            @forelse ($members as $row)
-                @php($m = $row['membership'])
-                <a href="{{ route('members.show', [$group, $m]) }}"
-                   class="mb-2 flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow-sm hover:ring-2 hover:ring-rouge {{ $m->active ? '' : 'opacity-50' }}">
-                    <div>
-                        <p class="font-semibold">
-                            {{ $m->user->name }}
-                            @if ($m->shares > 1) <span class="text-sm font-normal text-gray-600">· {{ $m->shares }} mains</span> @endif
-                        </p>
-                        <p class="text-sm text-gray-600">{{ $m->role->label() }}{{ $m->active ? '' : ' · désactivé' }}</p>
-                    </div>
-                    <span @class([
-                        'rounded-full px-3 py-1 text-sm font-medium',
-                        'bg-red-100 text-red-800' => $row['balance']->isLate(),
-                        'bg-green-100 text-green-800' => ! $row['balance']->isLate(),
-                    ])>{{ $row['balance']->summary() }}</span>
-                </a>
-            @empty
-                <p class="rounded-xl bg-white p-4 text-gray-700 shadow-sm">Aucun membre.</p>
-            @endforelse
+            @if ($members->isEmpty())
+                <p class="carte p-4 text-encre-doux">Aucun membre.</p>
+            @else
+                <ul class="divide-y divide-bordure rounded-2xl border border-bordure bg-white">
+                    @foreach ($members as $row)
+                        @php($m = $row['membership'])
+                        <li>
+                            <a href="{{ route('members.show', [$group, $m]) }}"
+                               class="flex items-center gap-3 px-4 py-3 hover:bg-brume {{ $m->active ? '' : 'opacity-50' }}">
+                                <x-avatar :user="$m->user" />
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate font-semibold">
+                                        {{ $m->user->name }}
+                                        @if ($m->shares > 1) <span class="text-sm font-normal text-encre-doux">· {{ $m->shares }} mains</span> @endif
+                                    </p>
+                                    <p class="text-sm text-encre-doux">{{ $row['balance']->summary() }}{{ $m->active ? '' : ' · désactivé' }}</p>
+                                </div>
+                                <span @class(['pastille', 'pastille-retard' => $row['balance']->isLate(), 'pastille-ok' => ! $row['balance']->isLate()])>
+                                    {{ $row['balance']->isLate() ? 'En retard' : 'Payé' }}
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </section>
     @elseif ($myMembership)
-        <a href="{{ route('members.show', [$group, $myMembership]) }}" class="mb-6 block rounded-xl bg-white p-4 font-semibold shadow-sm">Voir mon solde et mes paiements</a>
+        <a href="{{ route('members.show', [$group, $myMembership]) }}" class="carte mb-5 flex items-center justify-between p-4 font-semibold hover:border-encre">
+            Voir mon solde et mes paiements <x-arrow />
+        </a>
     @endif
 
-    <section class="mb-6 rounded-xl bg-white p-5 shadow-sm">
+    {{-- Action principale du trésorier (NF-15). --}}
+    @if ($canRecord)
+        <a href="{{ route('contributions.create', $group) }}" class="btn btn-primaire mb-6 w-full">
+            Enregistrer une cotisation <x-arrow />
+        </a>
+    @endif
+
+    <section class="mb-6 carte">
         <h2 class="mb-3 font-semibold">Règles du groupe</h2>
         <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt class="text-gray-600">Modèle</dt>
+            <dt class="text-encre-doux">Modèle</dt>
             <dd>{{ $group->type->label() }}</dd>
-            <dt class="text-gray-600">Cotisation</dt>
+            <dt class="text-encre-doux">Cotisation</dt>
             <dd>{{ \App\Support\Fcfa::format($group->amount_fcfa) }} par main, {{ mb_strtolower($group->frequency->label()) }}</dd>
-            <dt class="text-gray-600">Début</dt>
+            <dt class="text-encre-doux">Début</dt>
             <dd>{{ $group->starts_on->translatedFormat('j F Y') }}</dd>
-            <dt class="text-gray-600">Pénalité de retard</dt>
+            <dt class="text-encre-doux">Pénalité de retard</dt>
             <dd>{{ $group->rule('penalty_fcfa', 0) > 0 ? \App\Support\Fcfa::format($group->rule('penalty_fcfa')).' après '.$group->rule('grace_days').' jour(s)' : 'Aucune' }}</dd>
-            <dt class="text-gray-600">Caisse sociale</dt>
+            <dt class="text-encre-doux">Caisse sociale</dt>
             <dd>{{ $group->rule('social_fund_enabled') ? 'Oui' : 'Non' }}</dd>
-            <dt class="text-gray-600">Commission</dt>
+            <dt class="text-encre-doux">Commission</dt>
             <dd>{{ $group->rule('commission.enabled') ? 'Oui' : 'Aucune' }}</dd>
         </dl>
     </section>
 
-    <section class="rounded-xl bg-white p-5 shadow-sm">
+    <section class="carte">
         <h2 class="mb-3 font-semibold">Mutuelle</h2>
         <p class="mb-3">
             @if ($group->mutuelle)
@@ -93,7 +128,7 @@
                 @csrf
                 @method('PUT')
                 <label for="mutuelle_id" class="sr-only">Mutuelle</label>
-                <select id="mutuelle_id" name="mutuelle_id" class="min-h-12 flex-1 rounded-lg border border-gray-300 bg-white px-3">
+                <select id="mutuelle_id" name="mutuelle_id" class="champ sm:flex-1">
                     <option value="">Aucune Mutuelle</option>
                     @foreach ($mutuelles as $mutuelle)
                         <option value="{{ $mutuelle->id }}" @selected($group->mutuelle_id === $mutuelle->id)>{{ $mutuelle->name }}</option>
@@ -102,7 +137,7 @@
                 <x-button>Enregistrer</x-button>
             </form>
         @elseif ($canChangeMutuelle)
-            <a href="{{ route('mutuelles.create') }}" class="font-semibold text-rouge underline">Créer une Mutuelle</a>
+            <a href="{{ route('mutuelles.create') }}" class="lien">Créer une Mutuelle</a>
         @endif
     </section>
 </x-layout>

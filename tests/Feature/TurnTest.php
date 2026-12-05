@@ -6,6 +6,7 @@ use App\Enums\GroupType;
 use App\Enums\Role;
 use App\Models\Group;
 use App\Models\User;
+use App\Support\Fcfa;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,6 +47,21 @@ class TurnTest extends TestCase
             ['2026-02-05', '2026-03-05', '2026-04-05', '2026-05-05'],
             $turns->map(fn ($t) => $t->due_on->toDateString())->all(),
         );
+    }
+
+    public function test_le_tableau_du_groupe_montre_le_tour_et_la_cagnotte(): void
+    {
+        $this->actingAs($this->president)->post("/groupes/{$this->group->id}/tours", ['mode' => 'tirage']);
+        $this->travelTo('2026-02-10');
+
+        // 4 mains actives × cotisation = cagnotte d'un tour. Le 1er tour (5 février) est passé, on est au 2e.
+        $pot = Fcfa::format($this->group->amount_fcfa * 4);
+        $this->actingAs($this->president)->get("/groupes/{$this->group->id}")
+            ->assertOk()
+            ->assertSee('Tour 2 sur 4')
+            ->assertSee($pot)
+            ->assertSee('En retard')
+            ->assertSee('0 sur 3 sont à jour');
     }
 
     public function test_ordre_manuel(): void

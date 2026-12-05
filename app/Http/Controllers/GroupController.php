@@ -57,6 +57,9 @@ class GroupController extends Controller
             'canRecord' => $user->can('recordOperations', $group),
             'myMembership' => $group->memberships()->where('user_id', $user->id)->first(),
             'nextTurn' => $cycle?->turns()->whereNull('paid_out_at')->where('due_on', '>=', today())->with('membership.user')->first(),
+            'turnsCount' => $cycle?->turns()->count() ?? 0,
+            // Cagnotte d'un tour : cotisation × nombre total de mains actives.
+            'potFcfa' => $group->amount_fcfa * (int) $group->activeMemberships()->sum('shares'),
             'group' => $group->load('mutuelle'),
             'role' => $user->roleIn($group),
             'canChangeMutuelle' => $user->can('changeMutuelle', [$group, null]),

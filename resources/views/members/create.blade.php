@@ -1,8 +1,8 @@
 <x-layout title="Ajouter un membre">
-    <p class="mb-1 text-sm"><a href="{{ route('groups.show', $group) }}" class="underline">{{ $group->name }}</a></p>
-    <h1 class="mb-6 text-2xl font-bold">Ajouter un membre</h1>
+    <p class="mb-1 text-sm"><a href="{{ route('groups.show', $group) }}" class="font-medium text-encre-doux hover:text-encre">← {{ $group->name }}</a></p>
+    <h1 class="mb-6 text-2xl md:text-[28px]">Ajouter un membre</h1>
 
-    <form method="POST" action="{{ route('members.store', $group) }}" class="space-y-4 rounded-xl bg-white p-5 shadow-sm">
+    <form method="POST" action="{{ route('members.store', $group) }}" class="space-y-4 carte">
         @csrf
         <x-field name="name" label="Nom" :value="old('name')" required />
         <x-field name="phone" label="Numéro de téléphone" type="tel" :value="old('phone')"
