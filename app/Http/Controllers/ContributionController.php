@@ -10,7 +10,7 @@ use App\Models\Membership;
 use App\Models\Operation;
 use App\Services\Ledger\ContributionService;
 use App\Services\Ledger\MemberLedger;
-use App\Support\Fcfa;
+use App\Services\Receipts\ReceiptText;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,23 +60,19 @@ class ContributionController extends Controller
     }
 
     /** Le reçu, avec le message WhatsApp pré-rempli (F-17). */
-    public function receipt(Group $group, Operation $operation, MemberLedger $ledger): View
+    public function receipt(Group $group, Operation $operation, MemberLedger $ledger, ReceiptText $receipts): View
     {
         Gate::authorize('recordOperations', $group);
         abort_unless($operation->type === OperationType::Cotisation, 404);
 
         $membership = $operation->membership->load('user');
-        $allocation = $ledger->allocation($operation);
-        $balance = $ledger->balance($membership);
-        $supplement = $ledger->supplementOf($operation);
-        $text = $this->receiptText($group, $operation, $supplement, $allocation, $balance->summary());
+        $text = $receipts->contribution($operation);
 
         return view('contributions.receipt', [
             'group' => $group,
             'operation' => $operation,
             'membership' => $membership,
-            'allocation' => $allocation,
-            'balance' => $balance,
+            'balance' => $ledger->balance($membership),
             'text' => $text,
             'whatsappUrl' => WhatsApp::link($membership->user->phone, $text),
             'cancelled' => $operation->isCancelled(),
@@ -106,30 +102,5 @@ class ContributionController extends Controller
 
         // En retard : on propose le retard ; sinon le reste de la prochaine échéance.
         return $balance->late() > 0 ? $balance->late() : $balance->perPeriod - $balance->paidOnNext;
-    }
-
-    private function receiptText(Group $group, Operation $operation, int $supplement, array $allocation, string $balanceSummary): string
-    {
-        $name = $operation->membership->user->name;
-        $lines = [
-            "Reçu {$group->name}",
-            "{$name} a payé ".Fcfa::format($operation->amount_fcfa + $supplement).' le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().').',
-        ];
-        if ($supplement > 0) {
-            // RM-26 : quand tous les membres paient la commission, le reçu détaille le supplément.
-            $lines[] = 'Dont cotisation : '.Fcfa::format($operation->amount_fcfa).', supplément commission du responsable : '.Fcfa::format($supplement).'.';
-        }
-
-        if ($allocation['completed'] !== []) {
-            $dates = collect($allocation['completed'])->map(fn ($d) => $d->format('d/m/Y'))->implode(', ');
-            $lines[] = "Échéance(s) réglée(s) : {$dates}.";
-        }
-        if ($allocation['partial'] !== null) {
-            $lines[] = 'Échéance du '.$allocation['partial']['due_on']->format('d/m/Y').' : reste '.Fcfa::format($allocation['partial']['remaining']).'.';
-        }
-        $lines[] = "Situation : {$balanceSummary}.";
-        $lines[] = 'Reçu n° '.$operation->id;
-
-        return implode("\n", $lines);
     }
 }

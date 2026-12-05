@@ -6,6 +6,8 @@
 @use('App\Enums\OperationType')
 @php
     $canRecord = $canRecord ?? false;
+    // Espace membre : fonction qui donne l'adresse du reçu (sinon, pas de lien).
+    $receiptUrl = $receiptUrl ?? null;
     $shown = $operations->whereIn('type', [OperationType::Cotisation, OperationType::Versement, OperationType::Commission]);
 @endphp
 <ul class="divide-y divide-bordure rounded-2xl border border-bordure bg-white">
@@ -33,6 +35,8 @@
                     <a href="{{ route('operations.receipt', [$group, $op]) }}" class="text-sm lien">Reçu</a>
                 @elseif ($canRecord && $op->type === OperationType::Versement)
                     <a href="{{ route('payouts.receipt', [$group, $op]) }}" class="text-sm lien">Reçu</a>
+                @elseif ($receiptUrl && $op->type !== OperationType::Commission)
+                    <a href="{{ $receiptUrl($op) }}" class="text-sm lien">Reçu</a>
                 @endif
             </div>
             @if ($op->reversal)

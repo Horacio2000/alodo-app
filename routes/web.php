@@ -14,6 +14,7 @@ use App\Http\Controllers\MutuelleController;
 use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMutuelleController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TurnController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ Route::get('/m/{mutuelle:slug}/reglement.pdf', [PublicMutuelleController::class,
 
 // Espace membre par lien personnel (F-16) : le jeton du lien sert de clé, sans mot de passe.
 Route::get('/a/{token}', [MemberSpaceController::class, 'show'])->middleware('throttle:30,1')->name('member-space.show');
+Route::get('/a/{token}/recus/{operation}', [MemberSpaceController::class, 'receipt'])->middleware('throttle:30,1')->whereNumber('operation')->name('member-space.receipt');
 
 // Inscription et connexion : réservées aux visiteurs non connectés ("guest").
 // "throttle:10,1" = 10 envois de formulaire par minute au maximum (contre les robots).
@@ -78,6 +80,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/versement', [PayoutController::class, 'create'])->name('payouts.create');
         Route::post('/versement', [PayoutController::class, 'store'])->name('payouts.store');
         Route::get('/versements/{operation}', [PayoutController::class, 'receipt'])->name('payouts.receipt');
+
+        Route::get('/bilan', [ReportController::class, 'show'])->name('reports.show');
+        Route::get('/bilan.pdf', [ReportController::class, 'pdf'])->name('reports.pdf');
 
         Route::get('/commission', [CommissionController::class, 'edit'])->name('commission.edit');
         Route::put('/commission', [CommissionController::class, 'update'])->name('commission.update');

@@ -53,7 +53,10 @@
         <section class="mb-5">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-xl">Membres</h2>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
+                    @can('exportReport', $group)
+                        <a href="{{ route('reports.show', $group) }}" class="btn btn-contour btn-compact">Bilan</a>
+                    @endcan
                     @if ($canManageTurns && $group->type === \App\Enums\GroupType::Rotative)
                         <a href="{{ route('turns.edit', $group) }}" class="btn btn-contour btn-compact">Tours</a>
                     @endif
