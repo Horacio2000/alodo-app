@@ -20,8 +20,10 @@ class MemberLedger
 
     public function balance(Membership $membership, ?CarbonInterface $today = null): Balance
     {
+        // Avec une date passée (bilan d'une période), on ne compte que les paiements faits jusqu'à elle.
+        $until = $today;
         $today ??= now();
-        $paid = $this->paid($membership);
+        $paid = $this->paid($membership, until: $until);
         $limit = $this->periodLimit($membership);
         $dates = $this->dueDates($membership, $paid);
 
@@ -31,10 +33,11 @@ class MemberLedger
     }
 
     /** Total payé pour les échéances (cotisations + suppléments), hors opérations annulées. */
-    public function paid(Membership $membership, ?int $beforeOperationId = null): int
+    public function paid(Membership $membership, ?int $beforeOperationId = null, ?CarbonInterface $until = null): int
     {
         return (int) $membership->validPayments()
             ->when($beforeOperationId, fn ($q) => $q->where('id', '<', $beforeOperationId))
+            ->when($until, fn ($q) => $q->whereDate('paid_on', '<=', $until->toDateString()))
             ->sum('amount_fcfa');
     }
 

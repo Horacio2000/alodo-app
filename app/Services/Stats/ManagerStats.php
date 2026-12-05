@@ -128,7 +128,7 @@ class ManagerStats
             'late_members' => $lateMembers,
             'late_amount' => $lateAmount,
             'collected_total' => (int) (clone $collected)->sum('amount_fcfa'),
-            'collected_month' => (int) (clone $collected)->whereBetween('paid_on', [$today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString()])->sum('amount_fcfa'),
+            'collected_month' => (int) (clone $collected)->whereDate('paid_on', '>=', $today->startOfMonth()->toDateString())->whereDate('paid_on', '<=', $today->endOfMonth()->toDateString())->sum('amount_fcfa'),
         ];
     }
 }

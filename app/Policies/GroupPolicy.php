@@ -64,6 +64,12 @@ class GroupPolicy
         return $user->isPresidentOf($group);
     }
 
+    /** F-19 : exporter le bilan (président et trésorier). */
+    public function exportReport(User $user, Group $group): bool
+    {
+        return in_array($user->roleIn($group), [Role::President, Role::Tresorier], true);
+    }
+
     /** F-09 à F-11 : saisir et annuler des cotisations (trésorier, et président qui a ses droits). */
     public function recordOperations(User $user, Group $group): bool
     {

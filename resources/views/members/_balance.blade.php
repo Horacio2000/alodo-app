@@ -24,7 +24,7 @@
     </dl>
 </section>
 
-@if ($turns->isNotEmpty())
+@if (empty($hideTurns) && $turns->isNotEmpty())
     <section class="mb-6 carte">
         <h2 class="mb-2 font-semibold">{{ $turns->count() > 1 ? 'Mes tours' : 'Mon tour' }}</h2>
         <ul class="space-y-2">

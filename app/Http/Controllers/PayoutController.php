@@ -6,8 +6,8 @@ use App\Enums\OperationType;
 use App\Enums\PaymentMethod;
 use App\Models\Group;
 use App\Models\Operation;
+use App\Services\Receipts\ReceiptText;
 use App\Services\Turns\PayoutService;
-use App\Support\Fcfa;
 use App\Support\WhatsApp;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -60,26 +60,12 @@ class PayoutController extends Controller
         return redirect()->route('payouts.receipt', [$group, $payout])->with('status', 'Versement enregistré. Le tour suivant commence.');
     }
 
-    public function receipt(Group $group, Operation $operation, PayoutService $payouts): View
+    public function receipt(Group $group, Operation $operation, PayoutService $payouts, ReceiptText $receipts): View
     {
         Gate::authorize('recordOperations', $group);
         abort_unless($operation->type === OperationType::Versement, 404);
 
-        $operation->load(['membership.user', 'turn.cycle']);
-        $commission = Operation::where('related_id', $operation->id)->where('type', OperationType::Commission)->first();
-        $gross = $group->amount_fcfa * $operation->turn->cycle->turns()->count(); // RM-06
-        $name = $operation->membership->user->name;
-
-        // RM-26 : cagnotte brute, commission, montant net. Exemple des specs, section 4.6.
-        $lines = ["Versement {$group->name} - tour {$operation->turn->position}", 'Cagnotte : '.Fcfa::format($gross)];
-        if ($commission) {
-            $lines[] = 'Commission du responsable ('.$payouts->ruleFor($operation->turn)->shortLabel().') : '
-                .Fcfa::format($commission->amount_fcfa)
-                .($operation->amount_fcfa === $gross ? ', payée par les membres' : '');
-        }
-        $lines[] = "Montant reçu par {$name} : ".Fcfa::format($operation->amount_fcfa);
-        $lines[] = 'Le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().'). Reçu n° '.$operation->id;
-        $text = implode("\n", $lines);
+        $text = $receipts->payout($operation);
 
         return view('payouts.receipt', [
             'group' => $group,
