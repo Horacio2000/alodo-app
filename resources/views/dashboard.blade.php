@@ -1,6 +1,10 @@
 <x-layout title="Tableau de bord">
     <h1 class="mb-6 text-2xl md:text-[28px]">Bonjour {{ auth()->user()->name }}</h1>
 
+    @if ($stats)
+        @include('dashboard._stats')
+    @endif
+
     <section class="mb-8">
         <div class="mb-3 flex items-center justify-between gap-3">
             <h2 class="text-xl">Mes groupes</h2>

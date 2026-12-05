@@ -12,16 +12,17 @@ use Carbon\CarbonImmutable;
 final readonly class Balance
 {
     public function __construct(
-        public int $perPeriod,          // ce qu'il doit par période (montant x mains)
+        public int $perPeriod,          // ce que demande la prochaine échéance (montant x mains, + supplément éventuel)
         public int $dueCount,           // nombre d'échéances arrivées
         public int $paid,               // total des cotisations non annulées
         public ?CarbonImmutable $nextUnpaidDueOn, // prochaine échéance pas encore réglée en entier
         public int $paidOnNext,         // déjà versé sur cette prochaine échéance (paiement partiel)
+        public ?int $dueTotal = null,   // total dû à ce jour (si null : perPeriod x dueCount)
     ) {}
 
     public function due(): int
     {
-        return $this->perPeriod * $this->dueCount;
+        return $this->dueTotal ?? $this->perPeriod * $this->dueCount;
     }
 
     /** Montant en retard (0 si à jour). */

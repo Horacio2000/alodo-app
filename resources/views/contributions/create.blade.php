@@ -26,6 +26,9 @@
             <x-field name="amount_fcfa" label="Montant (FCFA)" type="number" :value="old('amount_fcfa', $suggested)"
                      min="1" step="1" inputmode="numeric" class="text-2xl font-semibold" required
                      hint="Paiement partiel ou avance : saisissez simplement le montant reçu, Alodo répartit tout seul." />
+            @if (app(\App\Services\Commission\CommissionSchedule::class)->current($group)->paidByMembers())
+                <p class="-mt-2 text-sm text-encre-doux">Le montant proposé inclut le supplément de commission du responsable (payé par tous les membres).</p>
+            @endif
 
             <fieldset class="space-y-2">
                 <legend class="etiquette-champ">Moyen de paiement</legend>

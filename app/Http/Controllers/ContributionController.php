@@ -68,7 +68,8 @@ class ContributionController extends Controller
         $membership = $operation->membership->load('user');
         $allocation = $ledger->allocation($operation);
         $balance = $ledger->balance($membership);
-        $text = $this->receiptText($group, $operation, $allocation, $balance->summary());
+        $supplement = $ledger->supplementOf($operation);
+        $text = $this->receiptText($group, $operation, $supplement, $allocation, $balance->summary());
 
         return view('contributions.receipt', [
             'group' => $group,
@@ -107,13 +108,17 @@ class ContributionController extends Controller
         return $balance->late() > 0 ? $balance->late() : $balance->perPeriod - $balance->paidOnNext;
     }
 
-    private function receiptText(Group $group, Operation $operation, array $allocation, string $balanceSummary): string
+    private function receiptText(Group $group, Operation $operation, int $supplement, array $allocation, string $balanceSummary): string
     {
         $name = $operation->membership->user->name;
         $lines = [
             "Reçu {$group->name}",
-            "{$name} a payé ".Fcfa::format($operation->amount_fcfa).' le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().').',
+            "{$name} a payé ".Fcfa::format($operation->amount_fcfa + $supplement).' le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().').',
         ];
+        if ($supplement > 0) {
+            // RM-26 : quand tous les membres paient la commission, le reçu détaille le supplément.
+            $lines[] = 'Dont cotisation : '.Fcfa::format($operation->amount_fcfa).', supplément commission du responsable : '.Fcfa::format($supplement).'.';
+        }
 
         if ($allocation['completed'] !== []) {
             $dates = collect($allocation['completed'])->map(fn ($d) => $d->format('d/m/Y'))->implode(', ');

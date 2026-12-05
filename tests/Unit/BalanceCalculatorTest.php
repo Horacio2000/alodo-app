@@ -70,4 +70,36 @@ class BalanceCalculatorTest extends TestCase
         $this->assertSame('2026-02-05', $a['partial']['due_on']->toDateString());
         $this->assertSame(3000, $a['partial']['remaining']);
     }
+
+    public function test_echeances_de_montants_differents(): void
+    {
+        // Supplément de commission de 500 à partir de la 2e échéance (RM-24, RM-27).
+        $amounts = [5000, 5500, 5500, 5500];
+        $b = BalanceCalculator::balance($amounts, $this->dates(4), dueCount: 2, paid: 8000);
+
+        $this->assertSame(10500, $b->due());
+        $this->assertSame(2500, $b->late());
+        $this->assertSame('2026-02-05', $b->nextUnpaidDueOn->toDateString());
+        $this->assertSame(3000, $b->paidOnNext);
+        $this->assertSame(5500, $b->perPeriod);
+
+        $a = BalanceCalculator::allocate($amounts, $this->dates(4), paidBefore: 5000, amount: 6000);
+        $this->assertSame(['2026-02-05'], array_map(fn ($d) => $d->toDateString(), $a['completed']));
+        $this->assertSame(5000, $a['partial']['remaining']);
+    }
+
+    public function test_decoupage_cotisation_et_supplement(): void
+    {
+        // Échéances de 5 000 + 500 de supplément. Le supplément est réglé en premier dans chaque échéance.
+        $split = BalanceCalculator::split([5000, 5000], [500, 500], paidBefore: 0, amount: 8000);
+        $this->assertSame(['cotisation' => 7000, 'supplements' => [0 => 500, 1 => 500]], $split);
+
+        // Paiement qui finit la 1re échéance (déjà 3 000 versés) : que de la cotisation.
+        $split = BalanceCalculator::split([5000, 5000], [500, 500], paidBefore: 3000, amount: 2500);
+        $this->assertSame(['cotisation' => 2500, 'supplements' => []], $split);
+
+        // Au-delà des échéances connues : avance de cotisation.
+        $split = BalanceCalculator::split([5000], [0], paidBefore: 0, amount: 12000);
+        $this->assertSame(['cotisation' => 12000, 'supplements' => []], $split);
+    }
 }

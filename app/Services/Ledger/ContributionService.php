@@ -50,12 +50,19 @@ class ContributionService
 
         return DB::transaction(function () use ($membership, $amount, $method, $paidOn, $actor, $clientUuid) {
             $balance = $this->ledger->balance($membership);
+            $paidBefore = $this->ledger->paid($membership);
+
+            // RM-24 : si les membres supportent la commission, une partie de l'argent reçu
+            // est le supplément. On découpe le paiement échéance par échéance.
+            $dates = $this->ledger->dueDates($membership, $paidBefore + $amount);
+            $parts = $this->ledger->periodParts($membership, count($dates));
+            $split = BalanceCalculator::split($parts['cotisations'], $parts['supplements'], $paidBefore, $amount);
 
             $operation = Operation::create([
                 'group_id' => $membership->group_id,
                 'membership_id' => $membership->id,
                 'type' => OperationType::Cotisation,
-                'amount_fcfa' => $amount,
+                'amount_fcfa' => $split['cotisation'],
                 'paid_on' => $paidOn,
                 // Première échéance concernée : la plus ancienne pas encore réglée (RM-02).
                 'period_due_on' => $balance->nextUnpaidDueOn,
@@ -64,10 +71,28 @@ class ContributionService
                 'created_by' => $actor->id,
             ]);
 
+            $turns = $membership->group->currentCycle()?->turns()->pluck('id', 'position') ?? collect();
+            foreach ($split['supplements'] as $index => $supplement) {
+                Operation::create([
+                    'group_id' => $membership->group_id,
+                    'membership_id' => $membership->id,
+                    'turn_id' => $turns[$index + 1] ?? null, // l'échéance n°k finance le tour n°k+1
+                    'type' => OperationType::SupplementCommission,
+                    'amount_fcfa' => $supplement,
+                    'paid_on' => $paidOn,
+                    'period_due_on' => $dates[$index],
+                    'method' => $method,
+                    'related_id' => $operation->id,
+                    'client_uuid' => (string) Str::uuid(),
+                    'created_by' => $actor->id,
+                ]);
+            }
+
             AuditLogger::record('operation.cotisation', $actor, $membership->group_id, [
                 'operation_id' => $operation->id,
                 'membership_id' => $membership->id,
                 'amount_fcfa' => $amount,
+                'supplement_fcfa' => array_sum($split['supplements']),
             ]);
 
             return $operation;
@@ -91,17 +116,12 @@ class ContributionService
         }
 
         return DB::transaction(function () use ($operation, $reason, $actor) {
-            $reversal = Operation::create([
-                'group_id' => $operation->group_id,
-                'membership_id' => $operation->membership_id,
-                'type' => OperationType::Annulation,
-                'amount_fcfa' => $operation->amount_fcfa,
-                'paid_on' => now()->toDateString(),
-                'reverses_id' => $operation->id,
-                'note' => $reason,
-                'client_uuid' => (string) Str::uuid(),
-                'created_by' => $actor->id,
-            ]);
+            // Le supplément de commission payé avec cette cotisation est annulé avec elle.
+            foreach ($operation->related()->notCancelled()->get() as $related) {
+                $this->reverse($related, $reason, $actor);
+            }
+
+            $reversal = $this->reverse($operation, $reason, $actor);
 
             AuditLogger::record('operation.annulation', $actor, $operation->group_id, [
                 'operation_id' => $operation->id,
@@ -111,5 +131,20 @@ class ContributionService
 
             return $reversal;
         });
+    }
+
+    private function reverse(Operation $operation, string $reason, User $actor): Operation
+    {
+        return Operation::create([
+            'group_id' => $operation->group_id,
+            'membership_id' => $operation->membership_id,
+            'type' => OperationType::Annulation,
+            'amount_fcfa' => $operation->amount_fcfa,
+            'paid_on' => now()->toDateString(),
+            'reverses_id' => $operation->id,
+            'note' => $reason,
+            'client_uuid' => (string) Str::uuid(),
+            'created_by' => $actor->id,
+        ]);
     }
 }

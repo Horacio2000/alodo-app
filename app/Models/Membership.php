@@ -55,6 +55,12 @@ class Membership extends Model
         return $this->operations()->where('type', OperationType::Cotisation)->notCancelled();
     }
 
+    /** Tout ce que le membre a payé pour ses échéances : cotisations et suppléments de commission, non annulés. */
+    public function validPayments(): HasMany
+    {
+        return $this->operations()->whereIn('type', OperationType::payments())->notCancelled();
+    }
+
     /** RM-01 : ce que doit ce membre à chaque période = montant x nombre de mains. */
     public function amountPerPeriod(): int
     {

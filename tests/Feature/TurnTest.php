@@ -54,11 +54,11 @@ class TurnTest extends TestCase
         $this->actingAs($this->president)->post("/groupes/{$this->group->id}/tours", ['mode' => 'tirage']);
         $this->travelTo('2026-02-10');
 
-        // 4 mains actives × cotisation = cagnotte d'un tour. Le 1er tour (5 février) est passé, on est au 2e.
+        // 4 mains actives × cotisation = cagnotte d'un tour. Le 1er tour (5 février) n'est pas encore versé : c'est toujours le tour en cours.
         $pot = Fcfa::format($this->group->amount_fcfa * 4);
         $this->actingAs($this->president)->get("/groupes/{$this->group->id}")
             ->assertOk()
-            ->assertSee('Tour 2 sur 4')
+            ->assertSee('Tour 1 sur 4')
             ->assertSee($pot)
             ->assertSee('En retard')
             ->assertSee('0 sur 3 sont à jour');

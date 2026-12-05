@@ -50,9 +50,12 @@
                             Aucune
                         @endif
                     </dd>
-                    <dt class="text-encre-doux">Commission du responsable</dt>
-                    <dd>{{ $group->rule('commission.enabled') ? 'Oui, détaillée dans les règles du groupe' : 'Aucune' }}</dd>
                 </dl>
+                {{-- RM-25 : la commission est connue AVANT d'adhérer. --}}
+                <div class="mt-2 text-sm">
+                    <p class="text-encre-doux">Commission du responsable</p>
+                    <x-commission :group="$group" :history="false" />
+                </div>
             </article>
         @empty
             <p class="carte p-4 text-encre-doux">Aucun groupe pour le moment.</p>

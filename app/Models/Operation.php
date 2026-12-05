@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use LogicException;
 
@@ -18,7 +19,7 @@ use LogicException;
  */
 #[Fillable([
     'group_id', 'membership_id', 'turn_id', 'type', 'amount_fcfa', 'paid_on', 'period_due_on',
-    'method', 'reverses_id', 'note', 'client_uuid', 'created_by',
+    'method', 'reverses_id', 'related_id', 'note', 'client_uuid', 'created_by',
 ])]
 class Operation extends Model
 {
@@ -49,6 +50,17 @@ class Operation extends Model
     public function membership(): BelongsTo
     {
         return $this->belongsTo(Membership::class);
+    }
+
+    public function turn(): BelongsTo
+    {
+        return $this->belongsTo(Turn::class);
+    }
+
+    /** Les opérations liées à celle-ci (ex. le supplément de commission d'une cotisation). */
+    public function related(): HasMany
+    {
+        return $this->hasMany(Operation::class, 'related_id');
     }
 
     public function author(): BelongsTo
