@@ -2,31 +2,92 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
+use App\Support\Phone;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/**
+ * Une personne, identifiée par son numéro de téléphone (RM-17).
+ * Elle se connecte par code SMS : il n'y a pas de mot de passe.
+ */
+#[Fillable(['name', 'phone', 'email', 'photo_path', 'phone_verified_at'])]
+#[Hidden(['remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'phone_verified_at' => 'datetime',
         ];
+    }
+
+    /** Les Mutuelles dont cette personne est responsable (RM-29 : plusieurs possibles). */
+    public function mutuelles(): HasMany
+    {
+        return $this->hasMany(Mutuelle::class, 'owner_user_id');
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class);
+    }
+
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class, 'memberships')
+            ->withPivot(['role', 'shares', 'active'])
+            ->withTimestamps();
+    }
+
+    /** Le rôle de cette personne dans un groupe donné, ou null si elle n'y est pas (ou plus). */
+    public function roleIn(Group $group): ?Role
+    {
+        $membership = $this->memberships()
+            ->where('group_id', $group->id)
+            ->where('active', true)
+            ->first();
+
+        return $membership?->role;
+    }
+
+    public function isPresidentOf(Group $group): bool
+    {
+        return $this->roleIn($group) === Role::President;
+    }
+
+    public function owns(Mutuelle $mutuelle): bool
+    {
+        return $mutuelle->owner_user_id === $this->id;
+    }
+
+    /** Adresse de la photo de profil, ou null s'il n'y en a pas (F-27). */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path ? Storage::disk('public')->url($this->photo_path) : null;
+    }
+
+    /** Initiales affichées quand il n'y a pas de photo : "Afi Dossou" donne "AD". */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/', trim($this->name)) ?: [];
+
+        return mb_strtoupper(collect($words)->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode(''));
+    }
+
+    /** Numéro lisible : +2290197000000 donne "01 97 00 00 00". */
+    public function displayPhone(): string
+    {
+        return Phone::display($this->phone);
     }
 }

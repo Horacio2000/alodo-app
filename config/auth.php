@@ -41,6 +41,9 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Alodo : on reste connecté 30 jours sur son téléphone (specs, section 6).
+            // Durée en minutes : 30 jours x 24 h x 60 min = 43 200.
+            'remember' => 43200,
         ],
     ],
 

@@ -11,9 +11,9 @@ D'après les spécifications techniques v1.3 (section 2) :
 | Couche | Technologie | État |
 | --- | --- | --- |
 | Langage et framework | PHP 8.3, Laravel 13 | installé (les specs v1.3 indiquent encore Laravel 12, à mettre à jour) |
-| Interface | Blade, Livewire 3 | à ajouter (lot 1) |
+| Interface | Blade, Livewire 3 | Blade en place ; Livewire à ajouter quand un écran en aura besoin |
 | Interactions locales | Alpine.js | à ajouter (avec Livewire) |
-| Styles | Tailwind CSS | à configurer (lot 1) |
+| Styles | Tailwind CSS 4 | en place (couleurs de la charte dans `resources/css/app.css`) |
 | Base de données | PostgreSQL 16 | installé (les tests utilisent SQLite en mémoire) |
 | Tests | Pest | à ajouter (PHPUnit pour l'instant) |
 | PDF | laravel-dompdf | plus tard (lot 5) |
@@ -66,7 +66,11 @@ npm install
 copy .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan storage:link
+npm run build
 ```
+
+`storage:link` rend visibles les photos de profil et les bannières (dossier `storage/app/public`).
 
 ## Lancer l'application en local
 
@@ -75,6 +79,25 @@ composer run dev
 ```
 
 Cette commande démarre en même temps le serveur PHP, la file d'attente, les logs et Vite (CSS/JS). L'application est ensuite visible sur http://localhost:8000.
+
+## Connexion en local (code SMS)
+
+Aucun SMS n’est vraiment envoyé en développement : le message est écrit dans `storage/logs/laravel.log` (à suivre avec `php artisan pail`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
+
+1. Aller sur http://localhost:8000/inscription
+2. Saisir un nom et un numéro béninois à 10 chiffres (par exemple `01 97 00 00 01`)
+3. Recopier le code affiché
+
+## Ce qui existe déjà
+
+| Écran | Adresse | Exigences |
+| --- | --- | --- |
+| Inscription, connexion, code SMS | `/inscription`, `/connexion`, `/verification` | F-01, F-02, NF-12 |
+| Profil (nom, photo) | `/profil` | F-27 |
+| Tableau de bord (mes groupes et mon rôle, mes Mutuelles) | `/tableau-de-bord` | F-23 (début) |
+| Créer et gérer une Mutuelle | `/mutuelles/nouvelle`, `/mutuelles/{id}` | F-26, RM-29 à RM-33 |
+| Page publique d’une Mutuelle | `/m/{slug}` | RM-32 |
+| Créer un groupe, le rattacher à une Mutuelle | `/groupes/nouveau`, `/groupes/{id}` | F-03 (simple), RM-17 à RM-19, RM-30 |
 
 ## Lancer les tests
 
@@ -101,4 +124,4 @@ Règle importante (specs, section 4.1) : un montant est toujours un **entier**, 
 ## Documentation
 
 Les documents de référence sont sur le Drive « Alodo - Documentation » (dossier `docs-pro`) :
-1. Présentation, 2. Cahier des charges, 3. Spécifications techniques (v1.3).
+1. Présentation, 2. Cahier des charges, 3. Spécifications techniques (v1.4).
