@@ -14,6 +14,10 @@
         <span class="pastille pastille-neutre">Mon rôle : {{ $role->label() }}</span>
     </div>
 
+    @if (session('share_url'))
+        <a href="{{ session('share_url') }}" target="_blank" rel="noopener" class="btn btn-whatsapp mb-5 w-full">Prévenir les membres sur WhatsApp</a>
+    @endif
+
     {{-- Carte sombre : le tour en cours, la cagnotte et qui est à jour. --}}
     <section class="mb-5 rounded-2xl bg-encre p-5 text-white">
         @if ($nextTurn)
@@ -29,6 +33,10 @@
             </p>
         @elseif ($group->type === \App\Enums\GroupType::Rotative)
             <p class="mt-2 text-white/80">L'ordre des tours n'est pas encore tiré.</p>
+        @endif
+
+        @if ($canRecord && $nextTurn)
+            <a href="{{ route('payouts.create', $group) }}" class="btn btn-clair btn-compact mt-4">Verser la cagnotte <x-arrow /></a>
         @endif
 
         @if ($canViewMembers && $activeRows->isNotEmpty())
@@ -107,9 +115,20 @@
             <dd>{{ $group->rule('penalty_fcfa', 0) > 0 ? \App\Support\Fcfa::format($group->rule('penalty_fcfa')).' après '.$group->rule('grace_days').' jour(s)' : 'Aucune' }}</dd>
             <dt class="text-encre-doux">Caisse sociale</dt>
             <dd>{{ $group->rule('social_fund_enabled') ? 'Oui' : 'Non' }}</dd>
-            <dt class="text-encre-doux">Commission</dt>
-            <dd>{{ $group->rule('commission.enabled') ? 'Oui' : 'Aucune' }}</dd>
         </dl>
+
+        @if ($group->type === \App\Enums\GroupType::Rotative)
+            {{-- RM-25, RM-27 : la commission et son historique, visibles par tous les membres. --}}
+            <div class="mt-4 border-t border-bordure pt-4 text-sm">
+                <div class="mb-1 flex items-center justify-between gap-3">
+                    <h3 class="font-sans text-base font-semibold">Commission du responsable</h3>
+                    @can('updateCommission', $group)
+                        <a href="{{ route('commission.edit', $group) }}" class="lien">Modifier</a>
+                    @endcan
+                </div>
+                <x-commission :group="$group" />
+            </div>
+        @endif
     </section>
 
     <section class="carte">

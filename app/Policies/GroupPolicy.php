@@ -55,6 +55,15 @@ class GroupPolicy
         return $user->isPresidentOf($group);
     }
 
+    /**
+     * F-25, RM-23 : saisir ou modifier la commission. Le président décide seul, sans vote ;
+     * il peut la faire percevoir par un trésorier qu'il désigne.
+     */
+    public function updateCommission(User $user, Group $group): bool
+    {
+        return $user->isPresidentOf($group);
+    }
+
     /** F-09 à F-11 : saisir et annuler des cotisations (trésorier, et président qui a ses droits). */
     public function recordOperations(User $user, Group $group): bool
     {

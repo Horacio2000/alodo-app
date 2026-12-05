@@ -8,6 +8,7 @@ use App\Http\Requests\StoreGroupRequest;
 use App\Models\Group;
 use App\Services\Groups\GroupService;
 use App\Services\Ledger\MemberLedger;
+use App\Services\Turns\PayoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -33,7 +34,7 @@ class GroupController extends Controller
         return redirect()->route('groups.show', $group)->with('status', 'Groupe créé. Vous en êtes le président.');
     }
 
-    public function show(Request $request, Group $group, MemberLedger $ledger): View
+    public function show(Request $request, Group $group, MemberLedger $ledger, PayoutService $payouts): View
     {
         Gate::authorize('view', $group);
 
@@ -56,7 +57,8 @@ class GroupController extends Controller
             'canManageTurns' => $user->can('manageTurns', $group),
             'canRecord' => $user->can('recordOperations', $group),
             'myMembership' => $group->memberships()->where('user_id', $user->id)->first(),
-            'nextTurn' => $cycle?->turns()->whereNull('paid_out_at')->where('due_on', '>=', today())->with('membership.user')->first(),
+            // Le tour en cours : le premier dont la cagnotte n'est pas encore versée.
+            'nextTurn' => $payouts->nextTurn($group),
             'turnsCount' => $cycle?->turns()->count() ?? 0,
             // Cagnotte d'un tour : cotisation × nombre total de mains actives.
             'potFcfa' => $group->amount_fcfa * (int) $group->activeMemberships()->sum('shares'),

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerifyCodeController;
+use App\Http\Controllers\CommissionController;
 use App\Http\Controllers\ContributionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GroupController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\GroupMutuelleController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberSpaceController;
 use App\Http\Controllers\MutuelleController;
+use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMutuelleController;
 use App\Http\Controllers\TurnController;
@@ -72,5 +74,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/cotisations', [ContributionController::class, 'store'])->name('contributions.store');
         Route::get('/operations/{operation}/recu', [ContributionController::class, 'receipt'])->name('operations.receipt');
         Route::post('/operations/{operation}/annulation', [ContributionController::class, 'cancel'])->name('operations.cancel');
+
+        Route::get('/versement', [PayoutController::class, 'create'])->name('payouts.create');
+        Route::post('/versement', [PayoutController::class, 'store'])->name('payouts.store');
+        Route::get('/versements/{operation}', [PayoutController::class, 'receipt'])->name('payouts.receipt');
+
+        Route::get('/commission', [CommissionController::class, 'edit'])->name('commission.edit');
+        Route::put('/commission', [CommissionController::class, 'update'])->name('commission.update');
     });
 });

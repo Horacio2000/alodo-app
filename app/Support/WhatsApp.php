@@ -14,4 +14,10 @@ class WhatsApp
         // wa.me veut le numéro sans le "+" : 2290197000000
         return 'https://wa.me/'.ltrim($phone, '+').'?text='.rawurlencode($text);
     }
+
+    /** Lien sans destinataire : WhatsApp demande à qui l'envoyer (un groupe, des contacts). */
+    public static function share(string $text): string
+    {
+        return 'https://wa.me/?text='.rawurlencode($text);
+    }
 }

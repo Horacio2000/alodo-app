@@ -3,8 +3,10 @@
 namespace App\Services\Ledger;
 
 use App\Enums\GroupType;
+use App\Enums\OperationType;
 use App\Models\Membership;
 use App\Models\Operation;
+use App\Services\Commission\CommissionSchedule;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -14,33 +16,49 @@ use Carbon\CarbonInterface;
  */
 class MemberLedger
 {
+    public function __construct(private CommissionSchedule $commissions) {}
+
     public function balance(Membership $membership, ?CarbonInterface $today = null): Balance
     {
         $today ??= now();
-        $paid = (int) $membership->validContributions()->sum('amount_fcfa');
-        $perPeriod = $membership->amountPerPeriod();
+        $paid = $this->paid($membership);
         $limit = $this->periodLimit($membership);
+        $dates = $this->dueDates($membership, $paid);
 
         $dueCount = PeriodSchedule::dueCountAt($membership->group->starts_on, $membership->group->frequency, $today, $limit);
 
-        return BalanceCalculator::balance($perPeriod, $this->dueDates($membership, $paid), $dueCount, $paid);
+        return BalanceCalculator::balance($this->periodAmounts($membership, count($dates)), $dates, $dueCount, $paid);
+    }
+
+    /** Total payé pour les échéances (cotisations + suppléments), hors opérations annulées. */
+    public function paid(Membership $membership, ?int $beforeOperationId = null): int
+    {
+        return (int) $membership->validPayments()
+            ->when($beforeOperationId, fn ($q) => $q->where('id', '<', $beforeOperationId))
+            ->sum('amount_fcfa');
     }
 
     /**
      * Ce qu'a réglé une cotisation donnée (pour son reçu), en tenant compte
-     * uniquement des cotisations valides enregistrées AVANT elle.
+     * uniquement des paiements valides enregistrés AVANT elle.
      */
     public function allocation(Operation $contribution): array
     {
         $membership = $contribution->membership;
-        $paidBefore = (int) $membership->validContributions()->where('id', '<', $contribution->id)->sum('amount_fcfa');
+        $paidBefore = $this->paid($membership, $contribution->id);
+        $amount = $contribution->amount_fcfa + $this->supplementOf($contribution);
+        $dates = $this->dueDates($membership, $paidBefore + $amount);
 
-        return BalanceCalculator::allocate(
-            $membership->amountPerPeriod(),
-            $this->dueDates($membership, $paidBefore + $contribution->amount_fcfa),
-            $paidBefore,
-            $contribution->amount_fcfa,
-        );
+        return BalanceCalculator::allocate($this->periodAmounts($membership, count($dates)), $dates, $paidBefore, $amount);
+    }
+
+    /** Le supplément de commission payé avec cette cotisation (RM-26). */
+    public function supplementOf(Operation $contribution): int
+    {
+        return (int) $contribution->related()
+            ->where('type', OperationType::SupplementCommission)
+            ->notCancelled()
+            ->sum('amount_fcfa');
     }
 
     /** @return list<CarbonImmutable> assez d'échéances pour couvrir le montant $paid, et au moins jusqu'à aujourd'hui */
@@ -59,6 +77,43 @@ class MemberLedger
         }
 
         return PeriodSchedule::dueDates($group->starts_on, $group->frequency, $needed);
+    }
+
+    /** Ce que demande chaque échéance : cotisation + supplément de commission. @return list<int> */
+    public function periodAmounts(Membership $membership, int $count): array
+    {
+        $parts = $this->periodParts($membership, $count);
+
+        return array_map(fn ($c, $s) => $c + $s, $parts['cotisations'], $parts['supplements']);
+    }
+
+    /**
+     * Pour chaque échéance n°k : la part cotisation (montant x mains, RM-01)
+     * et la part supplément quand les membres supportent la commission (RM-24).
+     * L'échéance n°k d'une tontine rotative correspond au tour n°k+1 du cycle.
+     *
+     * @return array{cotisations: list<int>, supplements: list<int>}
+     */
+    public function periodParts(Membership $membership, int $count): array
+    {
+        $group = $membership->group;
+        $cotisation = $membership->amountPerPeriod();
+        $cycle = $group->type === GroupType::Rotative ? $group->currentCycle() : null;
+        $totalShares = $cycle?->turns()->count() ?? 0;
+
+        $cotisations = array_fill(0, $count, $cotisation);
+        $supplements = array_fill(0, $count, 0);
+
+        if ($cycle !== null && $totalShares > 0) {
+            for ($k = 0; $k < $count; $k++) {
+                $rule = $this->commissions->ruleFor($group, $cycle->number, $k + 1);
+                if ($rule->paidByMembers()) {
+                    $supplements[$k] = $rule->breakdown($group->amount_fcfa, $totalShares)->supplementPerShare * $membership->shares;
+                }
+            }
+        }
+
+        return ['cotisations' => $cotisations, 'supplements' => $supplements];
     }
 
     /**

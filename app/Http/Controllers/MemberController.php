@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GroupType;
 use App\Enums\Role;
 use App\Http\Requests\StoreMemberRequest;
 use App\Models\Group;
 use App\Models\Membership;
+use App\Services\Commission\CommissionSchedule;
 use App\Services\Ledger\MemberLedger;
 use App\Services\Members\MemberAlreadyInGroup;
 use App\Services\Members\MemberService;
@@ -61,7 +63,7 @@ class MemberController extends Controller
             'group' => $group,
             'membership' => $membership->load('user'),
             'balance' => $ledger->balance($membership),
-            'operations' => $membership->operations()->with(['reversal', 'author'])->latest('id')->get(),
+            'operations' => $membership->operations()->with(['reversal', 'author', 'related.reversal'])->latest('id')->get(),
             'turns' => $membership->turns()->orderBy('position')->get(),
             'canManage' => $request->user()->can('manageMembers', $group),
             'canAssignRoles' => $request->user()->can('assignRoles', $group),
@@ -107,13 +109,17 @@ class MemberController extends Controller
     }
 
     /** "Envoyer sur WhatsApp" : un nouveau lien est créé puis WhatsApp s'ouvre avec le message prêt. */
-    public function sendLink(Request $request, Group $group, Membership $membership): RedirectResponse
+    public function sendLink(Request $request, Group $group, Membership $membership, CommissionSchedule $commissions): RedirectResponse
     {
         Gate::authorize('manageMembers', $group);
         abort_unless($membership->active, 422, 'Ce membre est désactivé.');
 
         $url = $this->members->issueAccessLink($membership, $request->user());
         $text = "Bonjour {$membership->user->name}, voici votre lien personnel pour suivre vos cotisations du groupe « {$group->name} » sur Alodo : {$url}\nNe le partagez pas.";
+        if ($group->type === GroupType::Rotative) {
+            // RM-25 : la commission est rappelée dans le message d'invitation.
+            $text .= "\nCommission du responsable : ".$commissions->current($group)->describe($group->amount_fcfa).'.';
+        }
 
         return redirect()->away(WhatsApp::link($membership->user->phone, $text));
     }

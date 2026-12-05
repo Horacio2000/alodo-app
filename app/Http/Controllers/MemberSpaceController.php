@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Membership;
+use App\Services\Commission\CommissionSchedule;
 use App\Services\Ledger\MemberLedger;
 use App\Services\Members\MemberService;
 use Illuminate\View\View;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
  */
 class MemberSpaceController extends Controller
 {
-    public function show(string $token, MemberLedger $ledger): View
+    public function show(string $token, MemberLedger $ledger, CommissionSchedule $commissions): View
     {
         $membership = Membership::where('access_token', MemberService::hashToken($token))
             ->where('active', true)
@@ -27,8 +28,11 @@ class MemberSpaceController extends Controller
             'membership' => $membership,
             'group' => $membership->group,
             'balance' => $ledger->balance($membership),
-            'operations' => $membership->operations()->with('reversal')->latest('id')->get(),
+            'operations' => $membership->operations()->with(['reversal', 'related.reversal'])->latest('id')->get(),
             'turns' => $membership->turns()->orderBy('position')->get(),
+            // Changement de commission à venir, ou décidé il y a moins de 30 jours (RM-27).
+            'commissionNews' => $commissions->pending($membership->group)
+                ?? $commissions->history($membership->group)->last(fn ($c) => $c->created_at->greaterThan(now()->subDays(30))),
         ]);
     }
 }
