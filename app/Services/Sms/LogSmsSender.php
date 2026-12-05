@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Faux envoi de SMS pour le développement : le message est écrit dans
- * storage/logs/laravel.log au lieu d'être envoyé. Pour le lire en direct :
- * php artisan pail
+ * storage/logs/laravel.log au lieu d'être envoyé. Pour le lire en direct (PowerShell) :
+ * Get-Content storage\logs\laravel.log -Wait -Tail 20
  *
  * Quand un fournisseur sera choisi, on écrira une autre classe qui implémente
  * SmsSender, et on changera seulement le branchement dans AppServiceProvider.
