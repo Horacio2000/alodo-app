@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // FedaPay (lot 9) : paiement des abonnements. Les clés ne vont QUE dans .env.
+    // environment : "sandbox" (mode test, argent fictif) ou "live" (vrai argent).
+    'fedapay' => [
+        'environment' => env('FEDAPAY_ENVIRONMENT', 'sandbox'),
+        'secret_key' => env('FEDAPAY_SECRET_KEY'),
+        'webhook_secret' => env('FEDAPAY_WEBHOOK_SECRET'),
+    ],
+
 ];

@@ -15,7 +15,7 @@
             @php($paidUntil = $group->paid_until ? \Carbon\Carbon::parse($group->paid_until) : null)
             <li class="flex flex-wrap items-center justify-between gap-2 p-4">
                 <div>
-                    <p class="font-semibold">{{ $group->name }}</p>
+                    <p class="font-semibold"><a href="{{ route('admin.groups.show', $group) }}" class="lien">{{ $group->name }}</a></p>
                     <p class="text-sm text-encre-doux">
                         {{ $group->type->label() }} · {{ $group->active_members_count }} membres
                         · président(e) : {{ $president?->name ?? '—' }} {{ $president ? '('.$president->displayPhone().')' : '' }}

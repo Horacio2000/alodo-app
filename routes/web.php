@@ -63,11 +63,16 @@ Route::middleware('auth')->group(function () {
     // Abonnement (F-21) : paiement simulé en développement (la page de l'agrégateur en production).
     Route::get('/abonnement/simulation/{reference}', [SubscriptionController::class, 'simulate'])->name('subscription.simulate');
     Route::post('/abonnement/simulation/{reference}', [SubscriptionController::class, 'confirm'])->name('subscription.confirm');
+    // Retour depuis la page de paiement FedaPay (lot 9).
+    Route::get('/abonnement/retour/{reference}', [SubscriptionController::class, 'return'])->name('subscription.return');
 
     // Administration de la plateforme (F-22) : réservée aux administrateurs (Gate "admin").
     Route::middleware('can:admin')->prefix('/admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/groupes', [AdminController::class, 'groups'])->name('groups');
+        Route::get('/groupes/{group}', [AdminController::class, 'group'])->name('groups.show');
+        Route::post('/groupes/{group}/abonnement', [AdminController::class, 'activateSubscription'])->name('groups.subscription.activate');
+        Route::post('/groupes/{group}/abonnement/desactivation', [AdminController::class, 'deactivateSubscription'])->name('groups.subscription.deactivate');
         Route::get('/comptes', [AdminController::class, 'users'])->name('users');
         Route::post('/comptes/{user}/suspension', [AdminController::class, 'suspend'])->name('users.suspend');
         Route::post('/comptes/{user}/reactivation', [AdminController::class, 'reactivate'])->name('users.reactivate');

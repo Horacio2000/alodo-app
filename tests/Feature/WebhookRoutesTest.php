@@ -5,13 +5,13 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * Les routes de webhooks existent mais ne font encore rien (réponse 501).
+ * Les routes de webhooks pas encore branchées répondent 501.
  */
 class WebhookRoutesTest extends TestCase
 {
-    public function test_webhook_mobile_money_pas_encore_disponible(): void
+    public function test_webhook_kkiapay_pas_encore_disponible(): void
     {
-        $this->postJson('/api/webhooks/mobile-money/fedapay')->assertStatus(501);
+        // FedaPay est branché au lot 9 (voir FedaPayTest) ; KkiaPay pas encore.
         $this->postJson('/api/webhooks/mobile-money/kkiapay')->assertStatus(501);
     }
 

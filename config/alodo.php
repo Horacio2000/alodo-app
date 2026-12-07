@@ -69,7 +69,8 @@ return [
         // Nombre de membres actifs autorisés sans abonnement. null = pas de limite (tant que l'offre n'est pas décidée).
         'free_max_members' => filled(env('SUBSCRIPTION_FREE_MAX_MEMBERS')) ? (int) env('SUBSCRIPTION_FREE_MAX_MEMBERS') : null,
         // "simulation" : paiement simulé, pour le développement uniquement (refusé en production).
-        // Le vrai agrégateur (FedaPay ou KkiaPay) sera branché quand le compte marchand existera.
+        // "fedapay" : paiement par FedaPay (clés dans config/services.php, lot 9).
+        // "manuel" : pas de paiement en ligne, l'administrateur active les abonnements dans /admin.
         'gateway' => env('PAYMENT_GATEWAY', 'simulation'),
     ],
 
