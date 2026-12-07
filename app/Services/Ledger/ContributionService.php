@@ -34,6 +34,8 @@ class ContributionService
         string $paidOn,
         User $actor,
         ?string $clientUuid = null,
+        ?string $note = null,
+        ?int $relatedId = null,
     ): Operation {
         if ($amount <= 0) {
             throw new InvalidArgumentException('Le montant doit être un entier positif.'); // RM-03
@@ -48,7 +50,7 @@ class ContributionService
             return $existing;
         }
 
-        return DB::transaction(function () use ($membership, $amount, $method, $paidOn, $actor, $clientUuid) {
+        return DB::transaction(function () use ($membership, $amount, $method, $paidOn, $actor, $clientUuid, $note, $relatedId) {
             $balance = $this->ledger->balance($membership);
             $paidBefore = $this->ledger->paid($membership);
 
@@ -73,6 +75,9 @@ class ContributionService
                 // Première échéance concernée : la plus ancienne pas encore réglée (RM-02).
                 'period_due_on' => $balance->nextUnpaidDueOn,
                 'method' => $method,
+                // Une retenue sur la cagnotte (RM-09) dit d'où vient l'argent et pointe vers le versement.
+                'note' => $note,
+                'related_id' => $relatedId,
                 'client_uuid' => $clientUuid,
                 'created_by' => $actor->id,
             ]);

@@ -13,6 +13,48 @@
         </p>
     </section>
 
+    @if ($contribution > 0)
+        {{-- RM-14 : la contribution fixe de chaque membre pour la période en cours. --}}
+        <section class="mb-6 carte">
+            <h2 class="font-semibold">Contributions de la période</h2>
+            <p class="mb-4 text-sm text-encre-doux">
+                {{ \App\Support\Fcfa::format($contribution) }} par membre, du {{ $period[0]->format('d/m/Y') }} au {{ $period[1]->subDay()->format('d/m/Y') }}.
+                {{ $contributors->where('done', true)->count() }} sur {{ $contributors->count() }} à jour.
+            </p>
+            <form method="POST" action="{{ route('social-fund.contributions', $group) }}" class="space-y-4">
+                @csrf
+                <ul class="divide-y divide-bordure rounded-xl border border-bordure">
+                    @foreach ($contributors as $row)
+                        <li class="flex items-center justify-between gap-3 p-3">
+                            @if ($canRecord && ! $row['done'])
+                                <label class="flex items-center gap-3">
+                                    <input type="checkbox" name="memberships[]" value="{{ $row['membership']->id }}" @checked(in_array($row['membership']->id, old('memberships', [])))>
+                                    {{ $row['membership']->user->name }}
+                                </label>
+                            @else
+                                <span>{{ $row['membership']->user->name }}</span>
+                            @endif
+                            @if ($row['done'])
+                                <span class="pastille pastille-ok">Payé</span>
+                            @elseif ($row['paid'] > 0)
+                                <span class="pastille pastille-retard">{{ \App\Support\Fcfa::format($row['paid']) }} sur {{ \App\Support\Fcfa::format($contribution) }}</span>
+                            @else
+                                <span class="pastille pastille-retard">À payer</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($canRecord && $contributors->contains('done', false))
+                    <input type="hidden" name="method" value="especes">
+                    <input type="hidden" name="paid_on" value="{{ now()->toDateString() }}">
+                    @error('contributions') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
+                    @error('memberships') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
+                    <x-button variant="sombre" class="w-full" loading="Enregistrement…">Encaisser pour les membres cochés</x-button>
+                @endif
+            </form>
+        </section>
+    @endif
+
     @if ($canRecord)
         <div class="mb-6 grid gap-4 md:grid-cols-2">
             <form method="POST" action="{{ route('social-fund.deposit', $group) }}" class="carte space-y-4">

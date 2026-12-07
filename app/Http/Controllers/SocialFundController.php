@@ -32,6 +32,10 @@ class SocialFundController extends Controller
             'methods' => PaymentMethod::cases(),
             'reasons' => SocialFundService::REASONS,
             'receivesPenalties' => $this->fund->receivesPenalties($group),
+            // RM-14 : la contribution de la période en cours, membre par membre.
+            'contribution' => $this->fund->contribution($group),
+            'period' => $this->fund->currentPeriod($group),
+            'contributors' => $this->fund->contributionStatus($group),
         ]);
     }
 
@@ -56,6 +60,33 @@ class SocialFundController extends Controller
             $data['note'] ?? '',
             $request->user(),
         ), 'Entrée enregistrée.', 'entree');
+    }
+
+    /** RM-14 : encaisser la contribution de la période pour les membres cochés. */
+    public function contributions(Request $request, Group $group): RedirectResponse
+    {
+        Gate::authorize('recordOperations', $group);
+
+        $data = $request->validate([
+            'memberships' => ['required', 'array', 'min:1'],
+            'memberships.*' => ['integer'],
+            'method' => ['required', Rule::enum(PaymentMethod::class)],
+            'paid_on' => ['required', 'date', 'before_or_equal:today'],
+        ], ['memberships.required' => 'Cochez au moins un membre.'], ['paid_on' => 'date']);
+
+        try {
+            $count = $this->fund->collectContributions(
+                $group,
+                array_map('intval', $data['memberships']),
+                PaymentMethod::from($data['method']),
+                $data['paid_on'],
+                $request->user(),
+            );
+        } catch (InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['contributions' => $e->getMessage()]);
+        }
+
+        return back()->with('status', "{$count} contribution(s) enregistrée(s).");
     }
 
     public function withdraw(Request $request, Group $group): RedirectResponse

@@ -52,6 +52,8 @@ class DatabaseSeeder extends Seeder
         $group->update(['rules' => array_merge($group->rules, [
             'social_fund_enabled' => true,
             'penalties_to_social_fund' => true,
+            'social_fund_fcfa' => 500,  // RM-14 : 500 FCFA par membre et par mois
+            'withhold_arrears' => true, // RM-09 : on retient le retard du bénéficiaire sur sa cagnotte
         ])]);
 
         $members = app(MemberService::class);

@@ -10,6 +10,8 @@ use App\Models\Operation;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
 use App\Support\Fcfa;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -65,6 +67,91 @@ class SocialFundService
         return $group->operations()->whereIn('type', $types)
             ->with(['membership.user', 'reversal', 'author'])
             ->latest('paid_on')->latest('id')->get();
+    }
+
+    /** RM-14 : la contribution fixe de chaque membre par période (0 = pas de contribution fixe). */
+    public function contribution(Group $group): int
+    {
+        return (int) $group->rule('social_fund_fcfa', 0);
+    }
+
+    /**
+     * La période en cours, au rythme du groupe : de la dernière échéance arrivée (comprise)
+     * à la suivante (non comprise). Avant le début du groupe, c'est la première période.
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    public function currentPeriod(Group $group, ?CarbonImmutable $today = null): array
+    {
+        $today ??= CarbonImmutable::today();
+        $index = max(0, PeriodSchedule::dueCountAt($group->starts_on, $group->frequency, $today) - 1);
+
+        return [
+            PeriodSchedule::dueDate($group->starts_on, $group->frequency, $index),
+            PeriodSchedule::dueDate($group->starts_on, $group->frequency, $index + 1),
+        ];
+    }
+
+    /**
+     * RM-14 : qui a déjà versé sa contribution pour la période en cours ?
+     * On additionne les entrées non annulées du membre datées dans la période.
+     *
+     * @return Collection<int, array{membership: Membership, paid: int, done: bool}>
+     */
+    public function contributionStatus(Group $group, ?CarbonImmutable $today = null): Collection
+    {
+        [$from, $to] = $this->currentPeriod($group, $today);
+        $expected = $this->contribution($group);
+
+        $paid = $group->operations()
+            ->where('type', OperationType::CaisseEntree)
+            ->whereNotNull('membership_id')
+            ->where('paid_on', '>=', $from->toDateString())
+            ->where('paid_on', '<', $to->toDateString())
+            ->notCancelled()
+            ->selectRaw('membership_id, SUM(amount_fcfa) as total')
+            ->groupBy('membership_id')
+            ->pluck('total', 'membership_id');
+
+        return $group->activeMemberships()->with('user')->get()
+            ->sortBy('user.name')
+            ->values()
+            ->map(fn (Membership $m) => [
+                'membership' => $m,
+                'paid' => (int) ($paid[$m->id] ?? 0),
+                'done' => $expected > 0 && (int) ($paid[$m->id] ?? 0) >= $expected,
+            ]);
+    }
+
+    /**
+     * RM-14 : encaisser d'un coup la contribution de plusieurs membres (une entrée par membre,
+     * pour que chacun ait sa ligne dans le journal). Les membres déjà à jour sont ignorés.
+     *
+     * @param  list<int>  $membershipIds
+     * @return int le nombre de contributions enregistrées
+     */
+    public function collectContributions(Group $group, array $membershipIds, PaymentMethod $method, string $paidOn, User $actor): int
+    {
+        $amount = $this->contribution($group);
+        if ($amount <= 0) {
+            throw new InvalidArgumentException("Fixez d'abord le montant de la contribution dans les règles du groupe.");
+        }
+
+        [$from] = $this->currentPeriod($group, CarbonImmutable::parse($paidOn));
+        $todo = $this->contributionStatus($group, CarbonImmutable::parse($paidOn))
+            ->filter(fn ($row) => ! $row['done'] && in_array($row['membership']->id, $membershipIds, true));
+
+        if ($todo->isEmpty()) {
+            throw new InvalidArgumentException("Cochez au moins un membre qui n'a pas encore contribué.");
+        }
+
+        DB::transaction(function () use ($group, $todo, $amount, $method, $paidOn, $from, $actor) {
+            foreach ($todo as $row) {
+                $this->deposit($group, $row['membership'], $amount, $method, $paidOn, 'Contribution période du '.$from->format('d/m/Y'), $actor);
+            }
+        });
+
+        return $todo->count();
     }
 
     /** Une entrée : la contribution d'un membre (RM-14) ou un don, avec un motif. */

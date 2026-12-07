@@ -64,13 +64,19 @@ class ReceiptText
         $operation->loadMissing(['membership.user', 'membership.group', 'turn.cycle']);
         $group = $operation->membership->group;
         $commission = Operation::where('related_id', $operation->id)->where('type', OperationType::Commission)->first();
+        // RM-09 : la retenue est une cotisation liée au versement (avec son éventuelle part de pénalités).
+        $retained = Operation::where('related_id', $operation->id)->where('type', OperationType::Cotisation)->notCancelled()->first();
+        $withheld = $retained ? $retained->amount_fcfa + (int) $retained->related()->notCancelled()->sum('amount_fcfa') : 0;
         $gross = $group->amount_fcfa * $operation->turn->cycle->turns()->count(); // RM-06
 
         $lines = ["Versement {$group->name} - tour {$operation->turn->position}", 'Cagnotte : '.Fcfa::format($gross)];
         if ($commission) {
             $lines[] = 'Commission du responsable ('.$this->payouts->ruleFor($operation->turn)->shortLabel().') : '
                 .Fcfa::format($commission->amount_fcfa)
-                .($operation->amount_fcfa === $gross ? ', payée par les membres' : '');
+                .($operation->amount_fcfa + $withheld === $gross ? ', payée par les membres' : '');
+        }
+        if ($withheld > 0) {
+            $lines[] = 'Retenue pour retard (cotisations et pénalités) : '.Fcfa::format($withheld);
         }
         $lines[] = "Montant reçu par {$operation->membership->user->name} : ".Fcfa::format($operation->amount_fcfa);
         $lines[] = 'Le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().'). Reçu n° '.$operation->id;

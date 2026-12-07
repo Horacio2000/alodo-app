@@ -24,12 +24,14 @@ class PayoutController extends Controller
         Gate::authorize('recordOperations', $group);
 
         $turn = $payouts->nextTurn($group);
+        $breakdown = $turn ? $payouts->preview($turn) : null;
 
         return view('payouts.create', [
             'group' => $group,
             'turn' => $turn,
             'turnsCount' => $group->currentCycle()?->turns()->count() ?? 0,
-            'breakdown' => $turn ? $payouts->preview($turn) : null,
+            'breakdown' => $breakdown,
+            'withheld' => $turn ? $payouts->withholding($turn, $breakdown) : 0,
             'rule' => $turn ? $payouts->ruleFor($turn) : null,
             'methods' => PaymentMethod::cases(),
         ]);

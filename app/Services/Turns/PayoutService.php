@@ -14,6 +14,8 @@ use App\Services\Audit\AuditLogger;
 use App\Services\Commission\CommissionBreakdown;
 use App\Services\Commission\CommissionRule;
 use App\Services\Commission\CommissionSchedule;
+use App\Services\Ledger\ContributionService;
+use App\Services\Ledger\MemberLedger;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,7 +28,33 @@ use Illuminate\Support\Str;
  */
 class PayoutService
 {
-    public function __construct(private CommissionSchedule $commissions) {}
+    public function __construct(
+        private CommissionSchedule $commissions,
+        private MemberLedger $ledger,
+        private ContributionService $contributions,
+    ) {}
+
+    /** RM-09 : le groupe a-t-il choisi la retenue automatique quand le bénéficiaire est en retard ? */
+    public function withholdsArrears(Group $group): bool
+    {
+        return (bool) $group->rule('withhold_arrears', false);
+    }
+
+    /**
+     * RM-09 : ce qu'on retient sur la cagnotte pour régler le retard du bénéficiaire
+     * (cotisations en retard + pénalités dues). Jamais plus que ce qu'il devait recevoir.
+     * 0 si le groupe a choisi le versement intégral, ou si le membre est à jour.
+     */
+    public function withholding(Turn $turn, ?CommissionBreakdown $breakdown = null): int
+    {
+        $membership = $turn->membership;
+        if (! $this->withholdsArrears($turn->cycle->group) || ! $membership->active) {
+            return 0;
+        }
+        $breakdown ??= $this->preview($turn);
+
+        return min($this->ledger->balance($membership)->owed(), $breakdown->net);
+    }
 
     /** Le tour à verser maintenant : le premier du cycle pas encore versé. */
     public function nextTurn(Group $group): ?Turn
@@ -80,13 +108,15 @@ class PayoutService
 
             $rule = $this->ruleFor($turn);
             $breakdown = $this->preview($turn);
+            $withheld = $this->withholding($turn, $breakdown);
 
             $payout = Operation::create([
                 'group_id' => $group->id,
                 'membership_id' => $turn->membership_id, // RM-22 : le bénéficiaire est un membre du groupe
                 'turn_id' => $turn->id,
                 'type' => OperationType::Versement,
-                'amount_fcfa' => $breakdown->net,
+                // RM-09 : le bénéficiaire reçoit la cagnotte nette MOINS la retenue (peut valoir 0).
+                'amount_fcfa' => $breakdown->net - $withheld,
                 'paid_on' => $paidOn,
                 'method' => $method,
                 'note' => "Tour {$turn->position}",
@@ -109,6 +139,20 @@ class PayoutService
                 ]);
             }
 
+            // RM-09 : la retenue devient un paiement du bénéficiaire, enregistré comme n'importe quelle
+            // cotisation. Le même service règle donc d'abord le retard, puis les pénalités (F-12).
+            if ($withheld > 0) {
+                $this->contributions->record(
+                    $turn->membership,
+                    $withheld,
+                    $method,
+                    $paidOn,
+                    $actor,
+                    note: "Retenue sur la cagnotte du tour {$turn->position}",
+                    relatedId: $payout->id,
+                );
+            }
+
             // Le tour est versé : le suivant devient automatiquement le tour en cours.
             $turn->update(['paid_out_at' => now()]);
 
@@ -118,6 +162,7 @@ class PayoutService
                 'gross' => $breakdown->gross,
                 'commission' => $breakdown->commission,
                 'net' => $breakdown->net,
+                'retenue_fcfa' => $withheld,
             ]);
 
             return $payout;

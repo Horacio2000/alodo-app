@@ -23,6 +23,7 @@ class AuditLabel
         'member.link_issued' => 'Lien personnel envoyé',
         'member.link_revoked' => 'Lien personnel désactivé',
         'turns.generated' => 'Ordre des tours tiré',
+        'turns.swapped' => 'Tours échangés',
         'turn.paid_out' => 'Cagnotte versée',
         'operation.cotisation' => 'Cotisation enregistrée',
         'operation.annulation' => 'Cotisation annulée',
@@ -43,7 +44,10 @@ class AuditLabel
 
     /** Le nom des clés de "details" qu'on montre, dans cet ordre. */
     private const DETAILS = [
+        'tours' => 'Tours',
+        'membres' => 'Membres',
         'amount_fcfa' => 'Montant',
+        'retenue_fcfa' => 'Retenue pour retard',
         'penalite_fcfa' => 'Dont pénalités',
         'supplement_fcfa' => 'Dont supplément',
         'echeance' => 'Échéance',

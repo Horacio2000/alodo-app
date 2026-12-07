@@ -61,7 +61,24 @@
                     <span class="block text-sm text-encre-doux">Sinon, elles restent dans la caisse générale du groupe.</span>
                 </span>
             </label>
+            <x-field name="social_fund_fcfa" label="Contribution de chaque membre par période (FCFA)" type="number"
+                     :value="old('social_fund_fcfa', $group->rule('social_fund_fcfa', 0) ?: '')" min="0" step="1" inputmode="numeric" placeholder="Ex. 500"
+                     hint="Facultatif. Laissez vide si la caisse ne reçoit que des dons et les pénalités." />
         </fieldset>
+
+        @if ($group->type === \App\Enums\GroupType::Rotative)
+            <fieldset class="space-y-3">
+                <legend class="etiquette-champ">Bénéficiaire en retard</legend>
+                <label class="flex items-start gap-3 rounded-xl border border-bordure p-4 has-[:checked]:border-encre">
+                    <input type="hidden" name="withhold_arrears" value="0">
+                    <input type="checkbox" name="withhold_arrears" value="1" class="mt-1" @checked(old('withhold_arrears', $group->rule('withhold_arrears')))>
+                    <span>
+                        <span class="block font-semibold">Retenir son retard sur la cagnotte</span>
+                        <span class="block text-sm text-encre-doux">Si le bénéficiaire du tour doit encore des cotisations ou des pénalités, Alodo les retient sur ce qu'il reçoit. Sinon, il reçoit la cagnotte entière et reste redevable.</span>
+                    </span>
+                </label>
+            </fieldset>
+        @endif
 
         <x-button class="w-full" loading="Enregistrement…">Enregistrer les règles</x-button>
     </form>
