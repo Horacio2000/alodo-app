@@ -8,6 +8,7 @@
     $canRecord = $canRecord ?? false;
     // Espace membre : fonction qui donne l'adresse du reçu (sinon, pas de lien).
     $receiptUrl = $receiptUrl ?? null;
+    $duplicates = $duplicates ?? [];
     $shown = $operations->whereIn('type', [
         OperationType::Cotisation, OperationType::Versement, OperationType::Commission,
         OperationType::Penalite, OperationType::CaisseEntree, OperationType::CaisseSortie,
@@ -63,6 +64,11 @@
             </div>
             @if ($op->reversal)
                 <p class="mt-1 text-sm text-rouge-texte">Annulée : {{ $op->reversal->note }}</p>
+            @elseif (in_array($op->id, $duplicates, true))
+                <p class="mt-1 text-sm text-rouge-texte">
+                    <span class="pastille pastille-retard">Doublon probable</span>
+                    Même montant, même jour qu'une autre cotisation. Si c'est une erreur, annulez celle en trop depuis son reçu.
+                </p>
             @endif
         </li>
     @empty

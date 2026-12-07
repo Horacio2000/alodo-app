@@ -5,6 +5,9 @@
     $inDebt = $activeRows->count() - $upToDate;
 @endphp
 <x-layout :title="$group->name">
+    @if ($snapshot)
+        @include('partials.offline-snapshot')
+    @endif
     <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
             <h1 class="text-2xl md:text-[28px]">{{ $group->name }}</h1>
@@ -14,6 +17,15 @@
         </div>
         <span class="pastille pastille-neutre">Mon rôle : {{ $role->label() }}</span>
     </div>
+
+    @if ($subscription && in_array($subscription['state'], ['bientot', 'expire'], true))
+        <a href="{{ route('subscription.show', $group) }}" class="mb-5 flex items-center justify-between gap-3 rounded-2xl bg-rouge-clair px-4 py-3 font-medium text-rouge-texte">
+            {{ $subscription['state'] === 'expire'
+                ? 'Votre abonnement Alodo est terminé.'
+                : 'Votre abonnement Alodo se termine dans '.$subscription['daysLeft'].' jour(s).' }}
+            <span class="whitespace-nowrap underline">Renouveler</span>
+        </a>
+    @endif
 
     @if (session('share_url'))
         <a href="{{ session('share_url') }}" target="_blank" rel="noopener" class="btn btn-whatsapp mb-5 w-full">Prévenir les membres sur WhatsApp</a>
@@ -127,6 +139,9 @@
             <div class="flex gap-4 text-sm">
                 @can('viewJournal', $group)
                     <a href="{{ route('audit.index', $group) }}" class="lien">Journal</a>
+                @endcan
+                @can('manageSubscription', $group)
+                    <a href="{{ route('subscription.show', $group) }}" class="lien">Abonnement</a>
                 @endcan
                 @can('updateRules', $group)
                     <a href="{{ route('rules.edit', $group) }}" class="lien">Modifier</a>

@@ -92,6 +92,12 @@ class GroupPolicy
         return $user->isPresidentOf($group);
     }
 
+    /** F-21 : consulter et payer l'abonnement du groupe (président, cahier des charges section 4). */
+    public function manageSubscription(User $user, Group $group): bool
+    {
+        return $user->isPresidentOf($group);
+    }
+
     /** F-20 : le journal des actions est consultable par le président. */
     public function viewJournal(User $user, Group $group): bool
     {

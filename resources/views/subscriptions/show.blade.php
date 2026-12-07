@@ -1,0 +1,68 @@
+{{-- Abonnement du groupe (F-21, RM-21) : l'offre, l'échéance, le paiement par Mobile Money. --}}
+@php($fcfa = fn ($n) => \App\Support\Fcfa::format($n))
+<x-layout title="Abonnement">
+    <p class="mb-1 text-sm"><a href="{{ route('groups.show', $group) }}" class="font-medium text-encre-doux hover:text-encre">← {{ $group->name }}</a></p>
+    <h1 class="mb-4 text-2xl md:text-[28px]">Abonnement Alodo</h1>
+
+    <section @class([
+        'mb-5 rounded-2xl p-5',
+        'bg-vert-clair text-vert' => $status['state'] === 'actif',
+        'bg-rouge-clair text-rouge-texte' => in_array($status['state'], ['bientot', 'expire'], true),
+        'bg-white border border-bordure' => $status['state'] === 'gratuit',
+    ])>
+        <p class="font-display text-2xl font-medium">
+            @switch($status['state'])
+                @case('actif') Abonnement actif jusqu'au {{ $status['endsOn']->format('d/m/Y') }} @break
+                @case('bientot') Votre abonnement se termine dans {{ $status['daysLeft'] }} jour(s) @break
+                @case('expire') Votre abonnement est terminé depuis le {{ $status['endsOn']->format('d/m/Y') }} @break
+                @default Offre gratuite
+            @endswitch
+        </p>
+        <p class="mt-2 text-sm">
+            Un abonnement par groupe ({{ $fcfa($price) }} par mois). Il est payé à part, par Mobile Money :
+            Alodo ne prélève jamais rien sur la cagnotte.
+            @if ($freeMax !== null && $status['state'] !== 'actif' && $status['state'] !== 'bientot')
+                Sans abonnement, le groupe est limité à {{ $freeMax }} membres actifs.
+            @endif
+        </p>
+    </section>
+
+    <form method="POST" action="{{ route('subscription.store', $group) }}" class="carte mb-6 space-y-5">
+        @csrf
+        <fieldset class="space-y-3">
+            <legend class="etiquette-champ">{{ $status['state'] === 'gratuit' ? 'S\'abonner pour' : 'Prolonger de' }}</legend>
+            <div class="grid gap-3 sm:grid-cols-3">
+                @foreach ($durations as $months)
+                    <label class="flex flex-col items-center justify-center gap-1 rounded-xl border border-bordure bg-white p-4 has-[:checked]:border-rouge has-[:checked]:bg-rouge-clair">
+                        <input type="radio" name="months" value="{{ $months }}" class="sr-only" @checked((int) old('months', $durations[0]) === $months)>
+                        <span class="font-semibold">{{ $months }} mois</span>
+                        <span class="text-sm text-encre-doux">{{ $fcfa($months * $price) }}</span>
+                    </label>
+                @endforeach
+            </div>
+            @if ($status['endsOn'] && $status['state'] !== 'expire')
+                <p class="text-sm text-encre-doux">Les nouveaux mois s'ajoutent après le {{ $status['endsOn']->format('d/m/Y') }} : rien n'est perdu.</p>
+            @endif
+        </fieldset>
+
+        <x-field name="phone" label="Numéro Mobile Money qui paie" type="tel" inputmode="tel" :value="old('phone', $phone)" required
+                 hint="Vous confirmerez le paiement sur ce téléphone." />
+
+        <x-button class="w-full" loading="Ouverture du paiement…">Payer par Mobile Money</x-button>
+    </form>
+
+    @if ($history->isNotEmpty())
+        <h2 class="mb-3 text-xl">Paiements</h2>
+        <ul class="divide-y divide-bordure rounded-2xl border border-bordure bg-white">
+            @foreach ($history as $sub)
+                <li class="flex items-center justify-between gap-3 p-4">
+                    <div>
+                        <p class="font-semibold">{{ $sub->months }} mois · {{ $fcfa($sub->amount_fcfa) }}</p>
+                        <p class="text-sm text-encre-doux">Du {{ $sub->starts_on->format('d/m/Y') }} au {{ $sub->ends_on->format('d/m/Y') }} · payé le {{ $sub->paid_at->format('d/m/Y') }}</p>
+                    </div>
+                    <span class="text-sm text-encre-doux">{{ $sub->reference }}</span>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+</x-layout>

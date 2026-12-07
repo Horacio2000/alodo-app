@@ -8,9 +8,11 @@ use App\Http\Requests\StoreMemberRequest;
 use App\Models\Group;
 use App\Models\Membership;
 use App\Services\Commission\CommissionSchedule;
+use App\Services\Ledger\DuplicateDetector;
 use App\Services\Ledger\MemberLedger;
 use App\Services\Members\MemberAlreadyInGroup;
 use App\Services\Members\MemberService;
+use App\Services\Subscriptions\SubscriptionService;
 use App\Support\Phone;
 use App\Support\WhatsApp;
 use DomainException;
@@ -32,9 +34,14 @@ class MemberController extends Controller
         return view('members.create', ['group' => $group]);
     }
 
-    public function store(StoreMemberRequest $request, Group $group): RedirectResponse
+    public function store(StoreMemberRequest $request, Group $group, SubscriptionService $subscriptions): RedirectResponse
     {
         Gate::authorize('manageMembers', $group);
+
+        // F-21 : offre gratuite limitée (si une limite est configurée).
+        if (! $subscriptions->canAddMember($group)) {
+            return back()->withInput()->withErrors(['phone' => "L'offre gratuite est limitée à ".config('alodo.subscription.free_max_members').' membres actifs. Le président peut abonner le groupe pour en ajouter.']);
+        }
 
         try {
             $membership = $this->members->add(
@@ -54,16 +61,19 @@ class MemberController extends Controller
     }
 
     /** Fiche d'un membre : solde, historique, actions. Visible par les gestionnaires et par le membre lui-même. */
-    public function show(Request $request, Group $group, Membership $membership, MemberLedger $ledger): View
+    public function show(Request $request, Group $group, Membership $membership, MemberLedger $ledger, DuplicateDetector $duplicates): View
     {
         $isSelf = $membership->user_id === $request->user()->id;
         abort_unless($isSelf || $request->user()->can('viewMembers', $group), 403);
+        $operations = $membership->operations()->with(['reversal', 'author', 'related.reversal'])->latest('id')->get();
 
         return view('members.show', [
             'group' => $group,
             'membership' => $membership->load('user'),
             'balance' => $ledger->balance($membership),
-            'operations' => $membership->operations()->with(['reversal', 'author', 'related.reversal'])->latest('id')->get(),
+            'operations' => $operations,
+            // Deux saisies hors ligne de la même cotisation : signalées, jamais supprimées (specs section 7).
+            'duplicates' => $duplicates->flag($operations),
             'turns' => $membership->turns()->orderBy('position')->get(),
             'canManage' => $request->user()->can('manageMembers', $group),
             'canAssignRoles' => $request->user()->can('assignRoles', $group),

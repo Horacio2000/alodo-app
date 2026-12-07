@@ -6,10 +6,10 @@ use App\Enums\OperationType;
 use App\Enums\PaymentMethod;
 use App\Http\Requests\StoreContributionRequest;
 use App\Models\Group;
-use App\Models\Membership;
 use App\Models\Operation;
 use App\Services\Ledger\ContributionService;
 use App\Services\Ledger\MemberLedger;
+use App\Services\Offline\OfflineSnapshot;
 use App\Services\Receipts\ReceiptText;
 use App\Support\WhatsApp;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +22,7 @@ use InvalidArgumentException;
 /** Encaisser une cotisation (F-09, F-10), le reçu (F-17), l'annulation (F-11). */
 class ContributionController extends Controller
 {
-    public function create(Request $request, Group $group, MemberLedger $ledger): View
+    public function create(Request $request, Group $group, MemberLedger $ledger, OfflineSnapshot $snapshots): View
     {
         Gate::authorize('recordOperations', $group);
 
@@ -34,7 +34,9 @@ class ContributionController extends Controller
             'memberships' => $memberships,
             'selected' => $selected,
             // Montant pré-rempli (US-03) : ce qu'il reste à payer sur la prochaine échéance.
-            'suggested' => $selected ? $this->suggestedAmount($selected, $ledger) : $group->amount_fcfa,
+            'suggested' => $selected ? OfflineSnapshot::suggested($ledger->balance($selected)) : $group->amount_fcfa,
+            // Dernières données connues, gardées par le téléphone pour encaisser hors ligne (NF-05).
+            'snapshot' => $snapshots->for($group),
             'methods' => PaymentMethod::cases(),
             // Nouveau à chaque affichage du formulaire : protège du double envoi.
             'clientUuid' => (string) Str::uuid(),
@@ -94,16 +96,5 @@ class ContributionController extends Controller
         return redirect()
             ->route('members.show', [$group, $operation->membership_id])
             ->with('status', 'Cotisation annulée. Elle reste visible, barrée, dans l\'historique.');
-    }
-
-    private function suggestedAmount(Membership $membership, MemberLedger $ledger): int
-    {
-        $balance = $ledger->balance($membership);
-
-        // En retard : on propose le retard ; sinon le reste de la prochaine échéance.
-        // Les pénalités impayées s'ajoutent dans les deux cas (F-12).
-        $cotisation = $balance->late() > 0 ? $balance->late() : $balance->perPeriod - $balance->paidOnNext;
-
-        return $cotisation + $balance->penalties;
     }
 }

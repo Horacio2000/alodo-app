@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -20,10 +21,16 @@ use App\Http\Controllers\PublicMutuelleController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SocialFundController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TurnController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+
+// Page hors ligne (NF-05) : la même pour tout le monde, sans donnée personnelle.
+// Le service worker la garde en cache ; elle lit les dernières données connues dans le téléphone.
+Route::view('/hors-ligne', 'offline')->name('offline');
 
 // Pages publiques d'une Mutuelle (RM-32) : accessibles sans compte.
 Route::get('/m/{mutuelle:slug}', [PublicMutuelleController::class, 'show'])->name('mutuelles.public');
@@ -52,6 +59,22 @@ Route::middleware('auth')->group(function () {
     Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/tableau-de-bord', DashboardController::class)->name('dashboard');
+
+    // Abonnement (F-21) : paiement simulé en développement (la page de l'agrégateur en production).
+    Route::get('/abonnement/simulation/{reference}', [SubscriptionController::class, 'simulate'])->name('subscription.simulate');
+    Route::post('/abonnement/simulation/{reference}', [SubscriptionController::class, 'confirm'])->name('subscription.confirm');
+
+    // Administration de la plateforme (F-22) : réservée aux administrateurs (Gate "admin").
+    Route::middleware('can:admin')->prefix('/admin')->name('admin.')->group(function () {
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/groupes', [AdminController::class, 'groups'])->name('groups');
+        Route::get('/comptes', [AdminController::class, 'users'])->name('users');
+        Route::post('/comptes/{user}/suspension', [AdminController::class, 'suspend'])->name('users.suspend');
+        Route::post('/comptes/{user}/reactivation', [AdminController::class, 'reactivate'])->name('users.reactivate');
+    });
+
+    // Envoi des cotisations saisies hors ligne (NF-06).
+    Route::post('/sync/operations', [SyncController::class, 'store'])->middleware('throttle:30,1')->name('sync.operations');
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
@@ -106,5 +129,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/caisse-sociale/{operation}/annulation', [SocialFundController::class, 'cancel'])->name('social-fund.cancel');
 
         Route::get('/journal', [AuditLogController::class, 'index'])->name('audit.index');
+
+        Route::get('/abonnement', [SubscriptionController::class, 'show'])->name('subscription.show');
+        Route::post('/abonnement', [SubscriptionController::class, 'store'])->name('subscription.store');
     });
 });
