@@ -64,8 +64,8 @@
                 <li class="flex items-center gap-3 px-4 py-3">
                     <x-avatar :user="$row['membership']->user" size="sm" />
                     <span class="flex-1">{{ $row['membership']->user->name }}</span>
-                    <span @class(['pastille', 'pastille-retard' => $row['balance']->isLate(), 'pastille-ok' => ! $row['balance']->isLate()])>
-                        {{ $row['balance']->isLate() ? 'En retard' : 'Payé' }}
+                    <span @class(['pastille', 'pastille-retard' => $row['balance']->hasDebt(), 'pastille-ok' => ! $row['balance']->hasDebt()])>
+                        {{ $row['balance']->isLate() ? 'En retard' : ($row['balance']->hasDebt() ? 'Pénalité' : 'Payé') }}
                     </span>
                 </li>
             @endforeach
@@ -80,7 +80,7 @@
             <dt class="text-encre-doux">Mes mains</dt>
             <dd>{{ $membership->shares }}</dd>
             <dt class="text-encre-doux">Pénalité de retard</dt>
-            <dd>{{ $group->rule('penalty_fcfa', 0) > 0 ? \App\Support\Fcfa::format($group->rule('penalty_fcfa')).' après '.$group->rule('grace_days').' jour(s)' : 'Aucune' }}</dd>
+            <dd>{{ \App\Services\Ledger\PenaltyService::describe($group) }}</dd>
         </dl>
         @if ($group->type === \App\Enums\GroupType::Rotative)
             <h3 class="mb-1 mt-4 font-sans text-base font-semibold">Commission du responsable</h3>

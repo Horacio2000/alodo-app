@@ -1,8 +1,8 @@
 {{-- Encadré du solde, partagé par la fiche membre et l'espace membre. --}}
 <section @class([
     'mb-6 rounded-2xl p-5',
-    'bg-rouge-clair text-rouge-texte' => $balance->isLate(),
-    'bg-vert-clair text-vert' => ! $balance->isLate(),
+    'bg-rouge-clair text-rouge-texte' => $balance->hasDebt(),
+    'bg-vert-clair text-vert' => ! $balance->hasDebt(),
 ])>
     <p class="font-display text-2xl font-medium">{{ $balance->summary() }}</p>
     <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
@@ -10,6 +10,10 @@
         <dd>{{ \App\Support\Fcfa::format($balance->due()) }}</dd>
         <dt>Payé</dt>
         <dd>{{ \App\Support\Fcfa::format($balance->paid) }}</dd>
+        @if ($balance->penalties > 0)
+            <dt>Pénalités à payer</dt>
+            <dd>{{ \App\Support\Fcfa::format($balance->penalties) }}</dd>
+        @endif
         <dt>Par échéance</dt>
         <dd>{{ \App\Support\Fcfa::format($balance->perPeriod) }}</dd>
         @if ($balance->nextUnpaidDueOn)

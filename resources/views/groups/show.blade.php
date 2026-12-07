@@ -1,7 +1,8 @@
 {{-- Tableau du groupe (Figma : « Téléphone / Tableau du groupe »). --}}
 @php
     $activeRows = $members->where('membership.active', true);
-    $upToDate = $activeRows->filter(fn ($row) => ! $row['balance']->isLate())->count();
+    $upToDate = $activeRows->filter(fn ($row) => ! $row['balance']->hasDebt())->count();
+    $inDebt = $activeRows->count() - $upToDate;
 @endphp
 <x-layout :title="$group->name">
     <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -54,6 +55,11 @@
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-xl">Membres</h2>
                 <div class="flex flex-wrap gap-2">
+                    @if ($canRecord)
+                        <a href="{{ route('reminders.index', $group) }}" class="btn btn-contour btn-compact">
+                            Rappels @if ($inDebt > 0) <span class="ml-1 rounded-full bg-rouge px-2 text-xs text-white">{{ $inDebt }}</span> @endif
+                        </a>
+                    @endif
                     @can('exportReport', $group)
                         <a href="{{ route('reports.show', $group) }}" class="btn btn-contour btn-compact">Bilan</a>
                     @endcan
@@ -83,8 +89,8 @@
                                     </p>
                                     <p class="text-sm text-encre-doux">{{ $row['balance']->summary() }}{{ $m->active ? '' : ' · désactivé' }}</p>
                                 </div>
-                                <span @class(['pastille', 'pastille-retard' => $row['balance']->isLate(), 'pastille-ok' => ! $row['balance']->isLate()])>
-                                    {{ $row['balance']->isLate() ? 'En retard' : 'Payé' }}
+                                <span @class(['pastille', 'pastille-retard' => $row['balance']->hasDebt(), 'pastille-ok' => ! $row['balance']->hasDebt()])>
+                                    {{ $row['balance']->isLate() ? 'En retard' : ($row['balance']->hasDebt() ? 'Pénalité' : 'Payé') }}
                                 </span>
                             </a>
                         </li>
@@ -105,8 +111,28 @@
         </a>
     @endif
 
+    @if ($socialFund !== null)
+        <a href="{{ route('social-fund.show', $group) }}" class="carte mb-6 flex items-center justify-between gap-3 p-4 hover:border-encre">
+            <span>
+                <span class="surtitre block text-encre-doux">Caisse sociale</span>
+                <span class="font-display text-2xl font-medium">{{ \App\Support\Fcfa::format($socialFund) }}</span>
+            </span>
+            <x-arrow />
+        </a>
+    @endif
+
     <section class="mb-6 carte">
-        <h2 class="mb-3 font-semibold">Règles du groupe</h2>
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="font-semibold">Règles du groupe</h2>
+            <div class="flex gap-4 text-sm">
+                @can('viewJournal', $group)
+                    <a href="{{ route('audit.index', $group) }}" class="lien">Journal</a>
+                @endcan
+                @can('updateRules', $group)
+                    <a href="{{ route('rules.edit', $group) }}" class="lien">Modifier</a>
+                @endcan
+            </div>
+        </div>
         <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             <dt class="text-encre-doux">Modèle</dt>
             <dd>{{ $group->type->label() }}</dd>
@@ -115,9 +141,9 @@
             <dt class="text-encre-doux">Début</dt>
             <dd>{{ $group->starts_on->translatedFormat('j F Y') }}</dd>
             <dt class="text-encre-doux">Pénalité de retard</dt>
-            <dd>{{ $group->rule('penalty_fcfa', 0) > 0 ? \App\Support\Fcfa::format($group->rule('penalty_fcfa')).' après '.$group->rule('grace_days').' jour(s)' : 'Aucune' }}</dd>
+            <dd>{{ \App\Services\Ledger\PenaltyService::describe($group) }}</dd>
             <dt class="text-encre-doux">Caisse sociale</dt>
-            <dd>{{ $group->rule('social_fund_enabled') ? 'Oui' : 'Non' }}</dd>
+            <dd>{{ $group->rule('social_fund_enabled') ? 'Oui'.($group->rule('penalties_to_social_fund') ? ', reçoit les pénalités' : '') : 'Non' }}</dd>
         </dl>
 
         @if ($group->type === \App\Enums\GroupType::Rotative)

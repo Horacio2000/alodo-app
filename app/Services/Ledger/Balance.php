@@ -18,7 +18,14 @@ final readonly class Balance
         public ?CarbonImmutable $nextUnpaidDueOn, // prochaine échéance pas encore réglée en entier
         public int $paidOnNext,         // déjà versé sur cette prochaine échéance (paiement partiel)
         public ?int $dueTotal = null,   // total dû à ce jour (si null : perPeriod x dueCount)
+        public int $penalties = 0,      // pénalités pas encore payées (F-12), à part des cotisations
     ) {}
+
+    /** La même situation, avec les pénalités restant à payer. */
+    public function withPenalties(int $penalties): self
+    {
+        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, max(0, $penalties));
+    }
 
     public function due(): int
     {
@@ -42,13 +49,27 @@ final readonly class Balance
         return $this->late() > 0;
     }
 
+    /** Tout ce que le membre doit aujourd'hui : cotisations en retard + pénalités. */
+    public function owed(): int
+    {
+        return $this->late() + $this->penalties;
+    }
+
+    /** Vrai s'il doit quelque chose (retard de cotisation OU pénalité impayée). */
+    public function hasDebt(): bool
+    {
+        return $this->owed() > 0;
+    }
+
     /** Phrase courte pour l'écran et les reçus. */
     public function summary(): string
     {
-        return match (true) {
+        $text = match (true) {
             $this->late() > 0 => 'En retard de '.Fcfa::format($this->late()),
             $this->advance() > 0 => 'À jour, avance de '.Fcfa::format($this->advance()),
             default => 'À jour',
         };
+
+        return $this->penalties > 0 ? $text.', pénalités dues '.Fcfa::format($this->penalties) : $text;
     }
 }

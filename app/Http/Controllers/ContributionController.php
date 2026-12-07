@@ -101,6 +101,9 @@ class ContributionController extends Controller
         $balance = $ledger->balance($membership);
 
         // En retard : on propose le retard ; sinon le reste de la prochaine échéance.
-        return $balance->late() > 0 ? $balance->late() : $balance->perPeriod - $balance->paidOnNext;
+        // Les pénalités impayées s'ajoutent dans les deux cas (F-12).
+        $cotisation = $balance->late() > 0 ? $balance->late() : $balance->perPeriod - $balance->paidOnNext;
+
+        return $cotisation + $balance->penalties;
     }
 }

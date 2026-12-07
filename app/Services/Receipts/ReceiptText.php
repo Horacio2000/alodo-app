@@ -31,15 +31,19 @@ class ReceiptText
         $group = $operation->membership->group;
         $name = $operation->membership->user->name;
         $supplement = $this->ledger->supplementOf($operation);
+        $penalty = $this->ledger->penaltyPaidOf($operation);
         $allocation = $this->ledger->allocation($operation);
 
         $lines = [
             "Reçu {$group->name}",
-            "{$name} a payé ".Fcfa::format($operation->amount_fcfa + $supplement).' le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().').',
+            "{$name} a payé ".Fcfa::format($operation->amount_fcfa + $supplement + $penalty).' le '.$operation->paid_on->format('d/m/Y').' ('.$operation->method->label().').',
         ];
         if ($supplement > 0) {
             // RM-26 : quand tous les membres paient la commission, le reçu détaille le supplément.
             $lines[] = 'Dont cotisation : '.Fcfa::format($operation->amount_fcfa).', supplément commission du responsable : '.Fcfa::format($supplement).'.';
+        }
+        if ($penalty > 0) {
+            $lines[] = 'Dont pénalités de retard : '.Fcfa::format($penalty).'.';
         }
         if ($allocation['completed'] !== []) {
             $dates = collect($allocation['completed'])->map(fn ($d) => $d->format('d/m/Y'))->implode(', ');

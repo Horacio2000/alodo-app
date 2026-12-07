@@ -29,7 +29,32 @@ class MemberLedger
 
         $dueCount = PeriodSchedule::dueCountAt($membership->group->starts_on, $membership->group->frequency, $today, $limit);
 
-        return BalanceCalculator::balance($this->periodAmounts($membership, count($dates)), $dates, $dueCount, $paid);
+        return BalanceCalculator::balance($this->periodAmounts($membership, count($dates)), $dates, $dueCount, $paid)
+            ->withPenalties($this->penaltyDue($membership, $until));
+    }
+
+    /**
+     * Pénalités restant à payer (F-12) : pénalités non annulées moins ce qui a déjà été payé
+     * pour elles. Comme le reste, c'est CALCULÉ à partir du journal (RM-04).
+     */
+    public function penaltyDue(Membership $membership, ?CarbonInterface $until = null): int
+    {
+        $sum = fn (OperationType $type) => (int) $membership->operations()
+            ->where('type', $type)
+            ->notCancelled()
+            ->when($until, fn ($q) => $q->whereDate('paid_on', '<=', $until->toDateString()))
+            ->sum('amount_fcfa');
+
+        return max(0, $sum(OperationType::Penalite) - $sum(OperationType::PaiementPenalite));
+    }
+
+    /** La part d'une cotisation qui a servi à payer des pénalités. */
+    public function penaltyPaidOf(Operation $contribution): int
+    {
+        return (int) $contribution->related()
+            ->where('type', OperationType::PaiementPenalite)
+            ->notCancelled()
+            ->sum('amount_fcfa');
     }
 
     /** Total payé pour les échéances (cotisations + suppléments), hors opérations annulées. */
