@@ -47,11 +47,11 @@ class SiteVitrineTest extends TestCase
     public function test_l_image_des_avantages_est_presente_et_legere(): void
     {
         $this->get('/')->assertOk()
-            ->assertSee('site/images/avantages-tresoriere-840.webp', false)
+            ->assertSee('site/images/avantages-groupe-840.webp', false)
             ->assertSee('loading="lazy"', false);
 
         foreach ([420, 840] as $largeur) {
-            $fichier = public_path("site/images/avantages-tresoriere-$largeur.webp");
+            $fichier = public_path("site/images/avantages-groupe-$largeur.webp");
             $this->assertFileExists($fichier);
             // Le site vise moins de 500 Ko par page : l'image doit rester petite.
             $this->assertLessThan(200 * 1024, filesize($fichier));

@@ -126,14 +126,14 @@
     <section class="site-conteneur site-section flex flex-col gap-10">
         <x-site.titre-section etiquette="Les avantages" titre="Un groupe qui tourne bien, c'est un groupe qui dure." />
         <div class="grid gap-4 lg:grid-cols-[420px_1fr] lg:gap-6">
-            {{-- Illustration (style dessin plat, aux couleurs d'Alodo) : la trésorière montre le groupe sur son téléphone. --}}
-            <figure class="flex min-h-[320px] items-center justify-center overflow-hidden rounded-3xl bg-[#FBE6DF]">
-                <img src="{{ asset('site/images/avantages-tresoriere-840.webp') }}"
-                     srcset="{{ asset('site/images/avantages-tresoriere-420.webp') }} 420w, {{ asset('site/images/avantages-tresoriere-840.webp') }} 840w"
+            {{-- Illustration (dessin plat aux couleurs d'Alodo) : l'association sous le manguier, la trésorière montre l'app. --}}
+            <figure class="relative min-h-[420px] overflow-hidden rounded-3xl bg-[#F3EADB]">
+                <img src="{{ asset('site/images/avantages-groupe-840.webp') }}"
+                     srcset="{{ asset('site/images/avantages-groupe-420.webp') }} 420w, {{ asset('site/images/avantages-groupe-840.webp') }} 840w"
                      sizes="(min-width: 1024px) 420px, 100vw"
-                     width="840" height="840" loading="lazy" decoding="async"
-                     alt="Illustration : une trésorière souriante montre sur son téléphone le montant du tour et les cotisations validées ; autour d'elle, un reçu WhatsApp, un calendrier et un cahier barré."
-                     class="aspect-square w-full max-w-[560px] object-cover">
+                     width="840" height="1050" loading="lazy" decoding="async"
+                     alt="Illustration : une association réunie en cercle sous un manguier ; la trésorière montre aux membres les cotisations validées sur son téléphone."
+                     class="absolute inset-0 size-full object-cover">
             </figure>
             <div class="grid gap-4 lg:gap-6">
                 <div class="rounded-3xl bg-encre p-7 text-white lg:p-8">
