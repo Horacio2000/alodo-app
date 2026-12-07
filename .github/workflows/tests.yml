@@ -3,10 +3,10 @@
 # Résultat visible sur la PR : une coche verte (tout va bien) ou une croix rouge (à corriger avant de fusionner).
 name: Tests
 
+# À chaque push, sur toutes les branches : la PR affiche le résultat de sa branche.
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: ['**']
 
 jobs:
   tests:
@@ -42,4 +42,4 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-          php artisan test
+          php artisan test --log-junit junit.xml || (php .github/scripts/junit-annotations.php junit.xml; exit 1)

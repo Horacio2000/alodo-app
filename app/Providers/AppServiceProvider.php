@@ -9,6 +9,7 @@ use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
 
@@ -31,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // NF-12 : en production, tous les liens générés (reçus, liens WhatsApp, liens personnels) sont en https://.
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
+
         // F-22 : l'espace d'administration de la plateforme. Utilisé par ->middleware('can:admin').
         Gate::define('admin', fn (User $user) => $user->is_admin && ! $user->isSuspended());
 

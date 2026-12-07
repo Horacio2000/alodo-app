@@ -73,4 +73,12 @@ return [
         'gateway' => env('PAYMENT_GATEWAY', 'simulation'),
     ],
 
+    // Sauvegardes de la base (NF-09) : une par nuit, gardées 30 jours.
+    'backup' => [
+        'path' => env('BACKUP_PATH', storage_path('app/backups')),
+        'keep_days' => (int) env('BACKUP_KEEP_DAYS', 30),
+        // Chemin de pg_dump si le serveur ne le trouve pas tout seul (ex. /usr/lib/postgresql/16/bin/pg_dump).
+        'pg_dump' => env('BACKUP_PG_DUMP', 'pg_dump'),
+    ],
+
 ];
