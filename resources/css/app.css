@@ -131,3 +131,37 @@
     .alodo-loader circle { animation: none; }
     .alodo-loader circle:first-child { fill: var(--actif); }
 }
+
+/*
+ * Site vitrine (Figma, page « Site – toutes les pages »).
+ * Mêmes couleurs et polices que l'application ; quelques styles de texte en plus.
+ * Chaque classe suit un « style de texte » Figma : Desktop/Titre XL, Desktop/Titre L, etc.
+ * Sur mobile, on prend les tailles des maquettes 390 px ; à partir de 1024 px, celles des maquettes 1440 px.
+ */
+@layer components {
+    .site-conteneur { @apply mx-auto w-full max-w-[1200px] px-5 md:px-8 xl:px-0; }
+    .site-section { @apply py-16 lg:py-28; }
+
+    .titre-xl { @apply font-display text-[40px] font-semibold leading-[44px] tracking-[-1px] lg:text-[64px] lg:leading-[70px] lg:tracking-[-1.5px]; }
+    .titre-l { @apply font-display text-[32px] font-semibold leading-[38px] tracking-[-0.6px] lg:text-[44px] lg:leading-[52px] lg:tracking-[-1px]; }
+    .titre-m { @apply font-display text-[22px] font-medium leading-[28px] tracking-[-0.2px] lg:text-2xl lg:leading-8 lg:tracking-[-0.3px]; }
+    .texte-l { @apply text-lg leading-7 lg:text-xl lg:leading-8; }
+    .etiquette { @apply text-[13px] font-semibold uppercase leading-4 tracking-[1.2px]; }
+
+    /* Les cartes d'une même rangée ont la même hauteur (règle validée par Horacio) : grille + h-full. */
+    .site-carte { @apply flex h-full flex-col gap-3.5 rounded-3xl p-7 lg:p-8; }
+    .pastille-icone { @apply flex size-12 shrink-0 items-center justify-center rounded-full; }
+
+    /* Accordéon de la FAQ (Figma : « Question (accordéon) »). Un <details> natif : marche sans JavaScript. */
+    .question { @apply border-b border-bordure py-5; }
+    .question > summary { @apply flex cursor-pointer list-none items-center gap-4 text-[17px] font-semibold leading-[26px] text-encre; }
+    .question > summary::-webkit-details-marker { display: none; }
+    .question > summary .signe { @apply flex size-8 shrink-0 items-center justify-center rounded-full bg-brume text-encre transition-colors; }
+    .question[open] > summary .signe { @apply bg-rouge text-white; }
+    .question .signe .moins, .question[open] .signe .plus { display: none; }
+    .question[open] .signe .moins { display: block; }
+    .question > p { @apply mt-2.5 text-base leading-6 text-encre-doux; }
+
+    /* Les crochets [..] à remplir avant la mise en ligne restent visibles, et se repèrent. */
+    .a-remplir { @apply rounded bg-sable/70 px-1 text-inherit; }
+}

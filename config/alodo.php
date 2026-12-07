@@ -82,4 +82,22 @@ return [
         'pg_dump' => env('BACKUP_PG_DUMP', 'pg_dump'),
     ],
 
+    // Site vitrine (lot 10). Les valeurs vides gardent les crochets [..] visibles dans les pages.
+    'site' => [
+        // Numéro WhatsApp d'Alodo, en chiffres avec l'indicatif (ex. 22990000000). Vide : wa.me sans destinataire.
+        'whatsapp' => preg_replace("/\D/", '', (string) env('SITE_WHATSAPP', '')),
+        'whatsapp_message' => "Bonjour Alodo, je gère une tontine et j'ai une question.",
+        // Places « membre fondateur » restantes. null = compteur caché (on ne l'affiche que s'il est réel).
+        'founder_places_left' => filled(env('SITE_FOUNDER_PLACES_LEFT')) ? (int) env('SITE_FOUNDER_PLACES_LEFT') : null,
+        'founder_places_total' => 30,
+        // Réseaux sociaux du pied de page : affichés seulement si l'adresse est remplie.
+        'facebook' => env('SITE_FACEBOOK_URL'),
+        'tiktok' => env('SITE_TIKTOK_URL'),
+        // Mesure d'audience légère (ex. Plausible ou Umami) : adresse du script. Vide = aucune mesure.
+        'analytics_src' => env('SITE_ANALYTICS_SRC'),
+        'analytics_domain' => env('SITE_ANALYTICS_DOMAIN'),
+        // Langues du site : le fon a sa structure (/fon/...) mais pas encore ses traductions.
+        'locales' => ['fr', 'fon'],
+    ],
+
 ];
