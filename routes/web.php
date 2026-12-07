@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerifyCodeController;
@@ -8,13 +9,17 @@ use App\Http\Controllers\ContributionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\GroupMutuelleController;
+use App\Http\Controllers\GroupRulesController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberSpaceController;
 use App\Http\Controllers\MutuelleController;
 use App\Http\Controllers\PayoutController;
+use App\Http\Controllers\PenaltyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMutuelleController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SocialFundController;
 use App\Http\Controllers\TurnController;
 use Illuminate\Support\Facades\Route;
 
@@ -86,5 +91,20 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/commission', [CommissionController::class, 'edit'])->name('commission.edit');
         Route::put('/commission', [CommissionController::class, 'update'])->name('commission.update');
+
+        Route::get('/regles', [GroupRulesController::class, 'edit'])->name('rules.edit');
+        Route::put('/regles', [GroupRulesController::class, 'update'])->name('rules.update');
+
+        Route::post('/membres/{membership}/penalites', [PenaltyController::class, 'store'])->name('penalties.store');
+        Route::post('/penalites/{operation}/annulation', [PenaltyController::class, 'cancel'])->name('penalties.cancel');
+
+        Route::get('/rappels', [ReminderController::class, 'index'])->name('reminders.index');
+
+        Route::get('/caisse-sociale', [SocialFundController::class, 'show'])->name('social-fund.show');
+        Route::post('/caisse-sociale/entrees', [SocialFundController::class, 'deposit'])->name('social-fund.deposit');
+        Route::post('/caisse-sociale/sorties', [SocialFundController::class, 'withdraw'])->name('social-fund.withdraw');
+        Route::post('/caisse-sociale/{operation}/annulation', [SocialFundController::class, 'cancel'])->name('social-fund.cancel');
+
+        Route::get('/journal', [AuditLogController::class, 'index'])->name('audit.index');
     });
 });

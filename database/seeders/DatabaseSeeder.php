@@ -2,24 +2,107 @@
 
 namespace Database\Seeders;
 
+use App\Enums\PaymentMethod;
+use App\Enums\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Services\Commission\CommissionRule;
+use App\Services\Commission\CommissionService;
+use App\Services\Groups\GroupService;
+use App\Services\Ledger\ContributionService;
+use App\Services\Ledger\PenaltyService;
+use App\Services\Ledger\SocialFundService;
+use App\Services\Members\MemberService;
+use App\Services\Mutuelles\MutuelleService;
+use App\Services\Turns\PayoutService;
+use App\Services\Turns\TurnScheduler;
 use Illuminate\Database\Seeder;
 
+/**
+ * Données de démonstration : php artisan migrate:fresh --seed
+ *
+ * On passe par les MÊMES services que l'application (GroupService, ContributionService...)
+ * plutôt que d'écrire directement dans les tables : les données de démo respectent ainsi
+ * toutes les règles métier, et le journal des actions est rempli comme en vrai.
+ *
+ * Connexion : numéro 01 97 00 00 01 (Afi, présidente). En local, le code SMS
+ * s'affiche dans storage/logs/laravel.log.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $afi = User::create(['name' => 'Afi Démo', 'phone' => '+2290197000001', 'phone_verified_at' => now()]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $mutuelle = app(MutuelleService::class)->create($afi, [
+            'name' => 'Mutuelle des commerçantes de Dantokpa',
+            'description' => 'Tontines et entraide entre commerçantes du marché.',
+        ]);
+
+        // Une tontine rotative commencée il y a deux mois : il y a déjà des paiements, des retards, des pénalités.
+        $start = now()->subMonths(2)->startOfMonth()->addDays(4);
+        $group = app(GroupService::class)->create($afi, [
+            'name' => 'Tontine du lundi',
+            'type' => 'rotative',
+            'amount_fcfa' => 5000,
+            'frequency' => 'mensuelle',
+            'starts_on' => $start->toDateString(),
+            'mutuelle_id' => $mutuelle->id,
+        ]);
+        $group->update(['rules' => array_merge($group->rules, [
+            'social_fund_enabled' => true,
+            'penalties_to_social_fund' => true,
+        ])]);
+
+        $members = app(MemberService::class);
+        $kossi = $members->add($group, 'Kossi Démo', '+2290197000002', 1, $afi);
+        $members->setRole($kossi, Role::Tresorier, $afi);
+        $ama = $members->add($group, 'Ama Houngbo', '+2290197000003', 2, $afi);
+        $yao = $members->add($group, 'Yao Agbo', '+2290197000004', 1, $afi);
+        $members->add($group, 'Rachida Bello', '+2290197000005', 1, $afi);
+
+        // Commission de 5 % prise sur la cagnotte, perçue par la présidente.
+        app(CommissionService::class)->update($group->fresh(), CommissionRule::fromArray([
+            'enabled' => true, 'mode' => 'percent', 'value' => 500, 'payer' => 'beneficiary',
+            'beneficiary_membership_id' => $group->memberships()->where('user_id', $afi->id)->value('id'),
+        ]), $afi);
+
+        app(TurnScheduler::class)->generate($group->fresh(), null, $afi);
+
+        // Paiements : Ama et Afi à jour, Kossi a payé en retard, Yao a payé une seule fois, Rachida rien.
+        $pay = fn ($membership, int $amount, $on) => app(ContributionService::class)
+            ->record($membership->fresh(), $amount, PaymentMethod::Especes, $on->toDateString(), $afi);
+        $afiMembership = $group->memberships()->where('user_id', $afi->id)->first();
+        foreach ([0, 1, 2] as $month) {
+            $due = $start->copy()->addMonthsNoOverflow($month);
+            if ($due->isFuture()) {
+                break;
+            }
+            $pay($afiMembership, 5000, $due);
+            $pay($ama, 10000, $due);
+            if ($due->copy()->addDays(10)->isPast()) {
+                $pay($kossi, 5000, $due->copy()->addDays(10)); // 10 jours après l'échéance : trop tard
+            }
+        }
+        $pay($yao, 5000, $start);
+
+        // La première cagnotte a été versée.
+        $payouts = app(PayoutService::class);
+        $payouts->payOut($payouts->nextTurn($group->fresh()), PaymentMethod::MomoHorsApp, $start->toDateString(), $afi);
+
+        // Le calcul de nuit, comme s'il avait tourné chaque jour.
+        app(PenaltyService::class)->applyAutomatic();
+
+        $fund = app(SocialFundService::class);
+        $fund->deposit($group->fresh(), $ama, 2000, PaymentMethod::Especes, $start->toDateString(), 'Contribution', $afi);
+        $fund->deposit($group->fresh(), $afiMembership, 2000, PaymentMethod::Especes, $start->toDateString(), 'Contribution', $afi);
+
+        // Un second groupe, une association, pour voir plusieurs groupes sur l'accueil (F-23).
+        app(GroupService::class)->create($afi, [
+            'name' => 'Association des parents',
+            'type' => 'association',
+            'amount_fcfa' => 1000,
+            'frequency' => 'mensuelle',
+            'starts_on' => now()->startOfMonth()->toDateString(),
         ]);
     }
 }

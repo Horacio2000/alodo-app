@@ -8,12 +8,16 @@
     $canRecord = $canRecord ?? false;
     // Espace membre : fonction qui donne l'adresse du reçu (sinon, pas de lien).
     $receiptUrl = $receiptUrl ?? null;
-    $shown = $operations->whereIn('type', [OperationType::Cotisation, OperationType::Versement, OperationType::Commission]);
+    $shown = $operations->whereIn('type', [
+        OperationType::Cotisation, OperationType::Versement, OperationType::Commission,
+        OperationType::Penalite, OperationType::CaisseEntree, OperationType::CaisseSortie,
+    ]);
 @endphp
 <ul class="divide-y divide-bordure rounded-2xl border border-bordure bg-white">
     {{-- Les annulations et les suppléments s'affichent avec leur cotisation, pas sur une ligne à part. --}}
     @forelse ($shown as $op)
         @php($supplement = $op->type === OperationType::Cotisation ? $op->related->where('type', OperationType::SupplementCommission)->sum('amount_fcfa') : 0)
+        @php($penaltyPaid = $op->type === OperationType::Cotisation ? $op->related->where('type', OperationType::PaiementPenalite)->sum('amount_fcfa') : 0)
         <li class="p-4">
             <div class="flex items-center justify-between gap-3">
                 <div @class(['line-through text-encre-doux' => $op->reversal])>
@@ -22,12 +26,19 @@
                             <span class="pastille pastille-ok mr-1">Cagnotte reçue</span>
                         @elseif ($op->type === OperationType::Commission)
                             <span class="pastille pastille-neutre mr-1">Commission perçue</span>
+                        @elseif ($op->type === OperationType::Penalite)
+                            <span class="pastille pastille-retard mr-1">Pénalité</span>
+                        @elseif ($op->type === OperationType::CaisseEntree)
+                            <span class="pastille pastille-neutre mr-1">Caisse sociale</span>
+                        @elseif ($op->type === OperationType::CaisseSortie)
+                            <span class="pastille pastille-ok mr-1">Aide caisse sociale</span>
                         @endif
-                        {{ \App\Support\Fcfa::format($op->amount_fcfa + $supplement) }}
+                        {{ \App\Support\Fcfa::format($op->amount_fcfa + $supplement + $penaltyPaid) }}
                     </p>
                     <p class="text-sm text-encre-doux">
                         {{ $op->paid_on->format('d/m/Y') }}{{ $op->method ? ' · '.$op->method->label() : '' }}
                         @if ($supplement > 0) · dont {{ \App\Support\Fcfa::format($supplement) }} de supplément commission @endif
+                        @if ($penaltyPaid > 0) · dont {{ \App\Support\Fcfa::format($penaltyPaid) }} de pénalités @endif
                         @if ($op->type !== OperationType::Cotisation && $op->note) · {{ $op->note }} @endif
                     </p>
                 </div>
@@ -35,7 +46,18 @@
                     <a href="{{ route('operations.receipt', [$group, $op]) }}" class="text-sm lien">Reçu</a>
                 @elseif ($canRecord && $op->type === OperationType::Versement)
                     <a href="{{ route('payouts.receipt', [$group, $op]) }}" class="text-sm lien">Reçu</a>
-                @elseif ($receiptUrl && $op->type !== OperationType::Commission)
+                @elseif ($canRecord && $op->type === OperationType::Penalite && ! $op->reversal)
+                    {{-- RM-12 : le trésorier annule une pénalité avec un motif. --}}
+                    <details class="text-sm">
+                        <summary class="cursor-pointer lien">Annuler</summary>
+                        <form method="POST" action="{{ route('penalties.cancel', [$group, $op]) }}" class="mt-2 flex gap-2">
+                            @csrf
+                            <label for="motif-penalite-{{ $op->id }}" class="sr-only">Motif</label>
+                            <input id="motif-penalite-{{ $op->id }}" name="note" required minlength="3" class="champ min-h-10 py-1" placeholder="Motif">
+                            <button class="btn btn-danger btn-compact">OK</button>
+                        </form>
+                    </details>
+                @elseif ($receiptUrl && in_array($op->type, [OperationType::Cotisation, OperationType::Versement], true))
                     <a href="{{ $receiptUrl($op) }}" class="text-sm lien">Reçu</a>
                 @endif
             </div>

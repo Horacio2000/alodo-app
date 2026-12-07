@@ -27,7 +27,10 @@ class GroupReport
     {
         $operations = Operation::where('group_id', $group->id)
             ->notCancelled()
-            ->whereIn('type', [OperationType::Cotisation, OperationType::SupplementCommission, OperationType::Versement, OperationType::Commission])
+            ->whereIn('type', [
+                OperationType::Cotisation, OperationType::SupplementCommission, OperationType::Versement, OperationType::Commission,
+                OperationType::Penalite, OperationType::PaiementPenalite, OperationType::CaisseEntree, OperationType::CaisseSortie,
+            ])
             ->when($from, fn ($q) => $q->whereDate('paid_on', '>=', $from->toDateString()))
             ->whereDate('paid_on', '<=', $to->toDateString())
             ->with('turn')
@@ -50,8 +53,8 @@ class GroupReport
                 'active' => $m->active,
                 'cotisations' => $sum($mine, OperationType::Cotisation),
                 'supplements' => $sum($mine, OperationType::SupplementCommission),
-                // Les pénalités automatiques arrivent avec le calcul de nuit (F-12) : 0 pour l'instant.
-                'penalites' => 0,
+                // Pénalités appliquées sur la période (automatiques et manuelles, hors annulées).
+                'penalites' => $sum($mine, OperationType::Penalite),
                 'versements' => $sum($mine, OperationType::Versement),
                 'commissions' => $sum($mine, OperationType::Commission),
                 'late' => $balance?->late() ?? 0,
@@ -74,10 +77,16 @@ class GroupReport
             'to' => $to,
             'rows' => $rows,
             'payouts' => $payouts,
+            // Caisse sociale (F-14) : ce qui est entré et sorti pendant la période.
+            'social_fund' => $group->rule('social_fund_enabled') ? [
+                'in' => $sum($operations, OperationType::CaisseEntree),
+                'out' => $sum($operations, OperationType::CaisseSortie),
+            ] : null,
             'totals' => [
                 'cotisations' => (int) $rows->sum('cotisations'),
                 'supplements' => (int) $rows->sum('supplements'),
-                'penalites' => 0,
+                'penalites' => (int) $rows->sum('penalites'),
+                'penalites_payees' => $sum($operations, OperationType::PaiementPenalite),
                 'versements' => (int) $rows->sum('versements'),
                 'commissions' => (int) $rows->sum('commissions'),
                 'late' => (int) $rows->sum('late'),

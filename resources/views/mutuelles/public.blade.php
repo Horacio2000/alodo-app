@@ -43,13 +43,7 @@
                     <dt class="text-encre-doux">Début</dt>
                     <dd>{{ $group->starts_on->translatedFormat('j F Y') }}</dd>
                     <dt class="text-encre-doux">Pénalité de retard</dt>
-                    <dd>
-                        @if ($group->rule('penalty_fcfa', 0) > 0)
-                            {{ \App\Support\Fcfa::format($group->rule('penalty_fcfa')) }} après {{ $group->rule('grace_days') }} jour(s)
-                        @else
-                            Aucune
-                        @endif
-                    </dd>
+                    <dd>{{ \App\Services\Ledger\PenaltyService::describe($group) }}</dd>
                 </dl>
                 {{-- RM-25 : la commission est connue AVANT d'adhérer. --}}
                 <div class="mt-2 text-sm">

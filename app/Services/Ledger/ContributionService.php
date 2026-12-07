@@ -52,6 +52,12 @@ class ContributionService
             $balance = $this->ledger->balance($membership);
             $paidBefore = $this->ledger->paid($membership);
 
+            // F-12 : l'argent règle d'abord les cotisations en retard, PUIS les pénalités,
+            // et seulement ensuite les échéances à venir (avance). Ainsi une pénalité impayée
+            // ne crée jamais un nouveau retard de cotisation (pas d'effet boule de neige).
+            $penaltyPart = min($balance->penalties, max(0, $amount - $balance->late()));
+            $amount -= $penaltyPart;
+
             // RM-24 : si les membres supportent la commission, une partie de l'argent reçu
             // est le supplément. On découpe le paiement échéance par échéance.
             $dates = $this->ledger->dueDates($membership, $paidBefore + $amount);
@@ -70,6 +76,20 @@ class ContributionService
                 'client_uuid' => $clientUuid,
                 'created_by' => $actor->id,
             ]);
+
+            if ($penaltyPart > 0) {
+                Operation::create([
+                    'group_id' => $membership->group_id,
+                    'membership_id' => $membership->id,
+                    'type' => OperationType::PaiementPenalite,
+                    'amount_fcfa' => $penaltyPart,
+                    'paid_on' => $paidOn,
+                    'method' => $method,
+                    'related_id' => $operation->id,
+                    'client_uuid' => (string) Str::uuid(),
+                    'created_by' => $actor->id,
+                ]);
+            }
 
             $turns = $membership->group->currentCycle()?->turns()->pluck('id', 'position') ?? collect();
             foreach ($split['supplements'] as $index => $supplement) {
@@ -91,8 +111,9 @@ class ContributionService
             AuditLogger::record('operation.cotisation', $actor, $membership->group_id, [
                 'operation_id' => $operation->id,
                 'membership_id' => $membership->id,
-                'amount_fcfa' => $amount,
+                'amount_fcfa' => $amount + $penaltyPart,
                 'supplement_fcfa' => array_sum($split['supplements']),
+                'penalite_fcfa' => $penaltyPart,
             ]);
 
             return $operation;
@@ -116,12 +137,12 @@ class ContributionService
         }
 
         return DB::transaction(function () use ($operation, $reason, $actor) {
-            // Le supplément de commission payé avec cette cotisation est annulé avec elle.
+            // Le supplément de commission et la part pénalité payés avec cette cotisation sont annulés avec elle.
             foreach ($operation->related()->notCancelled()->get() as $related) {
-                $this->reverse($related, $reason, $actor);
+                Reversal::create($related, $reason, $actor);
             }
 
-            $reversal = $this->reverse($operation, $reason, $actor);
+            $reversal = Reversal::create($operation, $reason, $actor);
 
             AuditLogger::record('operation.annulation', $actor, $operation->group_id, [
                 'operation_id' => $operation->id,
@@ -131,20 +152,5 @@ class ContributionService
 
             return $reversal;
         });
-    }
-
-    private function reverse(Operation $operation, string $reason, User $actor): Operation
-    {
-        return Operation::create([
-            'group_id' => $operation->group_id,
-            'membership_id' => $operation->membership_id,
-            'type' => OperationType::Annulation,
-            'amount_fcfa' => $operation->amount_fcfa,
-            'paid_on' => now()->toDateString(),
-            'reverses_id' => $operation->id,
-            'note' => $reason,
-            'client_uuid' => (string) Str::uuid(),
-            'created_by' => $actor->id,
-        ]);
     }
 }

@@ -22,9 +22,24 @@
     @endif
 
     <h2 class="mb-3 text-xl">Historique</h2>
+    @error('penalty') <p class="mb-3 rounded-xl bg-rouge-clair p-3 text-sm text-rouge-texte">{{ $message }}</p> @enderror
     <div class="mb-6">
         @include('members._history', ['operations' => $operations, 'group' => $group, 'canRecord' => $canRecord])
     </div>
+
+    @if ($canRecord && $membership->active)
+        {{-- F-12 : pénalité ajoutée à la main (ex. absence à la réunion), toujours avec un motif. --}}
+        <details class="mb-6 carte">
+            <summary class="cursor-pointer font-semibold">Ajouter une pénalité</summary>
+            <form method="POST" action="{{ route('penalties.store', [$group, $membership]) }}" class="mt-4 space-y-4">
+                @csrf
+                <x-field name="amount_fcfa" id="penalite_montant" label="Montant (FCFA)" type="number" min="1" step="1" inputmode="numeric"
+                         :value="old('amount_fcfa', $group->rule('penalty_fcfa') ?: '')" required />
+                <x-field name="note" id="penalite_motif" label="Motif" placeholder="Ex. Absent à la réunion du 5 décembre" required minlength="3" />
+                <x-button variant="sombre" loading="Enregistrement…">Ajouter la pénalité</x-button>
+            </form>
+        </details>
+    @endif
 
     @if ($canManage)
         {{-- Lien personnel : le membre suit son compte sans mot de passe (US-02). --}}

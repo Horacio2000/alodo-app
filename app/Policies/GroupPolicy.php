@@ -85,4 +85,16 @@ class GroupPolicy
         return $this->manageMembers($user, $group)
             || ($this->view($user, $group) && $group->rule('balances_visible_to_members', false));
     }
+
+    /** Modifier les règles du groupe : pénalités, délai de grâce, caisse sociale (président). */
+    public function updateRules(User $user, Group $group): bool
+    {
+        return $user->isPresidentOf($group);
+    }
+
+    /** F-20 : le journal des actions est consultable par le président. */
+    public function viewJournal(User $user, Group $group): bool
+    {
+        return $user->isPresidentOf($group);
+    }
 }

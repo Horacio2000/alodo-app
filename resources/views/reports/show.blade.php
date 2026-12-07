@@ -56,6 +56,12 @@
     @if ($totals['supplements'] > 0)
         <p class="-mt-3 mb-5 text-sm text-encre-doux">Les cotisations incluent {{ $fcfa($totals['supplements']) }} de supplément commission payé par les membres.</p>
     @endif
+    @if ($totals['penalites'] > 0 || $totals['penalites_payees'] > 0)
+        <p class="mb-5 text-sm text-encre-doux">Pénalités appliquées : {{ $fcfa($totals['penalites']) }} · payées : {{ $fcfa($totals['penalites_payees']) }}.</p>
+    @endif
+    @if ($social_fund)
+        <p class="mb-5 text-sm text-encre-doux">Caisse sociale sur la période : {{ $fcfa($social_fund['in']) }} d'entrées, {{ $fcfa($social_fund['out']) }} de sorties.</p>
+    @endif
 
     <a href="{{ route('reports.pdf', [$group] + $query) }}" class="btn btn-primaire w-full">Télécharger le bilan PDF <x-arrow /></a>
 </x-layout>

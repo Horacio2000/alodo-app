@@ -8,6 +8,7 @@ use App\Http\Requests\StoreGroupRequest;
 use App\Models\Group;
 use App\Services\Groups\GroupService;
 use App\Services\Ledger\MemberLedger;
+use App\Services\Ledger\SocialFundService;
 use App\Services\Turns\PayoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class GroupController extends Controller
         return redirect()->route('groups.show', $group)->with('status', 'Groupe créé. Vous en êtes le président.');
     }
 
-    public function show(Request $request, Group $group, MemberLedger $ledger, PayoutService $payouts): View
+    public function show(Request $request, Group $group, MemberLedger $ledger, PayoutService $payouts, SocialFundService $fund): View
     {
         Gate::authorize('view', $group);
 
@@ -66,6 +67,8 @@ class GroupController extends Controller
             'role' => $user->roleIn($group),
             'canChangeMutuelle' => $user->can('changeMutuelle', [$group, null]),
             'mutuelles' => $user->mutuelles()->orderBy('name')->get(),
+            // Caisse sociale (F-14) : son solde s'affiche sur le tableau du groupe (F-15).
+            'socialFund' => $fund->enabled($group) ? $fund->balance($group) : null,
         ]);
     }
 }

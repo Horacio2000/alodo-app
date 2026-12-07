@@ -74,6 +74,12 @@
             </tr>
         </tfoot>
     </table>
+    @if ($totals['penalites'] > 0 || $totals['penalites_payees'] > 0)
+        <p>Pénalités appliquées : {{ $fcfa($totals['penalites']) }} · payées : {{ $fcfa($totals['penalites_payees']) }}.</p>
+    @endif
+    @if ($social_fund)
+        <p>Caisse sociale sur la période : {{ $fcfa($social_fund['in']) }} d'entrées, {{ $fcfa($social_fund['out']) }} de sorties.</p>
+    @endif
 
     @if ($payouts->isNotEmpty())
         <h2>Cagnottes versées</h2>

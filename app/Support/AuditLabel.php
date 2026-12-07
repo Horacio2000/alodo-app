@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\AuditLog;
+use Carbon\Carbon;
+
+/**
+ * Traduit une ligne du journal des actions (F-20) en français lisible.
+ * Le code enregistre des noms techniques stables ("penalty.cancelled") ;
+ * l'écran affiche « Pénalité annulée ». Si un nom est inconnu, on l'affiche tel quel.
+ */
+class AuditLabel
+{
+    private const LABELS = [
+        'group.created' => 'Groupe créé',
+        'rules.updated' => 'Règles du groupe modifiées',
+        'member.added' => 'Membre ajouté',
+        'member.role_changed' => 'Rôle modifié',
+        'member.shares_changed' => 'Nombre de mains modifié',
+        'member.reactivated' => 'Membre réactivé',
+        'member.deactivated' => 'Membre désactivé',
+        'member.link_issued' => 'Lien personnel envoyé',
+        'member.link_revoked' => 'Lien personnel désactivé',
+        'turns.generated' => 'Ordre des tours tiré',
+        'turn.paid_out' => 'Cagnotte versée',
+        'operation.cotisation' => 'Cotisation enregistrée',
+        'operation.annulation' => 'Cotisation annulée',
+        'penalty.applied' => 'Pénalité automatique',
+        'penalty.added' => 'Pénalité ajoutée',
+        'penalty.cancelled' => 'Pénalité annulée',
+        'social_fund.deposit' => 'Entrée caisse sociale',
+        'social_fund.withdrawal' => 'Sortie caisse sociale',
+        'social_fund.cancelled' => 'Mouvement de caisse annulé',
+        'commission.updated' => 'Commission modifiée',
+        'report.exported' => 'Bilan exporté',
+        'mutuelle.group_attached' => 'Rattaché à une Mutuelle',
+        'mutuelle.group_detached' => 'Détaché de sa Mutuelle',
+    ];
+
+    /** Le nom des clés de "details" qu'on montre, dans cet ordre. */
+    private const DETAILS = [
+        'amount_fcfa' => 'Montant',
+        'penalite_fcfa' => 'Dont pénalités',
+        'supplement_fcfa' => 'Dont supplément',
+        'echeance' => 'Échéance',
+        'motif' => 'Motif',
+    ];
+
+    public static function action(AuditLog $log): string
+    {
+        return self::LABELS[$log->action] ?? $log->action;
+    }
+
+    /** Résumé court des détails utiles : « Montant : 5 000 F · Motif : erreur de saisie ». */
+    public static function details(AuditLog $log): string
+    {
+        $details = $log->details ?? [];
+        $parts = [];
+        foreach (self::DETAILS as $key => $label) {
+            $value = $details[$key] ?? null;
+            if ($value === null || $value === '' || $value === 0) {
+                continue;
+            }
+            $parts[] = $label.' : '.match (true) {
+                str_ends_with($key, '_fcfa') => Fcfa::format((int) $value),
+                $key === 'echeance' => Carbon::parse($value)->format('d/m/Y'),
+                default => $value,
+            };
+        }
+
+        return implode(' · ', $parts);
+    }
+}
