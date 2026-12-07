@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Models\AuditLog;
+use App\Models\ContactMessage;
 use App\Models\Group;
 use App\Models\Membership;
 use App\Models\Operation;
@@ -115,6 +116,22 @@ class AdminController extends Controller
                 ->paginate(30)
                 ->withQueryString(),
         ]);
+    }
+
+    /** Messages laissés sur la page Contact du site vitrine : les plus récents d'abord, ceux à traiter en haut. */
+    public function messages(): View
+    {
+        return view('admin.messages', [
+            'messages' => ContactMessage::query()->orderByRaw('handled_at is not null')->latest()->paginate(30),
+        ]);
+    }
+
+    /** L'équipe a répondu sur WhatsApp : on range le message. */
+    public function markMessageHandled(ContactMessage $message): RedirectResponse
+    {
+        $message->forceFill(['handled_at' => now()])->save();
+
+        return back()->with('status', 'Message marqué comme traité.');
     }
 
     /** Suspendre un compte abusif (F-22), toujours avec un motif inscrit au journal. */

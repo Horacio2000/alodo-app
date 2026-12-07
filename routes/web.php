@@ -20,13 +20,32 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMutuelleController;
 use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\SocialFundController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TurnController;
+use App\Support\Site;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+// Site vitrine (lot 10) : les pages publiques, en français et (structure prête) en fon.
+// Chaque page de Site::PAGES devient une route : /tarifs et /fon/tarifs affichent la même vue.
+foreach (Site::PAGES as $page => [$path]) {
+    foreach (['fr' => '', 'fon' => 'fon'] as $locale => $prefix) {
+        Route::get(trim($prefix.'/'.$path, '/') ?: '/', [SiteController::class, 'show'])
+            ->defaults('page', $page)
+            ->defaults('locale', $locale)
+            // L'accueil en français garde son nom « home », déjà utilisé ailleurs dans l'application.
+            ->name(match (true) {
+                $locale === 'fr' && $page === 'accueil' => 'home',
+                $locale === 'fr' => "site.{$page}",
+                default => "site.fon.{$page}",
+            });
+    }
+}
+Route::post('/contact', [SiteController::class, 'contact'])->middleware('throttle:5,1')->name('site.contact.store');
+Route::post('/fon/contact', [SiteController::class, 'contact'])->middleware('throttle:5,1')->defaults('locale', 'fon')->name('site.fon.contact.store');
+Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('site.sitemap');
 
 // Page hors ligne (NF-05) : la même pour tout le monde, sans donnée personnelle.
 // Le service worker la garde en cache ; elle lit les dernières données connues dans le téléphone.
@@ -74,6 +93,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/groupes/{group}/abonnement', [AdminController::class, 'activateSubscription'])->name('groups.subscription.activate');
         Route::post('/groupes/{group}/abonnement/desactivation', [AdminController::class, 'deactivateSubscription'])->name('groups.subscription.deactivate');
         Route::get('/comptes', [AdminController::class, 'users'])->name('users');
+        // Messages du formulaire Contact du site vitrine (lot 10).
+        Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
+        Route::post('/messages/{message}/traite', [AdminController::class, 'markMessageHandled'])->name('messages.handled');
         Route::post('/comptes/{user}/suspension', [AdminController::class, 'suspend'])->name('users.suspend');
         Route::post('/comptes/{user}/reactivation', [AdminController::class, 'reactivate'])->name('users.reactivate');
     });

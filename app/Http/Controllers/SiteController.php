@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ContactMessage;
+use App\Support\Phone;
+use App\Support\Site;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/**
+ * Site vitrine (lot 10) : les pages publiques d'Alodo.
+ *
+ * Une seule méthode affiche toutes les pages : la route donne la page (« tarifs ») et la langue
+ * (« fr » ou « fon »), et la vue resources/views/site/tarifs.blade.php fait le reste.
+ */
+class SiteController extends Controller
+{
+    public function show(string $page, string $locale = 'fr'): View
+    {
+        app()->setLocale($locale);
+
+        return view("site.{$page}");
+    }
+
+    /**
+     * Formulaire « Ou laissez-nous un message » de la page Contact.
+     * Le message est gardé en base ; l'équipe le lit dans /admin/messages et répond sur WhatsApp.
+     */
+    public function contact(Request $request, string $locale = 'fr'): RedirectResponse
+    {
+        // Piège à robots : ce champ est caché aux humains. S'il est rempli, c'est un robot :
+        // on fait comme si tout allait bien, sans rien enregistrer.
+        if (filled($request->input('site_web'))) {
+            return redirect(Site::url('contact', $locale).'#formulaire')->with('contact_sent', true);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'string', 'max:30'],
+            'group_size' => ['required', Rule::in(array_keys(ContactMessage::GROUP_SIZES))],
+            'message' => ['required', 'string', 'max:2000'],
+        ], [], [
+            'name' => 'votre nom',
+            'phone' => 'votre numéro WhatsApp',
+            'group_size' => 'le nombre de membres',
+            'message' => 'votre message',
+        ]);
+
+        $phone = Phone::normalize($data['phone']);
+        if (! $phone) {
+            return back()->withInput()->withErrors(['phone' => 'Ce numéro ne semble pas être un numéro béninois valide.']);
+        }
+
+        ContactMessage::create([...$data, 'phone' => $phone, 'locale' => $locale]);
+
+        return redirect(Site::url('contact', $locale).'#formulaire')->with('contact_sent', true);
+    }
+
+    /** Plan du site pour les moteurs de recherche (pages en français : le fon n'a pas encore de textes). */
+    public function sitemap(): Response
+    {
+        $urls = collect(array_keys(Site::PAGES))
+            ->reject(fn (string $page) => $page === 'rejoindre') // page d'invitation, pas faite pour Google
+            ->map(fn (string $page) => '<url><loc>'.e(Site::url($page, 'fr')).'</loc></url>')
+            ->implode('');
+
+        return response('<?xml version="1.0" encoding="UTF-8"?>'
+            .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>', 200)
+            ->header('Content-Type', 'application/xml');
+    }
+}
