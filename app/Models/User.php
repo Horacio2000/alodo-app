@@ -29,6 +29,8 @@ class User extends Authenticatable
     {
         return [
             'phone_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -89,5 +91,14 @@ class User extends Authenticatable
     public function displayPhone(): string
     {
         return Phone::display($this->phone);
+    }
+
+    /**
+     * Compte suspendu par l'administrateur de la plateforme (F-22) : la personne ne peut plus se connecter.
+     * is_admin et suspended_at ne sont PAS dans #[Fillable] : un formulaire ne peut pas les changer par accident.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 }

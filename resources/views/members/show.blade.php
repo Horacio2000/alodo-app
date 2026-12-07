@@ -24,7 +24,7 @@
     <h2 class="mb-3 text-xl">Historique</h2>
     @error('penalty') <p class="mb-3 rounded-xl bg-rouge-clair p-3 text-sm text-rouge-texte">{{ $message }}</p> @enderror
     <div class="mb-6">
-        @include('members._history', ['operations' => $operations, 'group' => $group, 'canRecord' => $canRecord])
+        @include('members._history', ['operations' => $operations, 'group' => $group, 'canRecord' => $canRecord, 'duplicates' => $canRecord ? $duplicates : []])
     </div>
 
     @if ($canRecord && $membership->active)

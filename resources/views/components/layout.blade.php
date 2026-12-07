@@ -12,6 +12,13 @@
     <meta name="theme-color" content="#FFFFFF">
     <title>{{ $title ? $title.' · ' : '' }}Alodo</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    {{-- Application installable sur l'écran d'accueil (PWA, NF-05). --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+    {{-- Jeton anti-falsification pour l'envoi des cotisations hors ligne (fetch). --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- Qui est connecté : le téléphone ne garde et n'envoie que les données de CETTE personne. --}}
+    <meta name="alodo-user" content="{{ auth()->id() }}">
     {{ $head ?? '' }}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -23,6 +30,9 @@
             </a>
             <nav class="flex items-center gap-4 text-sm">
                 @auth
+                    @can('admin')
+                        <a href="{{ route('admin.dashboard') }}" class="font-medium text-encre-doux hover:text-encre">Admin</a>
+                    @endcan
                     <a href="{{ route('profile.edit') }}" class="flex items-center gap-2" title="Mon profil">
                         <x-avatar :user="auth()->user()" size="sm" />
                         <span class="hidden font-medium sm:inline">{{ auth()->user()->name }}</span>
@@ -61,6 +71,9 @@
                 </ul>
             </div>
         @endif
+
+        {{-- Cotisations saisies hors ligne pas encore envoyées (rempli par resources/js/offline.js). --}}
+        <div class="mb-4 hidden rounded-2xl border border-sable bg-[#FBF7EF] px-4 py-3" role="status" data-queue-banner></div>
 
         {{ $slot }}
     </main>

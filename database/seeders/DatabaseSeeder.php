@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Commission\CommissionRule;
 use App\Services\Commission\CommissionService;
@@ -95,6 +96,17 @@ class DatabaseSeeder extends Seeder
         $fund = app(SocialFundService::class);
         $fund->deposit($group->fresh(), $ama, 2000, PaymentMethod::Especes, $start->toDateString(), 'Contribution', $afi);
         $fund->deposit($group->fresh(), $afiMembership, 2000, PaymentMethod::Especes, $start->toDateString(), 'Contribution', $afi);
+
+        // Abonnement payé il y a 25 jours, qui se termine dans 5 jours : on voit l'alerte au président (F-21).
+        Subscription::create([
+            'group_id' => $group->id, 'months' => 1, 'amount_fcfa' => 2000, 'phone' => $afi->phone,
+            'status' => Subscription::PAID, 'reference' => 'ABO-DEMO', 'provider' => 'simulation',
+            'starts_on' => today()->subDays(25), 'ends_on' => today()->addDays(5), 'paid_at' => now()->subDays(25),
+            'created_by' => $afi->id,
+        ]);
+
+        // Afi est aussi administratrice de la plateforme (F-22), pour voir l'espace /admin.
+        $afi->forceFill(['is_admin' => true])->save();
 
         // Un second groupe, une association, pour voir plusieurs groupes sur l'accueil (F-23).
         app(GroupService::class)->create($afi, [

@@ -34,6 +34,9 @@ class AuditLabel
         'social_fund.cancelled' => 'Mouvement de caisse annulé',
         'commission.updated' => 'Commission modifiée',
         'report.exported' => 'Bilan exporté',
+        'subscription.paid' => 'Abonnement payé',
+        'user.suspended' => 'Compte suspendu',
+        'user.reactivated' => 'Compte réactivé',
         'mutuelle.group_attached' => 'Rattaché à une Mutuelle',
         'mutuelle.group_detached' => 'Détaché de sa Mutuelle',
     ];

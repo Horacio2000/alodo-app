@@ -1,12 +1,15 @@
 {{-- Encaisser une cotisation en moins de 10 secondes (F-09, US-03) : membre, montant pré-rempli, valider. --}}
 <x-layout title="Enregistrer une cotisation">
+    @include('partials.offline-snapshot')
     <p class="mb-1 text-sm"><a href="{{ route('groups.show', $group) }}" class="font-medium text-encre-doux hover:text-encre">← {{ $group->name }}</a></p>
     <h1 class="mb-6 text-2xl md:text-[28px]">Enregistrer une cotisation</h1>
 
     @if ($memberships->isEmpty())
         <p class="carte p-4">Ajoutez d'abord des membres au groupe.</p>
     @else
-        <form method="POST" action="{{ route('contributions.store', $group) }}" class="space-y-4 carte">
+        {{-- data-offline-form : sans réseau, resources/js/offline.js garde la cotisation dans le téléphone. --}}
+        <form method="POST" action="{{ route('contributions.store', $group) }}" class="space-y-4 carte"
+              data-offline-form data-group-id="{{ $group->id }}" data-group-name="{{ $group->name }}">
             @csrf
             <input type="hidden" name="client_uuid" value="{{ old('client_uuid', $clientUuid) }}">
 

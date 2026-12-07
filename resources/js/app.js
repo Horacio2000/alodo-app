@@ -1,4 +1,21 @@
-import './bootstrap';
+import { start as startOffline } from './offline';
+
+/*
+ * Application installable et hors ligne (NF-05) : on enregistre le service worker (public/sw.js).
+ * Il n'existe que sur un site en HTTPS ou sur localhost.
+ */
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(() => {
+        // Une fois par jour avec du réseau, on rafraîchit la page hors ligne gardée en cache.
+        const today = new Date().toISOString().slice(0, 10);
+        if (navigator.onLine && localStorage.getItem('alodo:shell') !== today) {
+            navigator.serviceWorker.ready.then((registration) => registration.active?.postMessage('refresh-offline-shell'));
+            localStorage.setItem('alodo:shell', today);
+        }
+    }).catch(() => {});
+}
+
+startOffline();
 
 /*
  * Boutons pendant l'envoi d'un formulaire (maquette, « Le tour » exemple 1).

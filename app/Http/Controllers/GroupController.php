@@ -9,6 +9,8 @@ use App\Models\Group;
 use App\Services\Groups\GroupService;
 use App\Services\Ledger\MemberLedger;
 use App\Services\Ledger\SocialFundService;
+use App\Services\Offline\OfflineSnapshot;
+use App\Services\Subscriptions\SubscriptionService;
 use App\Services\Turns\PayoutService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +37,7 @@ class GroupController extends Controller
         return redirect()->route('groups.show', $group)->with('status', 'Groupe créé. Vous en êtes le président.');
     }
 
-    public function show(Request $request, Group $group, MemberLedger $ledger, PayoutService $payouts, SocialFundService $fund): View
+    public function show(Request $request, Group $group, MemberLedger $ledger, PayoutService $payouts, SocialFundService $fund, OfflineSnapshot $snapshots, SubscriptionService $subscriptions): View
     {
         Gate::authorize('view', $group);
 
@@ -69,6 +71,10 @@ class GroupController extends Controller
             'mutuelles' => $user->mutuelles()->orderBy('name')->get(),
             // Caisse sociale (F-14) : son solde s'affiche sur le tableau du groupe (F-15).
             'socialFund' => $fund->enabled($group) ? $fund->balance($group) : null,
+            // Pour le trésorier : les dernières données connues, gardées par le téléphone (NF-05).
+            'snapshot' => $user->can('recordOperations', $group) ? $snapshots->for($group, $members) : null,
+            // F-21 : le président est prévenu avant la fin de l'abonnement.
+            'subscription' => $user->can('manageSubscription', $group) ? $subscriptions->status($group) : null,
         ]);
     }
 }

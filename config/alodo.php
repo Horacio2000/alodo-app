@@ -59,4 +59,18 @@ return [
         'rules_pdf_max_kb' => 2048,
     ],
 
+    // Abonnement à Alodo (F-21, RM-21) : un abonnement par groupe, payé par Mobile Money
+    // sur le compte de la société. Il n'est JAMAIS prélevé sur une cagnotte (RM-28).
+    'subscription' => [
+        // Prix provisoire, À CONFIRMER : le cahier des charges ne fixe pas encore le tarif.
+        'monthly_fcfa' => (int) env('SUBSCRIPTION_MONTHLY_FCFA', 2000),
+        'durations' => [1, 3, 12], // durées proposées, en mois
+        'alert_days' => 7, // le président est prévenu 7 jours avant la fin
+        // Nombre de membres actifs autorisés sans abonnement. null = pas de limite (tant que l'offre n'est pas décidée).
+        'free_max_members' => filled(env('SUBSCRIPTION_FREE_MAX_MEMBERS')) ? (int) env('SUBSCRIPTION_FREE_MAX_MEMBERS') : null,
+        // "simulation" : paiement simulé, pour le développement uniquement (refusé en production).
+        // Le vrai agrégateur (FedaPay ou KkiaPay) sera branché quand le compte marchand existera.
+        'gateway' => env('PAYMENT_GATEWAY', 'simulation'),
+    ],
+
 ];

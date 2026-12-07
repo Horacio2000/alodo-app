@@ -75,6 +75,11 @@ class Group extends Model
             ->first()?->user;
     }
 
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
     public function rule(string $key, mixed $default = null): mixed
     {
         return data_get($this->rules, $key, $default);
