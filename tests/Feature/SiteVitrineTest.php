@@ -44,6 +44,20 @@ class SiteVitrineTest extends TestCase
             ->assertSee('Créer mon groupe gratuitement');
     }
 
+    public function test_l_image_des_avantages_est_presente_et_legere(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('site/images/reunion-manguier-840.webp', false)
+            ->assertSee('loading="lazy"', false);
+
+        foreach ([420, 840] as $largeur) {
+            $fichier = public_path("site/images/reunion-manguier-$largeur.webp");
+            $this->assertFileExists($fichier);
+            // Le site vise moins de 500 Ko par page : l'image doit rester petite.
+            $this->assertLessThan(200 * 1024, filesize($fichier));
+        }
+    }
+
     public function test_les_pages_fon_existent_et_annoncent_la_traduction(): void
     {
         $this->get('/fon')->assertOk()
