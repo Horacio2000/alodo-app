@@ -2,6 +2,7 @@
 
 namespace App\Services\Payments;
 
+use App\Models\Subscription;
 use LogicException;
 
 /**
@@ -18,23 +19,28 @@ class SimulationGateway implements PaymentGateway
         return 'simulation';
     }
 
-    public function createTransaction(string $reference, int $amountFcfa, string $phone): string
+    public function createTransaction(Subscription $subscription): Checkout
     {
         $this->guard();
 
-        return route('subscription.simulate', $reference);
+        return new Checkout(route('subscription.simulate', $subscription->reference));
     }
 
-    public function verifyWebhookSignature(string $payload, string $signature): bool
-    {
-        return false; // pas de webhook pour une simulation
-    }
-
-    public function fetchStatus(string $reference): string
+    public function fetchStatus(Subscription $subscription): string
     {
         $this->guard();
 
         return 'approved';
+    }
+
+    public function verifyWebhookSignature(string $payload, ?string $signature): bool
+    {
+        return false; // pas de webhook pour une simulation
+    }
+
+    public function webhookTransactionId(array $payload): ?string
+    {
+        return null;
     }
 
     public function guard(): void

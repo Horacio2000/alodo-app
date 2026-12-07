@@ -10,13 +10,15 @@ use App\Models\Operation;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
+use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 /**
  * Administration de la plateforme (F-22) : lister les groupes, suspendre un compte,
- * consulter les indicateurs globaux.
+ * consulter les indicateurs globaux, activer ou désactiver un abonnement à la main (lot 9).
  *
  * Moindre privilège (cahier des charges, section 4) : l'administrateur VOIT des chiffres globaux,
  * mais n'a aucun bouton pour modifier les données financières d'un groupe.
@@ -39,7 +41,7 @@ class AdminController extends Controller
             'Comptes suspendus' => User::whereNotNull('suspended_at')->count(),
         ],
             // Les actions de l'administration elles-mêmes sont tracées et visibles (F-20).
-            'actions' => AuditLog::whereIn('action', ['user.suspended', 'user.reactivated'])->with('user')->latest('id')->limit(10)->get(),
+            'actions' => AuditLog::whereIn('action', ['user.suspended', 'user.reactivated', 'subscription.activated', 'subscription.deactivated'])->with('user')->latest('id')->limit(10)->get(),
         ]);
     }
 
@@ -58,6 +60,46 @@ class AdminController extends Controller
                 ->paginate(30)
                 ->withQueryString(),
         ]);
+    }
+
+    /** Lot 9 : la fiche d'un groupe, avec son abonnement et tout l'historique des paiements. */
+    public function group(Group $group, SubscriptionService $subscriptions): View
+    {
+        return view('admin.group', [
+            'group' => $group->load(['memberships' => fn ($q) => $q->where('role', Role::President)->with('user')]),
+            'status' => $subscriptions->status($group),
+            'price' => $subscriptions->monthlyPrice(),
+            'history' => $group->subscriptions()->whereIn('status', [Subscription::PAID, Subscription::CANCELLED])
+                ->with(['author', 'canceller'])->latest('id')->get(),
+        ]);
+    }
+
+    /** Lot 9 : activer (ou prolonger) l'abonnement à la main, avec le montant reçu (0 si offert). */
+    public function activateSubscription(Request $request, Group $group, SubscriptionService $subscriptions): RedirectResponse
+    {
+        $data = $request->validate([
+            'months' => ['required', 'integer', 'min:1', 'max:24'],
+            'amount_fcfa' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'note' => ['nullable', 'string', 'max:500'],
+        ], [], ['months' => 'durée', 'amount_fcfa' => 'montant reçu', 'note' => 'note']);
+
+        $subscription = $subscriptions->activateManually($group, (int) $data['months'], (int) $data['amount_fcfa'], $data['note'] ?? '', $request->user());
+
+        return back()->with('status', "Abonnement actif jusqu'au ".$subscription->ends_on->format('d/m/Y').'.');
+    }
+
+    /** Lot 9 : désactiver l'abonnement en cours, toujours avec un motif inscrit au journal. */
+    public function deactivateSubscription(Request $request, Group $group, SubscriptionService $subscriptions): RedirectResponse
+    {
+        $data = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:500']], [], ['reason' => 'motif']);
+
+        try {
+            $subscriptions->deactivate($group, $data['reason'], $request->user());
+        } catch (InvalidArgumentException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Abonnement désactivé.');
     }
 
     public function users(Request $request): View

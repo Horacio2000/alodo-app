@@ -116,10 +116,13 @@ class ProductionReadinessTest extends TestCase
 
     public function test_le_modele_de_production_ne_contient_aucun_secret(): void
     {
-        $env = file_get_contents(base_path('.env.production.example'));
+        // Sous Windows, Git peut ajouter des fins de ligne Windows (CR LF) : on les retire avant de vérifier.
+        $env = str_replace(chr(13), '', file_get_contents(base_path('.env.production.example')));
 
         $this->assertMatchesRegularExpression('/^APP_KEY=$/m', $env);
         $this->assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $env);
+        $this->assertMatchesRegularExpression('/^FEDAPAY_SECRET_KEY=$/m', $env);
+        $this->assertMatchesRegularExpression('/^FEDAPAY_WEBHOOK_SECRET=$/m', $env);
         $this->assertMatchesRegularExpression('/^APP_DEBUG=false$/m', $env);
         $this->assertMatchesRegularExpression('/^SESSION_SECURE_COOKIE=true$/m', $env);
     }

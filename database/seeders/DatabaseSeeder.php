@@ -53,7 +53,6 @@ class DatabaseSeeder extends Seeder
             'social_fund_enabled' => true,
             'penalties_to_social_fund' => true,
             'social_fund_fcfa' => 500,  // RM-14 : 500 FCFA par membre et par mois
-            'withhold_arrears' => true, // RM-09 : on retient le retard du bénéficiaire sur sa cagnotte
         ])]);
 
         $members = app(MemberService::class);
@@ -91,6 +90,11 @@ class DatabaseSeeder extends Seeder
         // La première cagnotte a été versée.
         $payouts = app(PayoutService::class);
         $payouts->payOut($payouts->nextTurn($group->fresh()), PaymentMethod::MomoHorsApp, $start->toDateString(), $afi);
+
+        // RM-09 : on retient désormais le retard du bénéficiaire sur sa cagnotte. Activé APRÈS le premier
+        // versement : le tirage est au hasard, et si Rachida (qui n'a rien payé) recevait ce premier tour,
+        // la retenue réglerait son retard et la démo n'aurait plus de membre en retard à relancer.
+        $group->update(['rules' => array_merge($group->fresh()->rules, ['withhold_arrears' => true])]);
 
         // Le calcul de nuit, comme s'il avait tourné chaque jour.
         app(PenaltyService::class)->applyAutomatic();

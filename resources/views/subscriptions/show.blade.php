@@ -27,6 +27,10 @@
         </p>
     </section>
 
+    @if (! $onlinePayment)
+        {{-- PAYMENT_GATEWAY=manuel (lot 9) : l'équipe Alodo active l'abonnement à la main. --}}
+        <p class="carte mb-6 p-4 text-encre-doux">Le paiement en ligne n'est pas encore ouvert. Pour activer ou prolonger l'abonnement, contactez l'équipe Alodo : elle l'active pour vous.</p>
+    @else
     <form method="POST" action="{{ route('subscription.store', $group) }}" class="carte mb-6 space-y-5">
         @csrf
         <fieldset class="space-y-3">
@@ -47,9 +51,11 @@
 
         <x-field name="phone" label="Numéro Mobile Money qui paie" type="tel" inputmode="tel" :value="old('phone', $phone)" required
                  hint="Vous confirmerez le paiement sur ce téléphone." />
+        @error('months') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
 
         <x-button class="w-full" loading="Ouverture du paiement…">Payer par Mobile Money</x-button>
     </form>
+    @endif
 
     @if ($history->isNotEmpty())
         <h2 class="mb-3 text-xl">Paiements</h2>
@@ -60,7 +66,7 @@
                         <p class="font-semibold">{{ $sub->months }} mois · {{ $fcfa($sub->amount_fcfa) }}</p>
                         <p class="text-sm text-encre-doux">Du {{ $sub->starts_on->format('d/m/Y') }} au {{ $sub->ends_on->format('d/m/Y') }} · payé le {{ $sub->paid_at->format('d/m/Y') }}</p>
                     </div>
-                    <span class="text-sm text-encre-doux">{{ $sub->reference }}</span>
+                    <span class="text-sm text-encre-doux">{{ $sub->provider === \App\Models\Subscription::MANUAL ? 'Activé par Alodo' : $sub->reference }}</span>
                 </li>
             @endforeach
         </ul>

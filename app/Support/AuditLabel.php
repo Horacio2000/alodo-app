@@ -36,6 +36,8 @@ class AuditLabel
         'commission.updated' => 'Commission modifiée',
         'report.exported' => 'Bilan exporté',
         'subscription.paid' => 'Abonnement payé',
+        'subscription.activated' => 'Abonnement activé par Alodo',
+        'subscription.deactivated' => 'Abonnement désactivé par Alodo',
         'user.suspended' => 'Compte suspendu',
         'user.reactivated' => 'Compte réactivé',
         'mutuelle.group_attached' => 'Rattaché à une Mutuelle',
