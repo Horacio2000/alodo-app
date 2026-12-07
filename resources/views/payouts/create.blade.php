@@ -26,8 +26,15 @@
                         <dd>{{ $rule->paidByMembers() ? 'payée par les membres : ' : '− ' }}{{ \App\Support\Fcfa::format($breakdown->commission) }}</dd>
                     </div>
                 @endif
+                @if ($withheld > 0)
+                    {{-- RM-09 : le bénéficiaire est en retard et le groupe a choisi la retenue automatique. --}}
+                    <div class="flex justify-between gap-3">
+                        <dt class="text-white/70">Retenue pour son retard</dt>
+                        <dd>− {{ \App\Support\Fcfa::format($withheld) }}</dd>
+                    </div>
+                @endif
                 <div class="flex justify-between gap-3 border-t border-white/15 pt-2 text-lg font-semibold">
-                    <dt>À remettre</dt><dd>{{ \App\Support\Fcfa::format($breakdown->net) }}</dd>
+                    <dt>À remettre</dt><dd>{{ \App\Support\Fcfa::format($breakdown->net - $withheld) }}</dd>
                 </div>
             </dl>
         </section>
@@ -50,6 +57,9 @@
 
             <x-field name="paid_on" label="Date du versement" type="date" :value="old('paid_on', now()->toDateString())" :max="now()->toDateString()" required />
 
+            @if ($withheld > 0)
+                <p class="text-sm text-encre-doux">La retenue est enregistrée comme un paiement de {{ $turn->membership->user->name }} : elle règle d'abord son retard, puis ses pénalités.</p>
+            @endif
             <p class="text-sm text-encre-doux">Le versement ne se modifie plus ensuite. Le tour suivant commencera aussitôt.</p>
             <x-button class="w-full" loading="Enregistrement…">Confirmer le versement</x-button>
         </form>

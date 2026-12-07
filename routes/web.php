@@ -99,6 +99,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/tours', [TurnController::class, 'edit'])->name('turns.edit');
         Route::post('/tours', [TurnController::class, 'store'])->name('turns.store');
+        Route::post('/tours/echange', [TurnController::class, 'swap'])->name('turns.swap');
 
         Route::get('/cotisations/nouvelle', [ContributionController::class, 'create'])->name('contributions.create');
         Route::post('/cotisations', [ContributionController::class, 'store'])->name('contributions.store');
@@ -125,6 +126,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/caisse-sociale', [SocialFundController::class, 'show'])->name('social-fund.show');
         Route::post('/caisse-sociale/entrees', [SocialFundController::class, 'deposit'])->name('social-fund.deposit');
+        Route::post('/caisse-sociale/contributions', [SocialFundController::class, 'contributions'])->name('social-fund.contributions');
         Route::post('/caisse-sociale/sorties', [SocialFundController::class, 'withdraw'])->name('social-fund.withdraw');
         Route::post('/caisse-sociale/{operation}/annulation', [SocialFundController::class, 'cancel'])->name('social-fund.cancel');
 

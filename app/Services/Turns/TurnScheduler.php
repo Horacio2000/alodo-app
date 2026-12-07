@@ -87,6 +87,49 @@ class TurnScheduler
             || ($cycle->starts_on->isFuture() && ! $cycle->turns()->whereNotNull('paid_out_at')->exists());
     }
 
+    /**
+     * F-08, RM-07 : deux membres échangent leur tour, avec l'accord du président (c'est lui qui le fait).
+     *
+     * On échange seulement QUI reçoit : les positions et les dates ne bougent pas. Comme la commission
+     * et les suppléments sont rattachés à la position du tour, ils restent justes.
+     * Un tour déjà versé ne s'échange plus : l'argent est parti.
+     */
+    public function swap(Group $group, int $firstTurnId, int $secondTurnId, string $reason, User $actor): void
+    {
+        $cycle = $group->currentCycle();
+        if ($cycle === null) {
+            throw new DomainException('Les tours ne sont pas encore tirés.');
+        }
+
+        DB::transaction(function () use ($group, $cycle, $firstTurnId, $secondTurnId, $reason, $actor) {
+            // lockForUpdate : deux échanges en même temps ne peuvent pas se mélanger.
+            $turns = $cycle->turns()->whereKey([$firstTurnId, $secondTurnId])->with('membership.user')->lockForUpdate()->get();
+            $first = $turns->firstWhere('id', $firstTurnId);
+            $second = $turns->firstWhere('id', $secondTurnId);
+
+            if ($first === null || $second === null || $first->is($second)) {
+                throw new DomainException('Choisissez deux tours différents de ce cycle.');
+            }
+            if ($first->paid_out_at !== null || $second->paid_out_at !== null) {
+                throw new DomainException('Un tour déjà versé ne peut plus être échangé.');
+            }
+            if ($first->membership_id === $second->membership_id) {
+                throw new DomainException('Ces deux tours appartiennent au même membre : rien à échanger.');
+            }
+
+            [$firstMember, $secondMember] = [$first->membership_id, $second->membership_id];
+            $first->update(['membership_id' => $secondMember]);
+            $second->update(['membership_id' => $firstMember]);
+
+            AuditLogger::record('turns.swapped', $actor, $group->id, [
+                'cycle_id' => $cycle->id,
+                'tours' => "tour {$first->position} et tour {$second->position}",
+                'membres' => $first->membership->user->name.' ↔ '.$second->membership->user->name,
+                'motif' => trim($reason),
+            ]);
+        });
+    }
+
     private function deleteDraftCycle(Group $group): void
     {
         $cycle = $group->currentCycle();

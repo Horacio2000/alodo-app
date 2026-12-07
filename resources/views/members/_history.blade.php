@@ -40,7 +40,7 @@
                         {{ $op->paid_on->format('d/m/Y') }}{{ $op->method ? ' · '.$op->method->label() : '' }}
                         @if ($supplement > 0) · dont {{ \App\Support\Fcfa::format($supplement) }} de supplément commission @endif
                         @if ($penaltyPaid > 0) · dont {{ \App\Support\Fcfa::format($penaltyPaid) }} de pénalités @endif
-                        @if ($op->type !== OperationType::Cotisation && $op->note) · {{ $op->note }} @endif
+                        @if ($op->note) · {{ $op->note }} @endif
                     </p>
                 </div>
                 @if ($canRecord && $op->type === OperationType::Cotisation)

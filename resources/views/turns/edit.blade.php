@@ -14,8 +14,51 @@
         </section>
     @endif
 
+    @php($open = $cycle ? $cycle->turns->whereNull('paid_out_at') : collect())
+    @if ($open->pluck('membership_id')->unique()->count() >= 2)
+        {{-- F-08 : deux membres échangent leur tour, avec l'accord du président. Seuls les bénéficiaires changent : dates et positions restent. --}}
+        <form method="POST" action="{{ route('turns.swap', $group) }}" class="mb-6 carte space-y-4">
+            @csrf
+            <h2 class="font-semibold">Échanger deux tours</h2>
+            <p class="text-sm text-encre-doux">Quand deux membres sont d'accord pour échanger leur tour. Les dates ne bougent pas : seuls les bénéficiaires changent. Un tour déjà versé ne s'échange plus.</p>
+            <div class="grid gap-3 md:grid-cols-2">
+                @foreach (['first_turn_id' => 'Premier tour', 'second_turn_id' => 'Second tour'] as $field => $label)
+                    <div class="space-y-2">
+                        <label for="{{ $field }}" class="etiquette-champ">{{ $label }}</label>
+                        <select id="{{ $field }}" name="{{ $field }}" class="champ" required>
+                            <option value="" disabled @selected(! old($field))>Choisir…</option>
+                            @foreach ($open as $turn)
+                                <option value="{{ $turn->id }}" @selected((int) old($field) === $turn->id)>Tour {{ $turn->position }} · {{ $turn->membership->user->name }} · {{ $turn->due_on->translatedFormat('j M') }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endforeach
+            </div>
+            <x-field name="reason" label="Motif" placeholder="Ex. Yao a un mariage en mars" required />
+            @error('swap') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
+            @error('second_turn_id') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
+            <x-button variant="sombre" class="w-full" loading="Échange…">Échanger</x-button>
+        </form>
+    @endif
+
+    @if ($swaps->isNotEmpty())
+        <section class="mb-6 carte">
+            <h2 class="mb-3 font-semibold">Historique des échanges</h2>
+            <ul class="space-y-2 text-sm">
+                @foreach ($swaps as $log)
+                    <li>
+                        <span class="font-medium">{{ $log->created_at->format('d/m/Y') }}</span> ·
+                        {{ $log->details['tours'] ?? '' }} : {{ $log->details['membres'] ?? '' }}
+                        @if (! empty($log->details['motif'])) · {{ $log->details['motif'] }} @endif
+                        <span class="text-encre-doux">(par {{ $log->user?->name ?? '—' }})</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     @if (! $canRegenerate)
-        <p class="carte p-4 text-encre-doux">Le cycle a commencé : l'ordre est figé jusqu'à sa fin (RM-07).</p>
+        <p class="carte p-4 text-encre-doux">Le cycle a commencé : l'ordre est figé jusqu'à sa fin (RM-07). Deux membres peuvent toujours échanger leur tour.</p>
     @elseif ($slotCount < 2)
         <p class="carte p-4 text-encre-doux">Ajoutez au moins deux membres (ou deux mains) avant de tirer les tours.</p>
     @else

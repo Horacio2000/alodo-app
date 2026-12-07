@@ -1,0 +1,45 @@
+# Intégration continue (specs, section 9) : à chaque push et à chaque pull request,
+# GitHub lance une machine Linux neuve qui vérifie que le code est propre et que les tests passent.
+# Résultat visible sur la PR : une coche verte (tout va bien) ou une croix rouge (à corriger avant de fusionner).
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_sqlite, intl, mbstring
+          coverage: none
+
+      - name: Dépendances PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Style du code (Pint)
+        run: vendor/bin/pint --test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Construction CSS et JS
+        run: |
+          npm ci
+          npm run build
+
+      - name: Tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
