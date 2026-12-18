@@ -46,7 +46,7 @@ Conventions :
 
 1. **La logique métier va dans un service, pas dans un contrôleur.** Calcul des tours, commission, pénalités, soldes : chacun a sa classe dans `app/Services`. On peut ainsi la tester seule et la réutiliser plus tard (écran, PDF, API).
 2. **Les services de calcul sont « purs »** quand c'est possible : ils reçoivent des valeurs et renvoient un résultat, sans lire ni écrire en base. Exemple : `CommissionCalculator`.
-3. **Chaque service externe passe par une interface** (`PaymentGateway`, `SmsSender`) : changer de fournisseur ne touche qu'une classe.
+3. **Chaque service externe passe par une interface** (`PaymentGateway`, `SmsSender`, `WhatsAppSender`) : changer de fournisseur ne touche qu'une classe.
 4. **Montants en FCFA = entiers.** Jamais de `float`, y compris dans les divisions (utiliser `intdiv`).
 5. **Aucune suppression d'opération financière** : une erreur se corrige par une opération d'annulation (specs section 4.1).
 6. **Chaque règle métier a son test** (`php artisan test`).
@@ -80,19 +80,39 @@ composer run dev
 
 Cette commande démarre en même temps le serveur PHP, la file d'attente et Vite (CSS/JS). Les logs ne sont pas affichés ici : l'outil Laravel Pail demande l'extension PHP `pcntl`, qui n'existe pas sous Windows. Pour les suivre, ouvrir un second terminal et lancer `Get-Content storage\logs\laravel.log -Wait -Tail 20`. L'application est ensuite visible sur http://localhost:8000.
 
-## Connexion en local (code SMS)
+## Connexion en local (code WhatsApp, e-mail ou SMS)
 
-Aucun SMS n’est vraiment envoyé en développement : le message est écrit dans `storage/logs/laravel.log` (à suivre en direct dans un second terminal PowerShell avec `Get-Content storage\logs\laravel.log -Wait -Tail 20`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
+La personne choisit où recevoir son code : WhatsApp, e-mail ou SMS (lot 11). La liste se règle avec `LOGIN_CHANNELS` dans `.env`.
+
+Rien n’est vraiment envoyé en développement (`WHATSAPP_DRIVER=log`, `SMS_DRIVER=log`, `MAIL_MAILER=log`) : le message est écrit dans `storage/logs/laravel.log` (à suivre en direct dans un second terminal PowerShell avec `Get-Content storage\logs\laravel.log -Wait -Tail 20`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
 
 1. Aller sur http://localhost:8000/inscription
 2. Saisir un nom et un numéro béninois à 10 chiffres (par exemple `01 97 00 00 01`)
 3. Recopier le code affiché
 
+Pour l’e-mail, le lien magique se trouve aussi dans `storage/logs/laravel.log`.
+
+## Notifications push en local
+
+Les notifications sur le téléphone ont besoin de clés VAPID, à créer une seule fois puis à copier dans `.env` :
+
+```powershell
+php artisan alodo:vapid
+```
+
+Sous Windows, si la commande dit qu’OpenSSL n’a pas pu créer la clé, indiquer le fichier de configuration fourni avec PHP, puis relancer :
+
+```powershell
+$env:OPENSSL_CONF = "C:\chemin\vers\php\extras\ssl\openssl.cnf"
+```
+
+Sans clés, la cloche marche quand même ; seul le bouton « Activer les notifications » est caché.
+
 ## Ce qui existe déjà
 
 | Écran | Adresse | Exigences |
 | --- | --- | --- |
-| Inscription, connexion, code SMS | `/inscription`, `/connexion`, `/verification` | F-01, F-02, NF-12 |
+| Inscription, connexion par code WhatsApp, e-mail (lien magique) ou SMS | `/inscription`, `/connexion`, `/verification` | F-01, F-02, NF-12, lot 11 |
 | Profil (nom, photo) | `/profil` | F-27 |
 | Tableau de bord (mes groupes et mon rôle, mes Mutuelles) | `/tableau-de-bord` | F-23 (début) |
 | Créer et gérer une Mutuelle | `/mutuelles/nouvelle`, `/mutuelles/{id}` | F-26, RM-29 à RM-33 |
@@ -102,6 +122,8 @@ Aucun SMS n’est vraiment envoyé en développement : le message est écrit dan
 | Ordre des tours (tirage ou manuel) et calendrier | `/groupes/{id}/tours` | F-07, RM-05, RM-07 |
 | Encaisser une cotisation (complète, partielle, avance), reçu WhatsApp, annulation | `/groupes/{id}/cotisations/nouvelle` | F-09 à F-11, F-17, RM-01 à RM-04 |
 | Espace membre par lien personnel | `/a/{jeton}` | F-16, US-05 |
+| Rappels WhatsApp (individuel et groupe), SMS payants des groupes | `/groupes/{id}/rappels` | F-18, lot 11 |
+| Notifications (cloche et push PWA) | `/notifications` | F-21, lot 11 |
 
 ## Lancer les tests
 

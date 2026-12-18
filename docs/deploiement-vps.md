@@ -6,7 +6,7 @@ Tout se fait dans un terminal connecté au serveur en SSH.
 **Avant de commencer, il te faut :**
 - un VPS sous **Ubuntu 24.04** (2 Go de RAM suffisent pour le pilote) ;
 - un **nom de domaine** (par exemple `alodo.bj` ou `alodo.app`), dont l'enregistrement `A` pointe vers l'adresse IP du VPS ;
-- un **fournisseur SMS** pour les codes de connexion (voir la fin du guide : sans lui, personne ne peut se connecter).
+- un **service d'envoi d'e-mails** pour les codes de connexion (par exemple l'offre gratuite de Brevo). Depuis le lot 11, le SMS n'est plus obligatoire : la connexion marche par e-mail, puis par WhatsApp quand le compte Meta est prêt.
 
 Dans tout le guide, remplace `alodo.example` par ton domaine.
 
@@ -124,7 +124,7 @@ ln -sfn /var/www/alodo/releases/AVANT /var/www/alodo/current && sudo systemctl r
 
 (Attention : une migration déjà passée n'est pas annulée par ce retour en arrière.)
 
-## 7. Tâches planifiées (pénalités et sauvegardes)
+## 7. Tâches planifiées (pénalités, sauvegardes, notifications)
 
 En tant que `alodo`, `crontab -e`, puis ajoute :
 
@@ -133,7 +133,7 @@ En tant que `alodo`, `crontab -e`, puis ajoute :
 30 2 * * * bash /var/www/alodo/backup-offsite.sh >> /var/www/alodo/shared/storage/logs/offsite.log 2>&1
 ```
 
-La première ligne lance le planificateur de Laravel chaque minute. C'est lui qui décide : pénalités à 1 h, sauvegarde à 2 h (`routes/console.php`). Vérifie avec `php artisan schedule:list`.
+La première ligne lance le planificateur de Laravel chaque minute. C'est lui qui décide : pénalités à 1 h, sauvegarde à 2 h, notifications du matin à 8 h (`routes/console.php`). Vérifie avec `php artisan schedule:list`.
 
 ## 8. Sauvegardes (NF-09)
 
@@ -155,9 +155,20 @@ Note la date et le nombre d'opérations dans un carnet : c'est la preuve que la 
 - **Disponibilité** : crée un compte gratuit sur un service de sonde (UptimeRobot, Better Stack…) et surveille `https://TON-DOMAINE/up` toutes les 5 minutes. Cette adresse répond 200 si l'application démarre. Tu reçois un e-mail ou un SMS si le site tombe.
 - **Erreurs** : elles sont écrites dans `/var/www/alodo/shared/storage/logs/laravel-AAAA-MM-JJ.log`. Plus tard, on pourra brancher Sentry (offre gratuite) pour recevoir une alerte à chaque erreur.
 
-## 10. Avant d'ouvrir le pilote
+## 10. Messagerie (lot 11)
 
-- [ ] **Fournisseur SMS** branché (aujourd'hui `SMS_DRIVER=log` n'envoie rien). C'est le seul vrai bloquant.
+Remplis ces variables dans `shared/.env` (jamais dans `.env.example`), puis `php artisan optimize` :
+
+- **E-mail (obligatoire pour le pilote)** : `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. Vérifie ton domaine chez le service d'envoi, sinon les e-mails partent en spam. Garde `LOGIN_CHANNELS=email`.
+- **Notifications push** : `php artisan alodo:vapid`, puis copie `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`.
+- **WhatsApp (plus tard)** : compte Meta Business vérifié, modèle d'authentification `alodo_code_connexion` approuvé, puis `WHATSAPP_DRIVER=cloud`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, et `LOGIN_CHANNELS=whatsapp,email`. Coût : environ 2 à 3 FCFA par code.
+- **SMS (facultatif)** : un fournisseur SMS branché, puis ajoute `sms` à la fin de `LOGIN_CHANNELS`. Les plafonds `SMS_PLATFORM_MONTHLY_CAP` et `SMS_GROUP_MONTHLY_CAP` limitent la facture.
+
+Détails : `docs/lot-11-explications.md`.
+
+## 11. Avant d'ouvrir le pilote
+
+- [ ] **E-mail** configuré : demande un code de connexion par e-mail et vérifie qu'il arrive (et pas dans les spams).
 - [ ] HTTPS actif (cadenas), `APP_DEBUG=false` dans `shared/.env`.
 - [ ] Une sauvegarde manuelle réussie : `php artisan alodo:sauvegarde --verifier`, puis un test de restauration.
 - [ ] La sonde de disponibilité envoie bien une alerte (coupe Nginx 10 minutes pour essayer).
