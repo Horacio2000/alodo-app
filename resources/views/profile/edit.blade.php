@@ -15,6 +15,8 @@
         </div>
 
         <x-field name="name" label="Nom" :value="old('name', $user->name)" required />
+        <x-field name="email" label="Adresse e-mail (facultatif)" type="email" :value="old('email', $user->email)" autocomplete="email"
+                 hint="Pour recevoir votre code de connexion par e-mail si WhatsApp ne marche pas." />
         <x-field name="photo" label="Photo" type="file" accept="image/jpeg,image/png,image/webp"
                  hint="JPG, PNG ou WebP. Elle sera recadrée en carré et allégée automatiquement." />
 

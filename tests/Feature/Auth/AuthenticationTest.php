@@ -20,6 +20,9 @@ class AuthenticationTest extends TestCase
         parent::setUp();
         $this->sms = new FakeSmsSender;
         $this->app->instance(SmsSender::class, $this->sms);
+        // Ce fichier teste le parcours SMS : on le met en premier (canal par défaut).
+        // Les parcours WhatsApp et e-mail du lot 11 sont dans LoginChannelsTest.
+        config(['alodo.login.channels' => ['sms', 'whatsapp', 'email']]);
     }
 
     public function test_les_pages_s_affichent(): void

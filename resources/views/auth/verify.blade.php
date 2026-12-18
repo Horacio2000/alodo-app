@@ -1,6 +1,13 @@
 <x-layout title="Code de connexion">
     <h1 class="mb-2 text-2xl md:text-[28px]">Entrez votre code</h1>
-    <p class="mb-6 text-encre-doux">Envoyé par SMS au <strong>{{ $phone }}</strong>. Il est valable {{ config('alodo.otp.ttl_minutes') }} minutes.</p>
+    <p class="mb-6 text-encre-doux">
+        @switch($channel)
+            @case(\App\Enums\LoginChannel::WhatsApp) Envoyé sur WhatsApp au <strong>{{ $phone }}</strong>. @break
+            @case(\App\Enums\LoginChannel::Email) Envoyé par e-mail à <strong>{{ $email }}</strong>. Vous pouvez aussi cliquer sur le lien de l'e-mail. @break
+            @default Envoyé par SMS au <strong>{{ $phone }}</strong>.
+        @endswitch
+        Il est valable {{ config('alodo.otp.ttl_minutes') }} minutes.
+    </p>
 
     <form method="POST" action="{{ route('verify.store') }}" class="space-y-4 carte">
         @csrf
@@ -13,8 +20,22 @@
     <div class="mt-4 flex flex-col items-center gap-2">
         <form method="POST" action="{{ route('verify.resend') }}">
             @csrf
-            <button type="submit" class="min-h-12 lien">Renvoyer un code</button>
+            <button type="submit" class="min-h-12 lien">Renvoyer un code {{ $channel->byLabel() }}</button>
         </form>
+
+        @if ($others)
+            <p class="text-sm text-encre-doux">Rien reçu ? Recevoir le code autrement :</p>
+            <div class="flex flex-wrap justify-center gap-2">
+                @foreach ($others as $other)
+                    <form method="POST" action="{{ route('verify.resend') }}">
+                        @csrf
+                        <input type="hidden" name="channel" value="{{ $other->value }}">
+                        <button type="submit" class="btn btn-contour btn-compact">{{ $other->label() }}</button>
+                    </form>
+                @endforeach
+            </div>
+        @endif
+
         <a href="{{ route('login') }}" class="text-encre-doux underline">Changer de numéro</a>
     </div>
 </x-layout>

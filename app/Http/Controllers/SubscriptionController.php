@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Group;
 use App\Models\Subscription;
 use App\Rules\BeninPhone;
+use App\Services\Sms\SmsBudget;
 use App\Services\Subscriptions\SubscriptionService;
+use App\Support\Fcfa;
 use App\Support\Phone;
+use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +22,7 @@ class SubscriptionController extends Controller
 {
     public function __construct(private SubscriptionService $subscriptions) {}
 
-    public function show(Request $request, Group $group): View
+    public function show(Request $request, Group $group, SmsBudget $sms): View
     {
         Gate::authorize('manageSubscription', $group);
 
@@ -33,6 +36,13 @@ class SubscriptionController extends Controller
             'phone' => $request->user()->displayPhone(),
             // PAYMENT_GATEWAY=manuel : pas de paiement en ligne, l'administrateur active à la main.
             'onlinePayment' => $this->subscriptions->onlinePaymentEnabled(),
+            // Lot 11 : quota SMS du groupe et packs. Un pack se commande sur WhatsApp, se paie en
+            // Mobile Money, puis l'administrateur l'ajoute (comme l'abonnement manuel du lot 9).
+            'sms' => $sms->summary($group),
+            'packs' => collect(config('alodo.sms.groups.packs'))->map(fn (array $pack) => $pack + [
+                'url' => Site::whatsapp("Bonjour Alodo, je voudrais le pack de {$pack['credits']} SMS ("
+                    .Fcfa::format($pack['price_fcfa']).") pour le groupe « {$group->name} » (n° {$group->id})."),
+            ]),
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\LoginChannel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VerifyCodeRequest;
 use App\Models\User;
@@ -11,9 +12,14 @@ use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/** Saisie du code reçu par SMS, puis connexion (et création du compte à l'inscription). */
+/**
+ * Saisie du code reçu, puis connexion (et création du compte à l'inscription).
+ * Lot 11 : le code peut venir de WhatsApp, de l'e-mail ou du SMS, et l'e-mail contient un lien magique.
+ */
 class VerifyCodeController extends Controller
 {
     use SendsLoginCode;
@@ -26,7 +32,19 @@ class VerifyCodeController extends Controller
             return redirect()->route('login');
         }
 
-        return view('auth.verify', ['phone' => Phone::display($pending['phone'])]);
+        $channel = LoginChannel::tryFrom($pending['channel'] ?? '') ?? LoginChannel::Sms;
+        // Les autres canaux possibles, pour « Recevoir le code autrement ».
+        $others = array_values(array_filter(
+            LoginChannel::enabled(),
+            fn (LoginChannel $c) => $c !== $channel && ($c !== LoginChannel::Email || filled($pending['email'] ?? null)),
+        ));
+
+        return view('auth.verify', [
+            'phone' => Phone::display($pending['phone']),
+            'channel' => $channel,
+            'email' => $pending['email'] ?? null,
+            'others' => $others,
+        ]);
     }
 
     public function store(VerifyCodeRequest $request, OtpService $otp): RedirectResponse
@@ -46,7 +64,7 @@ class VerifyCodeController extends Controller
         $user = User::firstWhere('phone', $pending['phone']);
 
         if ($user === null) {
-            // Nouveau compte : le nom vient du formulaire d'inscription.
+            // Nouveau compte : le nom (et l'e-mail éventuel) viennent du formulaire d'inscription.
             if (empty($pending['name'])) {
                 return redirect()->route('register')->with('status', 'Créez votre compte pour continuer.');
             }
@@ -54,22 +72,17 @@ class VerifyCodeController extends Controller
             $user = User::create([
                 'name' => $pending['name'],
                 'phone' => $pending['phone'],
+                'email' => $pending['email'] ?? null,
                 'phone_verified_at' => now(),
             ]);
         } elseif ($user->phone_verified_at === null) {
             $user->update(['phone_verified_at' => now()]);
         }
 
-        // "true" = se souvenir de l'appareil (30 jours, voir config/auth.php).
-        Auth::login($user, remember: true);
-
-        // Nouvel identifiant de session après connexion : protège contre le vol de session.
-        $request->session()->regenerate();
-        $request->session()->forget('otp');
-
-        return redirect()->intended(route('dashboard'));
+        return $this->logIn($request, $user);
     }
 
+    /** « Renvoyer un code », par le même canal ou par un autre (« Recevoir le code autrement »). */
     public function resend(Request $request, OtpService $otp): RedirectResponse
     {
         $pending = $request->session()->get('otp');
@@ -78,6 +91,56 @@ class VerifyCodeController extends Controller
             return redirect()->route('login');
         }
 
-        return $this->sendCodeAndRedirect($otp, $pending['phone']);
+        $request->validate(['channel' => ['nullable', Rule::enum(LoginChannel::class)->only(LoginChannel::enabled())]]);
+        $channel = LoginChannel::tryFrom((string) $request->input('channel'))
+            ?? LoginChannel::tryFrom($pending['channel'] ?? '')
+            ?? LoginChannel::default();
+
+        if ($channel === LoginChannel::Email && blank($pending['email'] ?? null)) {
+            throw ValidationException::withMessages(['channel' => 'Aucune adresse e-mail pour ce compte.']);
+        }
+
+        $request->session()->put('otp.channel', $channel->value);
+
+        return $this->sendCodeAndRedirect($otp, $pending['phone'], $channel, $pending['email'] ?? null);
+    }
+
+    /**
+     * Lien magique de l'e-mail, étape 1 : une page avec un bouton « Me connecter ».
+     *
+     * Pourquoi pas une connexion directe dès l'ouverture du lien ? Certaines messageries (antivirus,
+     * aperçus) ouvrent les liens toutes seules pour les vérifier : elles « useraient » le lien avant vous.
+     * Un robot ouvre une page, mais n'appuie pas sur un bouton.
+     */
+    public function showLink(Request $request, int $otp): View
+    {
+        return view('auth.link', ['otp' => $otp, 'token' => (string) $request->query('token')]);
+    }
+
+    /** Lien magique, étape 2 : le bouton a été pressé. */
+    public function consumeLink(Request $request, OtpService $otp): RedirectResponse
+    {
+        $data = $request->validate(['otp' => ['required', 'integer'], 'token' => ['required', 'string', 'size:40']]);
+
+        $phone = $otp->consumeLink((int) $data['otp'], $data['token']);
+        $user = $phone ? User::firstWhere('phone', $phone) : null;
+
+        if ($user === null) {
+            return redirect()->route('login')->withErrors(['code' => 'Ce lien a expiré ou a déjà servi. Demandez un nouveau code.']);
+        }
+
+        return $this->logIn($request, $user);
+    }
+
+    private function logIn(Request $request, User $user): RedirectResponse
+    {
+        // "true" = se souvenir de l'appareil (30 jours, voir config/auth.php).
+        Auth::login($user, remember: true);
+
+        // Nouvel identifiant de session après connexion : protège contre le vol de session.
+        $request->session()->regenerate();
+        $request->session()->forget('otp');
+
+        return redirect()->intended(route('dashboard'));
     }
 }

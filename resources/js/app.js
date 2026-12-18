@@ -1,4 +1,5 @@
 import { start as startOffline } from './offline';
+import { startPush } from './push';
 
 /*
  * Application installable et hors ligne (NF-05) : on enregistre le service worker (public/sw.js).
@@ -68,3 +69,5 @@ window.addEventListener('pageshow', () => {
         button.removeAttribute('aria-busy');
     });
 });
+
+startPush();

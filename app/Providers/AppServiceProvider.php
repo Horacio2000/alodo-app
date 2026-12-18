@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Models\User;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
+use App\Services\WhatsApp\CloudWhatsAppSender;
+use App\Services\WhatsApp\LogWhatsAppSender;
+use App\Services\WhatsApp\WhatsAppSender;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
@@ -19,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SmsSender::class, LogSmsSender::class);
+
+        // Lot 11 : codes de connexion par WhatsApp. WHATSAPP_DRIVER=cloud pour la vraie API de Meta.
+        $this->app->bind(WhatsAppSender::class, fn () => config('alodo.whatsapp.driver') === 'cloud'
+            ? new CloudWhatsAppSender
+            : new LogWhatsAppSender);
     }
 
     public function boot(): void
