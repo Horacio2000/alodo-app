@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Une personne, identifiée par son numéro de téléphone (RM-17).
- * Elle se connecte par code SMS : il n'y a pas de mot de passe.
+ * Elle se connecte par un code (WhatsApp, e-mail ou SMS) : il n'y a pas de mot de passe.
  */
 #[Fillable(['name', 'phone', 'email', 'photo_path', 'phone_verified_at'])]
 #[Hidden(['remember_token'])]
@@ -32,6 +32,12 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'suspended_at' => 'datetime',
         ];
+    }
+
+    /** Lot 11 : les appareils de cette personne qui acceptent les notifications push. */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 
     /** Les Mutuelles dont cette personne est responsable (RM-29 : plusieurs possibles). */

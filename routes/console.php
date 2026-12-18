@@ -3,10 +3,12 @@
 use App\Models\User;
 use App\Services\Backups\DatabaseBackup;
 use App\Services\Ledger\PenaltyService;
+use App\Services\Notifications\DailyNotifications;
 use App\Support\Phone;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Minishlink\WebPush\VAPID;
 
 /*
 | Calcul nocturne des pénalités (F-12, specs section 3).
@@ -66,3 +68,34 @@ Artisan::command('alodo:sauvegarde {--verifier : Relire la sauvegarde pour véri
 })->purpose('Sauvegarde la base de données et supprime les sauvegardes trop anciennes');
 
 Schedule::command('alodo:sauvegarde --verifier')->dailyAt('02:00')->withoutOverlapping();
+
+/*
+| Lot 11 : notifications du matin (retards, fin d'abonnement), dans l'app et sur le téléphone.
+|   php artisan alodo:notifications
+*/
+Artisan::command('alodo:notifications', function (DailyNotifications $notifications) {
+    $this->info($notifications->send().' notification(s) envoyée(s).');
+})->purpose('Envoie les notifications du matin aux présidents et trésoriers');
+
+Schedule::command('alodo:notifications')->dailyAt(config('alodo.notifications.daily_at'))->withoutOverlapping();
+
+/*
+| Lot 11 : créer les clés VAPID des notifications push. Une seule fois, puis les copier dans .env.
+| Changer de clés plus tard oblige chaque téléphone à réactiver les notifications.
+|   php artisan alodo:vapid
+*/
+Artisan::command('alodo:vapid', function () {
+    try {
+        $keys = VAPID::createVapidKeys();
+    } catch (Throwable $e) {
+        // Sous Windows, PHP ne trouve pas toujours son fichier de configuration OpenSSL.
+        $this->error('OpenSSL n\'a pas pu créer la clé : '.$e->getMessage());
+        $this->line('Sous Windows, indiquez le fichier openssl.cnf fourni avec PHP, puis relancez, par exemple :');
+        $this->line('  $env:OPENSSL_CONF = "C:\\chemin\\vers\\php\\extras\\ssl\\openssl.cnf"');
+
+        return 1;
+    }
+    $this->line('Copiez ces deux lignes dans votre fichier .env (jamais dans .env.example) :');
+    $this->line('VAPID_PUBLIC_KEY='.$keys['publicKey']);
+    $this->line('VAPID_PRIVATE_KEY='.$keys['privateKey']);
+})->purpose('Crée les clés des notifications push (VAPID)');

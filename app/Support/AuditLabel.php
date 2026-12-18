@@ -38,6 +38,8 @@ class AuditLabel
         'subscription.paid' => 'Abonnement payé',
         'subscription.activated' => 'Abonnement activé par Alodo',
         'subscription.deactivated' => 'Abonnement désactivé par Alodo',
+        'reminder.sms' => 'Rappel envoyé par SMS',
+        'sms.pack_added' => 'Pack de SMS ajouté par Alodo',
         'user.suspended' => 'Compte suspendu',
         'user.reactivated' => 'Compte réactivé',
         'mutuelle.group_attached' => 'Rattaché à une Mutuelle',

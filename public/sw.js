@@ -16,7 +16,7 @@
  *
  * Changer VERSION force le navigateur à installer ce fichier à nouveau et à vider l'ancien cache.
  */
-const VERSION = 'alodo-v2';
+const VERSION = 'alodo-v3';
 const OFFLINE_URL = '/hors-ligne';
 const STATIC = /^\/(build|icons|fonts)\/|^\/(favicon\.svg|favicon\.ico|manifest\.webmanifest)$/;
 
@@ -80,4 +80,39 @@ self.addEventListener('fetch', (event) => {
             })),
         );
     }
+});
+
+/*
+ * Lot 11 : notifications push. Le serveur envoie {title, body, url} (voir app/Notifications) ;
+ * le service worker l'affiche, même si Alodo est fermé.
+ */
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch {
+        data = { body: event.data ? event.data.text() : '' };
+    }
+
+    event.waitUntil(self.registration.showNotification(data.title || 'Alodo', {
+        body: data.body || '',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url: data.url || '/tableau-de-bord' },
+    }));
+});
+
+// Appui sur la notification : on ouvre (ou on remet devant) Alodo sur la bonne page.
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = new URL(event.notification.data?.url || '/tableau-de-bord', self.location.origin);
+    // Sécurité : on n'ouvre que des pages de notre propre site.
+    const url = target.origin === self.location.origin ? target.href : self.location.origin + '/tableau-de-bord';
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            const open = windows.find((w) => w.url === url);
+            return open ? open.focus() : self.clients.openWindow(url);
+        }),
+    );
 });

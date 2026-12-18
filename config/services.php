@@ -43,4 +43,22 @@ return [
         'webhook_secret' => env('FEDAPAY_WEBHOOK_SECRET'),
     ],
 
+    // WhatsApp Cloud API de Meta (lot 11) : codes de connexion par WhatsApp.
+    // Le modèle (template) de type « Authentification » doit être créé et approuvé chez Meta.
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v23.0'),
+        'template' => env('WHATSAPP_LOGIN_TEMPLATE', 'alodo_code_connexion'),
+        'language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'fr'),
+    ],
+
+    // Notifications push (PWA, lot 11). Clés VAPID créées avec : php artisan alodo:vapid
+    // La clé publique est envoyée aux navigateurs ; la clé privée ne quitte jamais le serveur.
+    'webpush' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'mailto:contact@alodo.bj'),
+    ],
+
 ];

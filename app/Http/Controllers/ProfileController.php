@@ -22,6 +22,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $user->name = $request->validated('name');
+        $user->email = $request->validated('email') ?: null;
 
         if ($request->hasFile('photo')) {
             $size = config('alodo.uploads.profile_photo');

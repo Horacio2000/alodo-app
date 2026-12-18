@@ -71,4 +71,33 @@
             @endforeach
         </ul>
     @endif
+
+    {{-- Lot 11 : SMS du groupe. 0 en offre gratuite, un quota inclus avec l'abonnement, puis des packs. --}}
+    <section id="sms" class="mt-6">
+        <h2 class="mb-3 text-xl">SMS du groupe</h2>
+        <div class="carte space-y-3">
+            <p class="text-sm text-encre-doux">
+                Les reçus et rappels partent gratuitement par WhatsApp. Les SMS servent aux membres sans WhatsApp.
+            </p>
+            @if ($sms['subscribed'])
+                <ul class="space-y-1">
+                    <li>Inclus avec l'abonnement : <strong>{{ $sms['includedLeft'] }}</strong> sur {{ $sms['included'] }} ce mois-ci</li>
+                    <li>Crédits de packs : <strong>{{ $sms['packLeft'] }}</strong></li>
+                    <li class="text-sm text-encre-doux">Plafond de sécurité : {{ $sms['cap'] }} SMS par mois ({{ $sms['usedThisMonth'] }} envoyés).</li>
+                </ul>
+                <h3 class="pt-2 font-semibold">Acheter un pack</h3>
+                <p class="text-sm text-encre-doux">Écrivez-nous sur WhatsApp : vous payez par Mobile Money et nous ajoutons les SMS à votre groupe.</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                    @foreach ($packs as $pack)
+                        <a href="{{ $pack['url'] }}" target="_blank" rel="noopener" class="flex items-center justify-between rounded-xl border border-bordure p-4 hover:border-encre">
+                            <span class="font-semibold">{{ $pack['credits'] }} SMS</span>
+                            <span>{{ $fcfa($pack['price_fcfa']) }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <p>Offre gratuite : pas de SMS. Avec l'abonnement, {{ config('alodo.sms.groups.included_per_month') }} SMS sont inclus chaque mois, et vous pouvez acheter des packs.</p>
+            @endif
+        </div>
+    </section>
 </x-layout>

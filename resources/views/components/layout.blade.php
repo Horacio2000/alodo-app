@@ -28,18 +28,31 @@
             <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" aria-label="Accueil Alodo">
                 <x-logo class="h-7 w-auto" />
             </a>
-            <nav class="flex items-center gap-4 text-sm">
+            <nav class="flex items-center gap-3 text-sm sm:gap-4">
                 @auth
                     @can('admin')
                         <a href="{{ route('admin.dashboard') }}" class="font-medium text-encre-doux hover:text-encre">Admin</a>
                     @endcan
+                    {{-- Lot 11 : la cloche, avec le nombre de notifications non lues. --}}
+                    @php($unread = auth()->user()->unreadNotifications()->count())
+                    <a href="{{ route('notifications.index') }}" class="relative text-encre-doux hover:text-encre"
+                       aria-label="Notifications{{ $unread ? ' ('.$unread.' non lues)' : '' }}">
+                        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        @if ($unread)
+                            <span class="absolute -right-1.5 -top-1.5 flex min-w-5 items-center justify-center rounded-full bg-rouge px-1 text-[11px] font-semibold leading-5 text-white">{{ min($unread, 9) }}{{ $unread > 9 ? '+' : '' }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('profile.edit') }}" class="flex items-center gap-2" title="Mon profil">
                         <x-avatar :user="auth()->user()" size="sm" />
                         <span class="hidden font-medium sm:inline">{{ auth()->user()->name }}</span>
                     </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="font-medium text-encre-doux hover:text-encre">Déconnexion</button>
+                        <button type="submit" class="font-medium text-encre-doux hover:text-encre" aria-label="Déconnexion">
+                            {{-- Sur mobile, une icône : la place manque depuis l'ajout de la cloche (lot 11). --}}
+                            <svg class="size-6 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                            <span class="hidden sm:inline">Déconnexion</span>
+                        </button>
                     </form>
                 @else
                     <a href="{{ route('login') }}" class="btn btn-contour btn-compact">Connexion</a>
@@ -58,7 +71,7 @@
         @if (session('dev_code'))
             <div class="mb-4 rounded-2xl border border-sable bg-[#FBF7EF] px-4 py-3">
                 <strong>Mode développement :</strong> le code est <span class="font-mono text-lg font-semibold">{{ session('dev_code') }}</span>
-                (en production, il n'arrive que par SMS).
+                (en production, il arrive seulement par WhatsApp, e-mail ou SMS).
             </div>
         @endif
 

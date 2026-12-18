@@ -123,6 +123,10 @@ class ProductionReadinessTest extends TestCase
         $this->assertMatchesRegularExpression('/^DB_PASSWORD=$/m', $env);
         $this->assertMatchesRegularExpression('/^FEDAPAY_SECRET_KEY=$/m', $env);
         $this->assertMatchesRegularExpression('/^FEDAPAY_WEBHOOK_SECRET=$/m', $env);
+        // Lot 11 : clés WhatsApp, VAPID et mot de passe e-mail vides.
+        $this->assertMatchesRegularExpression('/^WHATSAPP_TOKEN=$/m', $env);
+        $this->assertMatchesRegularExpression('/^VAPID_PRIVATE_KEY=$/m', $env);
+        $this->assertMatchesRegularExpression('/^MAIL_PASSWORD=$/m', $env);
         $this->assertMatchesRegularExpression('/^APP_DEBUG=false$/m', $env);
         $this->assertMatchesRegularExpression('/^SESSION_SECURE_COOKIE=true$/m', $env);
     }
