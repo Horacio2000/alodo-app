@@ -90,8 +90,13 @@ Artisan::command('alodo:vapid', function () {
     } catch (Throwable $e) {
         // Sous Windows, PHP ne trouve pas toujours son fichier de configuration OpenSSL.
         $this->error('OpenSSL n\'a pas pu créer la clé : '.$e->getMessage());
-        $this->line('Sous Windows, indiquez le fichier openssl.cnf fourni avec PHP, puis relancez, par exemple :');
-        $this->line('  $env:OPENSSL_CONF = "C:\\chemin\\vers\\php\\extras\\ssl\\openssl.cnf"');
+        // On cherche le fichier fourni avec PHP, pour donner la commande exacte à copier.
+        $cnf = dirname(PHP_BINARY).DIRECTORY_SEPARATOR.'extras'.DIRECTORY_SEPARATOR.'ssl'.DIRECTORY_SEPARATOR.'openssl.cnf';
+        $this->line('Sous Windows, indiquez le fichier openssl.cnf fourni avec PHP, puis relancez :');
+        $this->line(is_file($cnf)
+            ? '  $env:OPENSSL_CONF = "'.$cnf.'"'
+            : '  $env:OPENSSL_CONF = "C:\\chemin\\vers\\php\\extras\\ssl\\openssl.cnf"');
+        $this->line('  php artisan alodo:vapid');
 
         return 1;
     }
