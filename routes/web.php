@@ -90,6 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/tableau-de-bord', DashboardController::class)->name('dashboard');
+    // Lot 13 : fermer le conseil « Mutuelle » du tableau de bord.
+    Route::post('/tableau-de-bord/conseil-mutuelle', [DashboardController::class, 'dismissMutuelleHint'])->name('dashboard.mutuelle-hint.dismiss');
 
     // Lot 11 : notifications dans l'app et sur le téléphone (PWA).
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

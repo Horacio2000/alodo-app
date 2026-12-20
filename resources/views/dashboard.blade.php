@@ -1,6 +1,8 @@
 <x-layout title="Tableau de bord">
     <h1 class="mb-6 text-2xl md:text-[28px]">Bonjour {{ auth()->user()->name }}</h1>
 
+    @include('dashboard._premiers-pas')
+
     @if ($stats)
         @include('dashboard._stats')
     @endif
@@ -8,7 +10,8 @@
     <section class="mb-8">
         <div class="mb-3 flex items-center justify-between gap-3">
             <h2 class="text-xl">Mes groupes</h2>
-            <a href="{{ route('groups.create') }}" class="btn btn-primaire btn-compact">+ Groupe</a>
+            {{-- Lot 13 : pour un nouveau compte, la Mutuelle passe en premier (bouton rouge). --}}
+            <a href="{{ route('groups.create') }}" @class(['btn btn-compact', 'btn-contour' => $firstSteps === 'debut', 'btn-primaire' => $firstSteps !== 'debut'])>+ Groupe</a>
         </div>
 
         @forelse ($memberships as $membership)
@@ -33,7 +36,7 @@
     <section>
         <div class="mb-3 flex items-center justify-between gap-3">
             <h2 class="text-xl">Mes Mutuelles</h2>
-            <a href="{{ route('mutuelles.create') }}" class="btn btn-contour btn-compact">+ Mutuelle</a>
+            <a href="{{ route('mutuelles.create') }}" @class(['btn btn-compact', 'btn-primaire' => $firstSteps === 'debut', 'btn-contour' => $firstSteps !== 'debut'])>+ Mutuelle</a>
         </div>
 
         @forelse ($mutuelles as $mutuelle)
