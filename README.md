@@ -38,7 +38,7 @@ Si le port 5432 est déjà pris (par exemple par un conteneur Docker d'un autre 
 | `routes/web.php` | les écrans d'Alodo (pages HTML rendues par le serveur, Blade et Livewire) |
 | `routes/api.php` | uniquement les **webhooks** : appels entrants de services externes, préfixe `/api` |
 | `app/Http/Controllers` | contrôleurs **courts** : lire la requête, appeler un service, renvoyer la réponse |
-| `app/Services` | toute la **logique métier**, rangée par domaine (`Commission`, `Payments`, `Sms`…) |
+| `app/Services` | toute la **logique métier**, rangée par domaine (`Commission`, `Payments`, `WhatsApp`…) |
 | `app/Support` | petits outils transverses (par exemple `Fcfa::format()`) |
 | `config/alodo.php` | réglages propres à Alodo (monnaie, téléphone) |
 
@@ -46,7 +46,7 @@ Conventions :
 
 1. **La logique métier va dans un service, pas dans un contrôleur.** Calcul des tours, commission, pénalités, soldes : chacun a sa classe dans `app/Services`. On peut ainsi la tester seule et la réutiliser plus tard (écran, PDF, API).
 2. **Les services de calcul sont « purs »** quand c'est possible : ils reçoivent des valeurs et renvoient un résultat, sans lire ni écrire en base. Exemple : `CommissionCalculator`.
-3. **Chaque service externe passe par une interface** (`PaymentGateway`, `SmsSender`, `WhatsAppSender`) : changer de fournisseur ne touche qu'une classe.
+3. **Chaque service externe passe par une interface** (`PaymentGateway`, `WhatsAppSender`) : changer de fournisseur ne touche qu'une classe.
 4. **Montants en FCFA = entiers.** Jamais de `float`, y compris dans les divisions (utiliser `intdiv`).
 5. **Aucune suppression d'opération financière** : une erreur se corrige par une opération d'annulation (specs section 4.1).
 6. **Chaque règle métier a son test** (`php artisan test`).
@@ -80,15 +80,18 @@ composer run dev
 
 Cette commande démarre en même temps le serveur PHP, la file d'attente et Vite (CSS/JS). Les logs ne sont pas affichés ici : l'outil Laravel Pail demande l'extension PHP `pcntl`, qui n'existe pas sous Windows. Pour les suivre, ouvrir un second terminal et lancer `Get-Content storage\logs\laravel.log -Wait -Tail 20`. L'application est ensuite visible sur http://localhost:8000.
 
-## Connexion en local (code WhatsApp, e-mail ou SMS)
+## Connexion en local (code PIN, ou code reçu par WhatsApp ou e-mail)
 
-La personne choisit où recevoir son code : WhatsApp, e-mail ou SMS (lot 11). La liste se règle avec `LOGIN_CHANNELS` dans `.env`.
+Depuis le lot 12, on se connecte au quotidien avec son **numéro + un code PIN à 6 chiffres**. Le code reçu par WhatsApp ou par e-mail (lot 11) sert seulement à la première connexion et quand on a oublié son PIN. Il n’y a plus de SMS. La liste des moyens de recevoir un code se règle avec `LOGIN_CHANNELS` dans `.env`.
 
-Rien n’est vraiment envoyé en développement (`WHATSAPP_DRIVER=log`, `SMS_DRIVER=log`, `MAIL_MAILER=log`) : le message est écrit dans `storage/logs/laravel.log` (à suivre en direct dans un second terminal PowerShell avec `Get-Content storage\logs\laravel.log -Wait -Tail 20`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
+Compte de démo (après `php artisan migrate:fresh --seed`, en local uniquement) : numéro `01 97 00 00 01`, code PIN `135790`.
+
+Rien n’est vraiment envoyé en développement (`WHATSAPP_DRIVER=log`, `MAIL_MAILER=log`) : le message est écrit dans `storage/logs/laravel.log` (à suivre en direct dans un second terminal PowerShell avec `Get-Content storage\logs\laravel.log -Wait -Tail 20`). En environnement `local`, le code s’affiche aussi en haut de l’écran de vérification.
 
 1. Aller sur http://localhost:8000/inscription
-2. Saisir un nom et un numéro béninois à 10 chiffres (par exemple `01 97 00 00 01`)
+2. Saisir un nom et un numéro béninois à 10 chiffres (par exemple `01 97 00 00 02`)
 3. Recopier le code affiché
+4. Choisir son code PIN (6 chiffres, pas de suite comme `123456`)
 
 Pour l’e-mail, le lien magique se trouve aussi dans `storage/logs/laravel.log`.
 
@@ -112,7 +115,8 @@ Sans clés, la cloche marche quand même ; seul le bouton « Activer les notific
 
 | Écran | Adresse | Exigences |
 | --- | --- | --- |
-| Inscription, connexion par code WhatsApp, e-mail (lien magique) ou SMS | `/inscription`, `/connexion`, `/verification` | F-01, F-02, NF-12, lot 11 |
+| Inscription, connexion par code WhatsApp ou e-mail (lien magique) | `/inscription`, `/connexion/code`, `/verification` | F-01, F-02, NF-12, lot 11 |
+| Connexion par code PIN à 6 chiffres, PIN oublié, changement du PIN | `/connexion`, `/profil/code-pin` | F-01, F-02, NF-12, lot 12 |
 | Profil (nom, photo) | `/profil` | F-27 |
 | Tableau de bord (mes groupes et mon rôle, mes Mutuelles) | `/tableau-de-bord` | F-23 (début) |
 | Créer et gérer une Mutuelle | `/mutuelles/nouvelle`, `/mutuelles/{id}` | F-26, RM-29 à RM-33 |
@@ -122,7 +126,7 @@ Sans clés, la cloche marche quand même ; seul le bouton « Activer les notific
 | Ordre des tours (tirage ou manuel) et calendrier | `/groupes/{id}/tours` | F-07, RM-05, RM-07 |
 | Encaisser une cotisation (complète, partielle, avance), reçu WhatsApp, annulation | `/groupes/{id}/cotisations/nouvelle` | F-09 à F-11, F-17, RM-01 à RM-04 |
 | Espace membre par lien personnel | `/a/{jeton}` | F-16, US-05 |
-| Rappels WhatsApp (individuel et groupe), SMS payants des groupes | `/groupes/{id}/rappels` | F-18, lot 11 |
+| Rappels WhatsApp (individuel et groupe) | `/groupes/{id}/rappels` | F-18, lots 11 et 12 |
 | Notifications (cloche et push PWA) | `/notifications` | F-21, lot 11 |
 
 ## Lancer les tests

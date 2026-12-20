@@ -23,7 +23,7 @@
         'utilisation' => ['Utilisation', [
             ['Ça marche sans internet ?', 'Le trésorier peut noter les cotisations hors connexion. Tout se synchronise quand le réseau revient.'],
             ['Ça consomme beaucoup de data ?', 'Non. Alodo est fait pour la 3G et les petits téléphones.'],
-            ["Un membre n'a pas de smartphone ?", 'Le trésorier note pour lui, et il peut recevoir son reçu par SMS.'],
+            ["Un membre n'a pas de smartphone ?", 'Le trésorier note pour lui et lui transmet son reçu, sur WhatsApp ou de vive voix.'],
             ['Je peux mettre mes propres règles de pénalité ?', "Oui : montant fixe, pourcentage, délai de grâce. C'est votre groupe, ce sont vos règles."],
             ['Le paiement Mobile Money se fait dans Alodo ?', "Bientôt. Pour l'instant, vous payez comme d'habitude et Alodo enregistre le paiement."],
         ]],

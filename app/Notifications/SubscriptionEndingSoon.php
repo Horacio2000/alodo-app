@@ -17,7 +17,7 @@ class SubscriptionEndingSoon extends AlodoNotification
     public function body(): string
     {
         return $this->daysLeft === 0
-            ? 'Il se termine aujourd\'hui. Renouvelez-le pour garder les SMS et les fonctions payantes.'
+            ? 'Il se termine aujourd\'hui. Renouvelez-le pour garder les fonctions payantes.'
             : 'Il se termine dans '.$this->daysLeft.' jour'.($this->daysLeft > 1 ? 's' : '').'.';
     }
 

@@ -6,37 +6,37 @@ use App\Models\OtpCode;
 use App\Services\Auth\OtpResult;
 use App\Services\Auth\OtpService;
 use App\Services\Auth\TooManyCodeRequests;
-use App\Services\Sms\SmsSender;
+use App\Services\WhatsApp\WhatsAppSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Fakes\FakeSmsSender;
+use Tests\Fakes\FakeWhatsAppSender;
 use Tests\TestCase;
 
-/** Codes SMS : 10 minutes, 5 essais, stockés hachés, usage unique (NF-12). */
+/** Codes de connexion reçus : 10 minutes, 5 essais, stockés hachés, usage unique (NF-12). */
 class OtpServiceTest extends TestCase
 {
     use RefreshDatabase;
 
     private const PHONE = '+2290197000000';
 
-    private FakeSmsSender $sms;
+    private FakeWhatsAppSender $whatsapp;
 
     private OtpService $otp;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->sms = new FakeSmsSender;
-        $this->app->instance(SmsSender::class, $this->sms);
+        $this->whatsapp = new FakeWhatsAppSender;
+        $this->app->instance(WhatsAppSender::class, $this->whatsapp);
         $this->otp = $this->app->make(OtpService::class);
     }
 
-    public function test_le_code_est_envoye_par_sms_et_stocke_hache(): void
+    public function test_le_code_est_envoye_par_whatsapp_et_stocke_hache(): void
     {
         $code = $this->otp->send(self::PHONE);
 
         $this->assertMatchesRegularExpression('/^\d{6}$/', $code);
-        $this->assertSame(self::PHONE, $this->sms->sent[0]['phone']);
-        $this->assertStringContainsString($code, $this->sms->sent[0]['message']);
+        $this->assertSame(self::PHONE, $this->whatsapp->sent[0]['phone']);
+        $this->assertSame($code, $this->whatsapp->sent[0]['code']);
         $this->assertNotSame($code, OtpCode::first()->code_hash, 'le code ne doit jamais être stocké en clair');
     }
 

@@ -1,6 +1,6 @@
 <x-layout title="Inscription">
     <h1 class="mb-2 text-2xl md:text-[28px]">Créer mon compte</h1>
-    <p class="mb-6 text-encre-doux">Pas de mot de passe : vous recevrez un code, sur WhatsApp ou par e-mail.</p>
+    <p class="mb-6 text-encre-doux">Vous recevrez un code sur WhatsApp ou par e-mail, puis vous choisirez votre code PIN à 6 chiffres.</p>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-5 carte">
         @csrf

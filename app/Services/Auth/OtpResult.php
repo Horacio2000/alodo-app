@@ -2,7 +2,7 @@
 
 namespace App\Services\Auth;
 
-/** Résultat de la vérification d'un code SMS. */
+/** Résultat de la vérification d'un code reçu (WhatsApp ou e-mail). */
 enum OtpResult
 {
     case Valid;
@@ -14,7 +14,7 @@ enum OtpResult
     {
         return match ($this) {
             self::Valid => '',
-            self::Invalid => 'Ce code n\'est pas le bon. Vérifiez le SMS et réessayez.',
+            self::Invalid => 'Ce code n\'est pas le bon. Vérifiez le message reçu et réessayez.',
             self::Expired => 'Ce code a expiré. Demandez-en un nouveau.',
             self::TooManyAttempts => 'Trop d\'essais. Demandez un nouveau code.',
         };

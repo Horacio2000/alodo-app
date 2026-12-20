@@ -2,10 +2,9 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\LoginChannel;
 use App\Mail\LoginCodeMail;
-use App\Models\SmsMessage;
 use App\Models\User;
-use App\Services\Sms\SmsSender;
 use App\Services\WhatsApp\CloudWhatsAppSender;
 use App\Services\WhatsApp\WhatsAppSender;
 use App\Services\WhatsApp\WhatsAppUnavailable;
@@ -13,49 +12,32 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
-use Tests\Fakes\FakeSmsSender;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Tests\Fakes\FakeWhatsAppSender;
 use Tests\TestCase;
 
-/** Lot 11 : code de connexion par WhatsApp ou par e-mail (avec lien magique), SMS en secours plafonné. */
+/** Lot 11 : code de connexion par WhatsApp ou par e-mail (avec lien magique). Lot 12 : plus de SMS. */
 class LoginChannelsTest extends TestCase
 {
     use RefreshDatabase;
 
-    private FakeSmsSender $sms;
-
-    /** Faux WhatsApp : garde le dernier code envoyé en mémoire. */
-    private object $whatsapp;
+    private FakeWhatsAppSender $whatsapp;
 
     protected function setUp(): void
     {
         parent::setUp();
-        config(['alodo.login.channels' => ['whatsapp', 'email', 'sms']]);
+        config(['alodo.login.channels' => ['whatsapp', 'email']]);
 
-        $this->sms = new FakeSmsSender;
-        $this->app->instance(SmsSender::class, $this->sms);
-
-        $this->whatsapp = new class implements WhatsAppSender
-        {
-            public array $sent = [];
-
-            public bool $broken = false;
-
-            public function sendLoginCode(string $phone, string $code): void
-            {
-                if ($this->broken) {
-                    throw new WhatsAppUnavailable('panne');
-                }
-                $this->sent[] = compact('phone', 'code');
-            }
-        };
+        $this->whatsapp = new FakeWhatsAppSender;
         $this->app->instance(WhatsAppSender::class, $this->whatsapp);
 
         Mail::fake();
     }
 
-    public function test_whatsapp_est_le_canal_par_defaut_et_aucun_sms_ne_part(): void
+    public function test_whatsapp_est_le_canal_par_defaut(): void
     {
-        $this->get('/connexion')->assertOk()->assertSee('WhatsApp')->assertSee('value="whatsapp"', false);
+        $this->get('/connexion/code')->assertOk()->assertSee('WhatsApp')->assertSee('value="whatsapp"', false);
 
         $this->post('/inscription', ['name' => 'Afi Dossou', 'phone' => '01 97 00 00 00'])
             ->assertRedirect(route('verify.show'))
@@ -63,9 +45,8 @@ class LoginChannelsTest extends TestCase
 
         $this->assertCount(1, $this->whatsapp->sent);
         $this->assertSame('+2290197000000', $this->whatsapp->sent[0]['phone']);
-        $this->assertEmpty($this->sms->sent);
 
-        $this->post(route('verify.store'), ['code' => $this->whatsapp->sent[0]['code']])->assertRedirect(route('dashboard'));
+        $this->post(route('verify.store'), ['code' => $this->whatsapp->sent[0]['code']])->assertRedirect(route('pin.edit'));
         $this->assertAuthenticated();
     }
 
@@ -82,7 +63,7 @@ class LoginChannelsTest extends TestCase
             return $mail->hasTo('afi@example.com') && $mail->link === null;
         });
 
-        $this->post(route('verify.store'), ['code' => $code])->assertRedirect(route('dashboard'));
+        $this->post(route('verify.store'), ['code' => $code])->assertRedirect(route('pin.edit'));
         $this->assertSame('afi@example.com', User::firstWhere('phone', '+2290197000000')->email);
     }
 
@@ -99,7 +80,7 @@ class LoginChannelsTest extends TestCase
     {
         $user = User::factory()->create(['phone' => '+2290197000000', 'email' => 'afi@example.com']);
 
-        $this->post('/connexion', ['phone' => '0197000000', 'channel' => 'email'])->assertRedirect(route('verify.show'));
+        $this->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'email'])->assertRedirect(route('verify.show'));
 
         $link = null;
         Mail::assertSent(LoginCodeMail::class, function (LoginCodeMail $mail) use (&$link) {
@@ -116,7 +97,7 @@ class LoginChannelsTest extends TestCase
         preg_match('/name="otp" value="(\d+)"/', $page->getContent(), $otp);
         preg_match('/name="token" value="([^"]+)"/', $page->getContent(), $token);
 
-        $this->post(route('login.link.consume'), ['otp' => $otp[1], 'token' => $token[1]])->assertRedirect(route('dashboard'));
+        $this->post(route('login.link.consume'), ['otp' => $otp[1], 'token' => $token[1]])->assertRedirect(route('pin.edit'));
         $this->assertAuthenticatedAs($user);
 
         // Le lien ne marche qu'une fois.
@@ -128,7 +109,7 @@ class LoginChannelsTest extends TestCase
     public function test_un_lien_magique_modifie_est_refuse(): void
     {
         User::factory()->create(['phone' => '+2290197000000', 'email' => 'afi@example.com']);
-        $this->post('/connexion', ['phone' => '0197000000', 'channel' => 'email']);
+        $this->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'email']);
 
         $link = null;
         Mail::assertSent(LoginCodeMail::class, function (LoginCodeMail $mail) use (&$link) {
@@ -145,8 +126,8 @@ class LoginChannelsTest extends TestCase
     {
         User::factory()->create(['phone' => '+2290197000000', 'email' => null]);
 
-        $this->from('/connexion')
-            ->post('/connexion', ['phone' => '0197000000', 'channel' => 'email'])
+        $this->from('/connexion/code')
+            ->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'email'])
             ->assertSessionHasErrors('channel');
 
         Mail::assertNothingSent();
@@ -157,15 +138,15 @@ class LoginChannelsTest extends TestCase
         User::factory()->create(['phone' => '+2290197000000']);
         $this->whatsapp->broken = true;
 
-        $this->from('/connexion')
-            ->post('/connexion', ['phone' => '0197000000', 'channel' => 'whatsapp'])
+        $this->from('/connexion/code')
+            ->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'whatsapp'])
             ->assertSessionHasErrors(['channel' => 'WhatsApp n\'a pas pu envoyer le code. Choisissez l\'e-mail ou réessayez dans un instant.']);
     }
 
     public function test_recevoir_le_code_autrement_depuis_la_page_du_code(): void
     {
         User::factory()->create(['phone' => '+2290197000000', 'email' => 'afi@example.com']);
-        $this->post('/connexion', ['phone' => '0197000000', 'channel' => 'whatsapp']);
+        $this->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'whatsapp']);
 
         $this->get(route('verify.show'))->assertOk()->assertSee('Recevoir le code autrement')->assertSee('E-mail');
 
@@ -173,31 +154,30 @@ class LoginChannelsTest extends TestCase
         Mail::assertSent(LoginCodeMail::class);
     }
 
-    public function test_le_sms_de_secours_est_compte_et_plafonne(): void
+    public function test_le_sms_a_completement_disparu(): void
     {
-        config(['alodo.sms.platform_monthly_cap' => 1]);
+        // Lot 12 : plus de canal SMS, plus de rappels ni de packs SMS, plus de tables SMS.
+        $this->assertNull(LoginChannel::tryFrom('sms'));
+        $this->assertFalse(Route::has('reminders.sms'));
+        $this->assertFalse(Route::has('admin.groups.sms.add'));
+        $this->assertFalse(Schema::hasTable('sms_messages'));
+        $this->assertFalse(Schema::hasTable('sms_credits'));
+        $this->assertNull(config('alodo.sms'));
+
         User::factory()->create(['phone' => '+2290197000000']);
-        User::factory()->create(['phone' => '+2290197000001']);
-
-        $this->post('/connexion', ['phone' => '0197000000', 'channel' => 'sms'])->assertRedirect(route('verify.show'));
-        $this->assertCount(1, $this->sms->sent);
-        $this->assertSame(1, SmsMessage::where('source', SmsMessage::SOURCE_PLATFORM)->count());
-
-        // Plafond atteint : on refuse, avec un message qui oriente vers WhatsApp ou l'e-mail.
-        $this->from('/connexion')
-            ->post('/connexion', ['phone' => '0197000001', 'channel' => 'sms'])
+        $this->from('/connexion/code')
+            ->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'sms'])
             ->assertSessionHasErrors('channel');
-        $this->assertCount(1, $this->sms->sent);
     }
 
     public function test_un_canal_desactive_est_refuse(): void
     {
-        config(['alodo.login.channels' => ['email', 'sms']]);
+        config(['alodo.login.channels' => ['email']]);
         User::factory()->create(['phone' => '+2290197000000']);
 
-        $this->get('/connexion')->assertDontSee('value="whatsapp"', false);
-        $this->from('/connexion')
-            ->post('/connexion', ['phone' => '0197000000', 'channel' => 'whatsapp'])
+        $this->get('/connexion/code')->assertDontSee('value="whatsapp"', false);
+        $this->from('/connexion/code')
+            ->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'whatsapp'])
             ->assertSessionHasErrors('channel');
     }
 

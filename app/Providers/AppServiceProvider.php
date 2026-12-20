@@ -3,8 +3,6 @@
 namespace App\Providers;
 
 use App\Models\User;
-use App\Services\Sms\LogSmsSender;
-use App\Services\Sms\SmsSender;
 use App\Services\WhatsApp\CloudWhatsAppSender;
 use App\Services\WhatsApp\LogWhatsAppSender;
 use App\Services\WhatsApp\WhatsAppSender;
@@ -16,13 +14,12 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Branchements : quand une classe demande un SmsSender, Laravel lui donne
-     * un LogSmsSender. Pour passer à un vrai fournisseur, on ne change que cette ligne.
+     * Branchements : quand une classe demande un WhatsAppSender, Laravel lui donne la version
+     * choisie dans la config. Pour changer de fournisseur, on ne change que cette ligne.
+     * (Lot 12 : le SMS a été retiré ; il n'y a plus de SmsSender.)
      */
     public function register(): void
     {
-        $this->app->bind(SmsSender::class, LogSmsSender::class);
-
         // Lot 11 : codes de connexion par WhatsApp. WHATSAPP_DRIVER=cloud pour la vraie API de Meta.
         $this->app->bind(WhatsAppSender::class, fn () => config('alodo.whatsapp.driver') === 'cloud'
             ? new CloudWhatsAppSender

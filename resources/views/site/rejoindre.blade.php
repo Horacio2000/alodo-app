@@ -3,7 +3,7 @@
     Les crochets [..] seront remplacés par les vraies données de l'invitation dans un prochain lot.
 
     Aujourd'hui, un membre ouvre son espace avec le lien personnel reçu sur WhatsApp (/a/{jeton}, lot 2).
-    Retrouver son espace avec son seul numéro demande un code SMS : ce n'est pas encore construit,
+    Retrouver son espace avec son seul numéro demande un code de connexion : ce n'est pas encore construit,
     donc le champ est affiché mais désactivé, avec une explication. On ne promet pas ce qui ne marche pas.
 --}}
 @php use App\Support\Site; @endphp

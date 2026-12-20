@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
  * On envoie donc le code deux fois : dans le texte et dans le bouton.
  *
  * Coût : Meta facture chaque message d'authentification livré (quelques FCFA au Bénin, voir
- * docs/lot-11-explications.md), bien moins qu'un SMS.
+ * docs/lot-11-explications.md). Avec le code PIN (lot 12), on n'en envoie presque plus.
  */
 class CloudWhatsAppSender implements WhatsAppSender
 {

@@ -3,32 +3,34 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use App\Services\Sms\SmsSender;
+use App\Services\WhatsApp\WhatsAppSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Fakes\FakeSmsSender;
+use Tests\Fakes\FakeWhatsAppSender;
 use Tests\TestCase;
 
-/** Inscription et connexion du responsable par numéro + code SMS (F-01, F-02). */
+/**
+ * Inscription et connexion du responsable par numéro + code reçu sur WhatsApp (F-01, F-02).
+ * La connexion par code PIN (lot 12) est testée dans PinTest.
+ */
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private FakeSmsSender $sms;
+    private FakeWhatsAppSender $whatsapp;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->sms = new FakeSmsSender;
-        $this->app->instance(SmsSender::class, $this->sms);
-        // Ce fichier teste le parcours SMS : on le met en premier (canal par défaut).
-        // Les parcours WhatsApp et e-mail du lot 11 sont dans LoginChannelsTest.
-        config(['alodo.login.channels' => ['sms', 'whatsapp', 'email']]);
+        $this->whatsapp = new FakeWhatsAppSender;
+        $this->app->instance(WhatsAppSender::class, $this->whatsapp);
+        config(['alodo.login.channels' => ['whatsapp', 'email']]);
     }
 
     public function test_les_pages_s_affichent(): void
     {
         $this->get('/inscription')->assertOk()->assertSee('Créer mon compte');
-        $this->get('/connexion')->assertOk()->assertSee('Se connecter');
+        $this->get('/connexion')->assertOk()->assertSee('Se connecter')->assertSee('Code PIN');
+        $this->get('/connexion/code')->assertOk()->assertSee('Recevoir un code');
     }
 
     public function test_inscription_complete(): void
@@ -41,8 +43,9 @@ class AuthenticationTest extends TestCase
 
         $this->get(route('verify.show'))->assertOk()->assertSee('01 97 00 00 00');
 
-        $this->post(route('verify.store'), ['code' => $this->sms->lastCode()])
-            ->assertRedirect(route('dashboard'));
+        // Lot 12 : juste après l'inscription, on demande de choisir son code PIN.
+        $this->post(route('verify.store'), ['code' => $this->whatsapp->lastCode()])
+            ->assertRedirect(route('pin.edit'));
 
         $user = User::firstWhere('phone', '+2290197000000');
         $this->assertNotNull($user);
@@ -58,13 +61,13 @@ class AuthenticationTest extends TestCase
             ->assertRedirect('/inscription')
             ->assertSessionHasErrors('phone');
 
-        $this->assertEmpty($this->sms->sent);
+        $this->assertEmpty($this->whatsapp->sent);
     }
 
     public function test_mauvais_code_refuse(): void
     {
         $this->post('/inscription', ['name' => 'Afi', 'phone' => '0197000000']);
-        $wrong = $this->sms->lastCode() === '000000' ? '111111' : '000000';
+        $wrong = $this->whatsapp->lastCode() === '000000' ? '111111' : '000000';
 
         $this->from(route('verify.show'))
             ->post(route('verify.store'), ['code' => $wrong])
@@ -78,16 +81,16 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create(['phone' => '+2290197000000']);
 
-        $this->post('/connexion', ['phone' => '0197000000'])->assertRedirect(route('verify.show'));
-        $this->post(route('verify.store'), ['code' => $this->sms->lastCode()])->assertRedirect(route('dashboard'));
+        $this->post('/connexion/code', ['phone' => '0197000000'])->assertRedirect(route('verify.show'));
+        $this->post(route('verify.store'), ['code' => $this->whatsapp->lastCode()])->assertRedirect(route('pin.edit'));
 
         $this->assertAuthenticatedAs($user);
     }
 
     public function test_connexion_avec_numero_inconnu_renvoie_vers_l_inscription(): void
     {
-        $this->post('/connexion', ['phone' => '0197000000'])->assertRedirect(route('register'));
-        $this->assertEmpty($this->sms->sent, 'pas de SMS payé pour rien');
+        $this->post('/connexion/code', ['phone' => '0197000000'])->assertRedirect(route('register'));
+        $this->assertEmpty($this->whatsapp->sent, 'pas de message envoyé pour rien');
     }
 
     public function test_s_inscrire_avec_un_numero_deja_inscrit_connecte_sans_changer_le_nom(): void
@@ -95,7 +98,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create(['phone' => '+2290197000000', 'name' => 'Afi Dossou']);
 
         $this->post('/inscription', ['name' => 'Quelqu\'un d\'autre', 'phone' => '0197000000']);
-        $this->post(route('verify.store'), ['code' => $this->sms->lastCode()]);
+        $this->post(route('verify.store'), ['code' => $this->whatsapp->lastCode()]);
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame('Afi Dossou', $user->fresh()->name);

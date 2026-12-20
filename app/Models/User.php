@@ -16,10 +16,11 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Une personne, identifiée par son numéro de téléphone (RM-17).
- * Elle se connecte par un code (WhatsApp, e-mail ou SMS) : il n'y a pas de mot de passe.
+ * Elle se connecte avec son code PIN à 6 chiffres (lot 12), ou avec un code reçu par WhatsApp
+ * ou e-mail (première connexion, PIN oublié). Il n'y a pas de mot de passe.
  */
 #[Fillable(['name', 'phone', 'email', 'photo_path', 'phone_verified_at'])]
-#[Hidden(['remember_token'])]
+#[Hidden(['remember_token', 'pin_hash'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -31,7 +32,15 @@ class User extends Authenticatable
             'phone_verified_at' => 'datetime',
             'is_admin' => 'boolean',
             'suspended_at' => 'datetime',
+            'pin_set_at' => 'datetime',
+            'pin_locked_until' => 'datetime',
         ];
+    }
+
+    /** Lot 12 : a-t-elle déjà choisi son code PIN ? */
+    public function hasPin(): bool
+    {
+        return $this->pin_hash !== null;
     }
 
     /** Lot 11 : les appareils de cette personne qui acceptent les notifications push. */

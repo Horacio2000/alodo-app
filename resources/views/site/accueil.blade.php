@@ -175,7 +175,7 @@
                 ['Saisie en 2 secondes', 'Un toucher par membre pour noter qui a payé. Ça marche même quand le réseau coupe.', false],
                 ['Calculs automatiques', 'Soldes, retards et pénalités calculés tout seuls, sans erreur.', false],
                 ['Reçus WhatsApp', 'Chaque membre reçoit la preuve de son paiement.', false],
-                ['Rappels aux retardataires', 'Un message prêt à envoyer, poli et clair, par WhatsApp ou SMS.', false],
+                ['Rappels aux retardataires', 'Un message prêt à envoyer, poli et clair, sur WhatsApp.', false],
                 ['Espace membre', 'Chacun voit son solde, son historique et sa date de tour.', false],
                 ['Historique ineffaçable', 'Chaque modification est enregistrée. Personne ne peut changer un chiffre en douce.', false],
                 ['Bilan en PDF', "Le résumé du cycle pour l'assemblée générale.", false],
@@ -296,7 +296,7 @@
             <x-site.question question="Faut-il installer une application ?" :ouvert="true">Non. Alodo s'ouvre avec un simple lien, depuis n'importe quel smartphone. Vous pouvez l'ajouter à votre écran d'accueil en un toucher.</x-site.question>
             <x-site.question question="Est-ce que les membres doivent payer ?">Non. C'est le groupe qui choisit son offre. Jusqu'à 15 membres, c'est gratuit pour tout le monde.</x-site.question>
             <x-site.question question="Où va l'argent des cotisations ?">Là où il allait avant : dans la caisse ou sur le compte du groupe. Alodo ne touche jamais l'argent.</x-site.question>
-            <x-site.question question="Et si un membre n'a pas de smartphone ?">Pas de problème. Le trésorier note sa cotisation pour lui, et il peut recevoir son reçu par SMS.</x-site.question>
+            <x-site.question question="Et si un membre n'a pas de smartphone ?">Pas de problème. Le trésorier note sa cotisation pour lui et lui transmet son reçu, sur WhatsApp ou de vive voix.</x-site.question>
             <a href="{{ Site::url('faq') }}" class="mt-6 inline-flex items-center gap-1.5 font-semibold text-rouge-texte hover:underline">Toutes les questions <x-site.icone nom="arrow" class="size-[18px]" /></a>
         </div>
     </section>

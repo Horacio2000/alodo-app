@@ -18,7 +18,8 @@ use Illuminate\View\View;
 
 /**
  * Saisie du code reçu, puis connexion (et création du compte à l'inscription).
- * Lot 11 : le code peut venir de WhatsApp, de l'e-mail ou du SMS, et l'e-mail contient un lien magique.
+ * Lot 11 : le code vient de WhatsApp ou de l'e-mail, et l'e-mail contient un lien magique.
+ * Lot 12 : ensuite, la personne choisit son code PIN si elle n'en a pas (ou l'a oublié).
  */
 class VerifyCodeController extends Controller
 {
@@ -32,7 +33,7 @@ class VerifyCodeController extends Controller
             return redirect()->route('login');
         }
 
-        $channel = LoginChannel::tryFrom($pending['channel'] ?? '') ?? LoginChannel::Sms;
+        $channel = LoginChannel::tryFrom($pending['channel'] ?? '') ?? LoginChannel::default();
         // Les autres canaux possibles, pour « Recevoir le code autrement ».
         $others = array_values(array_filter(
             LoginChannel::enabled(),
@@ -134,12 +135,24 @@ class VerifyCodeController extends Controller
 
     private function logIn(Request $request, User $user): RedirectResponse
     {
+        $forgotPin = (bool) $request->session()->get('otp.forgot_pin', false);
+
         // "true" = se souvenir de l'appareil (30 jours, voir config/auth.php).
         Auth::login($user, remember: true);
 
         // Nouvel identifiant de session après connexion : protège contre le vol de session.
         $request->session()->regenerate();
         $request->session()->forget('otp');
+
+        // Lot 12 : le code reçu vient de prouver que c'est bien la personne. Pendant cette session,
+        // elle peut choisir un PIN sans taper l'ancien (utile quand on l'a oublié).
+        $request->session()->put('pin_reset_ok', true);
+
+        if (! $user->hasPin() || $forgotPin) {
+            return redirect()->route('pin.edit')->with('status', $user->hasPin()
+                ? 'Vous êtes connecté. Choisissez un nouveau code PIN.'
+                : 'Vous êtes connecté. Choisissez maintenant votre code PIN : la prochaine fois, il suffira de le taper.');
+        }
 
         return redirect()->intended(route('dashboard'));
     }
