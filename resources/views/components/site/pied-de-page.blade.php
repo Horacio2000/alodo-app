@@ -49,7 +49,8 @@
             </nav>
         </div>
         <div class="flex flex-col gap-2 border-t border-white/15 pt-6 text-sm leading-5 text-white/55 lg:flex-row lg:justify-between">
-            <p>© {{ now()->year }} <span class="a-remplir">[nom de la startup]</span> · Fait à <span class="a-remplir">[Cotonou]</span></p>
+            {{-- L'année se met à jour toute seule chaque 1er janvier. --}}
+            <p>© {{ now()->year }} Alodo. Tous droits réservés.</p>
             <p>Alodo ne détient jamais l'argent des membres.</p>
         </div>
     </div>

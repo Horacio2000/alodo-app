@@ -191,4 +191,9 @@ class SiteVitrineTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         Site::icon('../../.env');
     }
+
+    public function test_le_pied_de_page_affiche_le_copyright(): void
+    {
+        $this->get('/')->assertOk()->assertSee('© '.now()->year.' Alodo. Tous droits réservés.');
+    }
 }
