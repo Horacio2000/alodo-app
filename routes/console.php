@@ -7,6 +7,7 @@ use App\Services\Notifications\DailyNotifications;
 use App\Support\Phone;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
 use Minishlink\WebPush\VAPID;
 
@@ -104,3 +105,38 @@ Artisan::command('alodo:vapid', function () {
     $this->line('VAPID_PUBLIC_KEY='.$keys['publicKey']);
     $this->line('VAPID_PRIVATE_KEY='.$keys['privateKey']);
 })->purpose('Crée les clés des notifications push (VAPID)');
+
+// Vérifier la configuration e-mail (MAIL_* dans .env) : envoie un message de test.
+// Exemple : php artisan alodo:test-email moi@exemple.com
+Artisan::command('alodo:test-email {adresse : Adresse qui recevra le message de test}', function () {
+    $to = $this->argument('adresse');
+
+    if (! filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        $this->error("« {$to} » n'est pas une adresse e-mail valide.");
+
+        return 1;
+    }
+
+    $mailer = config('mail.default');
+    if ($mailer === 'log') {
+        $this->warn('MAIL_MAILER=log : rien ne part vraiment, le message est écrit dans storage/logs/laravel.log.');
+    }
+
+    try {
+        Mail::raw(
+            "Bonjour,\n\nCe message confirme qu'Alodo peut envoyer des e-mails.\n\nL'équipe Alodo",
+            fn ($message) => $message->to($to)->subject('Alodo : test d\'envoi d\'e-mail'),
+        );
+    } catch (Throwable $e) {
+        // Les erreurs SMTP les plus courantes : mauvais identifiant ou clé, port bloqué, expéditeur non validé.
+        $this->error('Échec de l\'envoi : '.$e->getMessage());
+        $this->line('Vérifiez MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD et que MAIL_FROM_ADDRESS est validée chez le service d\'envoi,');
+        $this->line('puis lancez « php artisan config:clear » si la configuration est en cache.');
+
+        return 1;
+    }
+
+    $this->info("Message envoyé à {$to} par « {$mailer} », depuis ".config('mail.from.address').'. Pensez à regarder les spams.');
+
+    return 0;
+})->purpose('Envoyer un e-mail de test pour vérifier la configuration');
