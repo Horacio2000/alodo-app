@@ -71,7 +71,7 @@
         @if (session('dev_code'))
             <div class="mb-4 rounded-2xl border border-sable bg-[#FBF7EF] px-4 py-3">
                 <strong>Mode développement :</strong> le code est <span class="font-mono text-lg font-semibold">{{ session('dev_code') }}</span>
-                (en production, il arrive seulement par WhatsApp, e-mail ou SMS).
+                (en production, il arrive seulement par WhatsApp ou par e-mail).
             </div>
         @endif
 

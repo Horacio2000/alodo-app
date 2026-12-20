@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\Role;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Auth\PinService;
 use App\Services\Commission\CommissionRule;
 use App\Services\Commission\CommissionService;
 use App\Services\Groups\GroupService;
@@ -25,14 +26,16 @@ use Illuminate\Database\Seeder;
  * plutôt que d'écrire directement dans les tables : les données de démo respectent ainsi
  * toutes les règles métier, et le journal des actions est rempli comme en vrai.
  *
- * Connexion : numéro 01 97 00 00 01 (Afi, présidente). En local, le code SMS
- * s'affiche dans storage/logs/laravel.log.
+ * Connexion : numéro 01 97 00 00 01 (Afi, présidente) et code PIN de démo 135790 (lot 12).
+ * Ou « Recevoir un code » : en local, le code s'affiche à l'écran et dans storage/logs/laravel.log.
  */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         $afi = User::create(['name' => 'Afi Démo', 'phone' => '+2290197000001', 'phone_verified_at' => now()]);
+        // Lot 12 : un code PIN de démo, pour se connecter tout de suite en local. Jamais en production.
+        app(PinService::class)->set($afi, '135790');
 
         $mutuelle = app(MutuelleService::class)->create($afi, [
             'name' => 'Mutuelle des commerçantes de Dantokpa',

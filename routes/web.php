@@ -17,6 +17,7 @@ use App\Http\Controllers\MutuelleController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\PenaltyController;
+use App\Http\Controllers\PinController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicMutuelleController;
 use App\Http\Controllers\ReminderController;
@@ -66,8 +67,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/inscription', [RegisterController::class, 'create'])->name('register');
     Route::post('/inscription', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 
+    // Lot 12 : connexion habituelle par numéro + code PIN. "throttle:10,1" limite aussi par adresse IP,
+    // en plus du blocage du compte après 5 erreurs (PinService).
     Route::get('/connexion', [LoginController::class, 'create'])->name('login');
     Route::post('/connexion', [LoginController::class, 'store'])->middleware('throttle:10,1');
+
+    // Recevoir un code par WhatsApp ou e-mail : première connexion ou PIN oublié (?oubli=1).
+    Route::get('/connexion/code', [LoginController::class, 'createCode'])->name('login.code');
+    Route::post('/connexion/code', [LoginController::class, 'storeCode'])->middleware('throttle:10,1');
 
     Route::get('/verification', [VerifyCodeController::class, 'show'])->name('verify.show');
     Route::post('/verification', [VerifyCodeController::class, 'store'])->middleware('throttle:10,1')->name('verify.store');
@@ -102,7 +109,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/groupes/{group}', [AdminController::class, 'group'])->name('groups.show');
         Route::post('/groupes/{group}/abonnement', [AdminController::class, 'activateSubscription'])->name('groups.subscription.activate');
         Route::post('/groupes/{group}/abonnement/desactivation', [AdminController::class, 'deactivateSubscription'])->name('groups.subscription.deactivate');
-        Route::post('/groupes/{group}/sms', [AdminController::class, 'addSmsPack'])->name('groups.sms.add');
         Route::get('/comptes', [AdminController::class, 'users'])->name('users');
         // Messages du formulaire Contact du site vitrine (lot 10).
         Route::get('/messages', [AdminController::class, 'messages'])->name('messages');
@@ -116,6 +122,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Lot 12 : choisir ou changer son code PIN.
+    Route::get('/profil/code-pin', [PinController::class, 'edit'])->name('pin.edit');
+    Route::put('/profil/code-pin', [PinController::class, 'update'])->middleware('throttle:10,1')->name('pin.update');
 
     Route::resource('mutuelles', MutuelleController::class)->except('index');
 
@@ -161,7 +171,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/penalites/{operation}/annulation', [PenaltyController::class, 'cancel'])->name('penalties.cancel');
 
         Route::get('/rappels', [ReminderController::class, 'index'])->name('reminders.index');
-        Route::post('/rappels/{membership}/sms', [ReminderController::class, 'sendSms'])->middleware('throttle:20,1')->name('reminders.sms');
 
         Route::get('/caisse-sociale', [SocialFundController::class, 'show'])->name('social-fund.show');
         Route::post('/caisse-sociale/entrees', [SocialFundController::class, 'deposit'])->name('social-fund.deposit');

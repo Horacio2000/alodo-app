@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 /**
  * Inscription du responsable (F-01) : nom + numéro (+ e-mail facultatif), puis code
- * par WhatsApp, e-mail ou SMS (lot 11).
+ * par WhatsApp ou e-mail (lot 11), puis choix du code PIN (lot 12).
  * Le compte n'est créé qu'APRÈS la saisie du bon code : on est ainsi sûr
  * que la personne possède bien ce numéro.
  */

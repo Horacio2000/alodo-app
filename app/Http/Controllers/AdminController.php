@@ -8,11 +8,9 @@ use App\Models\ContactMessage;
 use App\Models\Group;
 use App\Models\Membership;
 use App\Models\Operation;
-use App\Models\SmsCredit;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\Audit\AuditLogger;
-use App\Services\Sms\SmsBudget;
 use App\Services\Subscriptions\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,12 +64,9 @@ class AdminController extends Controller
     }
 
     /** Lot 9 : la fiche d'un groupe, avec son abonnement et tout l'historique des paiements. */
-    public function group(Group $group, SubscriptionService $subscriptions, SmsBudget $sms): View
+    public function group(Group $group, SubscriptionService $subscriptions): View
     {
         return view('admin.group', [
-            'sms' => $sms->summary($group),
-            'packs' => config('alodo.sms.groups.packs'),
-            'smsCredits' => SmsCredit::where('group_id', $group->id)->with('author')->latest('id')->get(),
             'group' => $group->load(['memberships' => fn ($q) => $q->where('role', Role::President)->with('user')]),
             'status' => $subscriptions->status($group),
             'price' => $subscriptions->monthlyPrice(),
@@ -106,26 +101,6 @@ class AdminController extends Controller
         }
 
         return back()->with('status', 'Abonnement désactivé.');
-    }
-
-    /** Lot 11 : ajouter un pack de SMS payé en Mobile Money (hors ligne), comme l'abonnement manuel. */
-    public function addSmsPack(Request $request, Group $group, SmsBudget $sms): RedirectResponse
-    {
-        $data = $request->validate([
-            'credits' => ['required', 'integer', 'min:1', 'max:5000'],
-            'amount_fcfa' => ['required', 'integer', 'min:0', 'max:10000000'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ], [], ['credits' => 'nombre de SMS', 'amount_fcfa' => 'montant reçu', 'note' => 'note']);
-
-        $credit = $sms->addPack($group, (int) $data['credits'], (int) $data['amount_fcfa'], $data['note'] ?? null, $request->user());
-
-        AuditLogger::record('sms.pack_added', $request->user(), $group->id, [
-            'credits' => $credit->credits,
-            'amount_fcfa' => $credit->amount_fcfa,
-            'motif' => $credit->credits.' SMS ajoutés ('.$credit->reference.')',
-        ]);
-
-        return back()->with('status', $credit->credits.' SMS ajoutés au groupe.');
     }
 
     public function users(Request $request): View

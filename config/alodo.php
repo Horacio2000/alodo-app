@@ -29,7 +29,7 @@ return [
         'prefix' => '+229',
     ],
 
-    // Codes de connexion (WhatsApp, e-mail ou SMS ; specs, section 6 ; NF-12) :
+    // Codes de connexion envoyés par WhatsApp ou e-mail (specs, section 6 ; NF-12) :
     // 6 chiffres, valables 10 minutes, 5 tentatives au maximum.
     'otp' => [
         'length' => 6,
@@ -38,45 +38,31 @@ return [
         // Limite d'envois de codes pour un même numéro (protection contre les abus).
         'max_sends_per_window' => 3,
         'send_window_minutes' => 10,
+
+        // En local uniquement : afficher aussi le code à l'écran pour tester vite.
+        // Ignoré hors de l'environnement "local", même si la valeur vaut true.
+        'show_code_in_local' => env('LOGIN_SHOW_CODE_IN_LOCAL', true),
     ],
 
-    // Lot 11 : par où part le code de connexion. L'utilisateur choisit ; le SMS n'est qu'un secours.
+    // Lot 12 : le code PIN à 6 chiffres, choisi par la personne, pour se connecter sans attendre de message.
+    'pin' => [
+        'length' => 6,
+        // Après 5 erreurs de suite, le compte est bloqué 15 minutes (le code reçu par WhatsApp ou e-mail
+        // permet toujours d'entrer et de choisir un nouveau PIN).
+        'max_attempts' => 5,
+        'lock_minutes' => 15,
+    ],
+
+    // Par où part le code de connexion (lot 11). Lot 12 : WhatsApp et e-mail seulement, plus de SMS.
     // Ordre = ordre d'affichage. Retirer "whatsapp" tant que le compte WhatsApp Business n'est pas prêt.
     'login' => [
-        'channels' => array_values(array_filter(explode(',', (string) env('LOGIN_CHANNELS', 'whatsapp,email,sms')))),
+        'channels' => array_values(array_filter(explode(',', (string) env('LOGIN_CHANNELS', 'whatsapp,email')))),
     ],
 
     'whatsapp' => [
         // "log" : le message est écrit dans storage/logs/laravel.log (développement).
         // "cloud" : WhatsApp Cloud API de Meta (clés dans config/services.php).
         'driver' => env('WHATSAPP_DRIVER', 'log'),
-    ],
-
-    'sms' => [
-        // "log" : le SMS est écrit dans storage/logs/laravel.log (développement).
-        // Un vrai fournisseur (Africa's Talking...) sera ajouté plus tard.
-        'driver' => env('SMS_DRIVER', 'log'),
-
-        // En local uniquement : afficher aussi le code à l'écran pour tester vite.
-        // Ignoré hors de l'environnement "local", même si la valeur vaut true.
-        'show_code_in_local' => env('SMS_SHOW_CODE_IN_LOCAL', true),
-
-        // Plafond STRICT des SMS payés par Alodo (codes de connexion de secours), par mois civil.
-        // Une fois atteint, on propose WhatsApp ou l'e-mail : jamais de mauvaise surprise sur la facture.
-        'platform_monthly_cap' => (int) env('SMS_PLATFORM_MONTHLY_CAP', 50),
-
-        // SMS des groupes (rappels envoyés par SMS) : payés par le client, jamais par Alodo.
-        'groups' => [
-            // Offre gratuite : aucun SMS. Groupe abonné : ce quota est inclus chaque mois.
-            'included_per_month' => (int) env('SMS_INCLUDED_PER_MONTH', 20),
-            // Plafond strict par groupe et par mois, packs compris.
-            'max_per_month' => (int) env('SMS_GROUP_MONTHLY_CAP', 200),
-            // Packs en option, payés en Mobile Money. PRIX PROVISOIRES, à confirmer.
-            'packs' => [
-                ['credits' => 50, 'price_fcfa' => 1500],
-                ['credits' => 150, 'price_fcfa' => 4000],
-            ],
-        ],
     ],
 
     // Notifications dans l'app (cloche) et sur le téléphone (PWA) : gratuites et illimitées.

@@ -11,7 +11,7 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:80'],
-            // Lot 11 : l'e-mail permet de recevoir le code de connexion sans SMS.
+            // Lot 11 : l'e-mail permet de recevoir un code de connexion si WhatsApp ne marche pas.
             'email' => ['nullable', 'email', 'max:120', Rule::unique('users', 'email')->ignore($this->user()->id)],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('alodo.uploads.max_upload_kb')],
         ];

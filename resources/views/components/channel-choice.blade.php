@@ -1,5 +1,5 @@
 {{--
-    Choix du moyen de recevoir le code (lot 11) : WhatsApp, e-mail ou SMS.
+    Choix du moyen de recevoir le code (lot 11) : WhatsApp ou e-mail (le SMS a été retiré au lot 12).
     Exemple : <x-channel-choice :channels="$channels" :default="$default" />
 --}}
 @props(['channels', 'default'])

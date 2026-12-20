@@ -38,8 +38,11 @@ class AuditLabel
         'subscription.paid' => 'Abonnement payé',
         'subscription.activated' => 'Abonnement activé par Alodo',
         'subscription.deactivated' => 'Abonnement désactivé par Alodo',
+        // Lot 11, gardés pour lire l'historique : le SMS a été retiré au lot 12.
         'reminder.sms' => 'Rappel envoyé par SMS',
         'sms.pack_added' => 'Pack de SMS ajouté par Alodo',
+        'pin.created' => 'Code PIN créé',
+        'pin.changed' => 'Code PIN changé',
         'user.suspended' => 'Compte suspendu',
         'user.reactivated' => 'Compte réactivé',
         'mutuelle.group_attached' => 'Rattaché à une Mutuelle',

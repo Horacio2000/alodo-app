@@ -6,7 +6,7 @@ Tout se fait dans un terminal connecté au serveur en SSH.
 **Avant de commencer, il te faut :**
 - un VPS sous **Ubuntu 24.04** (2 Go de RAM suffisent pour le pilote) ;
 - un **nom de domaine** (par exemple `alodo.bj` ou `alodo.app`), dont l'enregistrement `A` pointe vers l'adresse IP du VPS ;
-- un **service d'envoi d'e-mails** pour les codes de connexion (par exemple l'offre gratuite de Brevo). Depuis le lot 11, le SMS n'est plus obligatoire : la connexion marche par e-mail, puis par WhatsApp quand le compte Meta est prêt.
+- un **service d'envoi d'e-mails** pour les codes de connexion (par exemple l'offre gratuite de Brevo). Alodo n'envoie aucun SMS (lot 12) : au quotidien, on se connecte avec son code PIN, et le code reçu (première connexion, PIN oublié) part par e-mail, puis par WhatsApp quand le compte Meta est prêt.
 
 Dans tout le guide, remplace `alodo.example` par ton domaine.
 
@@ -162,13 +162,14 @@ Remplis ces variables dans `shared/.env` (jamais dans `.env.example`), puis `php
 - **E-mail (obligatoire pour le pilote)** : `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. Vérifie ton domaine chez le service d'envoi, sinon les e-mails partent en spam. Garde `LOGIN_CHANNELS=email`.
 - **Notifications push** : `php artisan alodo:vapid`, puis copie `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`.
 - **WhatsApp (plus tard)** : compte Meta Business vérifié, modèle d'authentification `alodo_code_connexion` approuvé, puis `WHATSAPP_DRIVER=cloud`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, et `LOGIN_CHANNELS=whatsapp,email`. Coût : environ 2 à 3 FCFA par code.
-- **SMS (facultatif)** : un fournisseur SMS branché, puis ajoute `sms` à la fin de `LOGIN_CHANNELS`. Les plafonds `SMS_PLATFORM_MONTHLY_CAP` et `SMS_GROUP_MONTHLY_CAP` limitent la facture.
+- **SMS** : retiré au lot 12. Si ton ancien `shared/.env` contient encore des variables `SMS_*`, tu peux les effacer : elles ne servent plus. Remplace aussi `SMS_SHOW_CODE_IN_LOCAL` par `LOGIN_SHOW_CODE_IN_LOCAL=false`.
 
-Détails : `docs/lot-11-explications.md`.
+Détails : `docs/lot-11-explications.md` et `docs/lot-12-explications.md`.
 
 ## 11. Avant d'ouvrir le pilote
 
 - [ ] **E-mail** configuré : demande un code de connexion par e-mail et vérifie qu'il arrive (et pas dans les spams).
+- [ ] **Code PIN** : après ce premier code, choisis ton PIN, déconnecte-toi et reconnecte-toi avec le numéro et le PIN.
 - [ ] HTTPS actif (cadenas), `APP_DEBUG=false` dans `shared/.env`.
 - [ ] Une sauvegarde manuelle réussie : `php artisan alodo:sauvegarde --verifier`, puis un test de restauration.
 - [ ] La sonde de disponibilité envoie bien une alerte (coupe Nginx 10 minutes pour essayer).

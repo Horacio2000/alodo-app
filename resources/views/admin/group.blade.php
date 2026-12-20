@@ -49,34 +49,6 @@
         </form>
     </div>
 
-    {{-- Lot 11 : packs de SMS payés en Mobile Money, ajoutés à la main. --}}
-    <section class="mb-6 grid gap-4 md:grid-cols-2">
-        <div class="carte space-y-2">
-            <h3 class="font-semibold">SMS du groupe</h3>
-            <p>Inclus restant ce mois : <strong>{{ $sms['includedLeft'] }}</strong> / {{ $sms['included'] }}</p>
-            <p>Crédits de packs : <strong>{{ $sms['packLeft'] }}</strong></p>
-            <p class="text-sm text-encre-doux">Envoyés ce mois : {{ $sms['usedThisMonth'] }} (plafond {{ $sms['cap'] }}).
-                @unless ($sms['subscribed']) Sans abonnement en cours, le groupe ne peut pas envoyer de SMS. @endunless</p>
-            @if ($smsCredits->isNotEmpty())
-                <ul class="divide-y divide-bordure pt-2 text-sm">
-                    @foreach ($smsCredits as $credit)
-                        <li class="py-2">{{ $credit->credits }} SMS · {{ \App\Support\Fcfa::format($credit->amount_fcfa) }} · le {{ $credit->created_at->format('d/m/Y') }} par {{ $credit->author?->name ?? '—' }} @if ($credit->note) · {{ $credit->note }} @endif</li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-        <form method="POST" action="{{ route('admin.groups.sms.add', $group) }}" class="carte space-y-4">
-            @csrf
-            <h3 class="font-semibold">Ajouter un pack de SMS</h3>
-            <p class="text-sm text-encre-doux">Après réception du paiement Mobile Money. Packs proposés :
-                @foreach ($packs as $pack) {{ $pack['credits'] }} SMS = {{ \App\Support\Fcfa::format($pack['price_fcfa']) }}@if (! $loop->last), @endif @endforeach.</p>
-            <x-field name="credits" label="Nombre de SMS" type="number" min="1" max="5000" step="1" inputmode="numeric" :value="old('credits', $packs[0]['credits'] ?? 50)" required />
-            <x-field name="amount_fcfa" label="Montant reçu (FCFA)" type="number" min="0" step="1" inputmode="numeric" :value="old('amount_fcfa', $packs[0]['price_fcfa'] ?? 0)" required />
-            <x-field name="note" label="Note (facultatif)" placeholder="Ex. Payé par MTN MoMo, réf. 123456" />
-            <x-button class="w-full" loading="Ajout…">Ajouter les SMS</x-button>
-        </form>
-    </section>
-
     <h3 class="mb-3 text-lg">Historique</h3>
     <ul class="divide-y divide-bordure rounded-2xl border border-bordure bg-white">
         @forelse ($history as $sub)

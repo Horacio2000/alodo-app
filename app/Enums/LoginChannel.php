@@ -7,21 +7,20 @@ use App\Models\User;
 /**
  * Par où part le code de connexion (lot 11).
  *
- * WhatsApp et l'e-mail coûtent (presque) rien ; le SMS coûte cher et n'est qu'un secours,
- * utilisé seulement si la personne le demande.
+ * WhatsApp et l'e-mail coûtent (presque) rien. Lot 12 : le SMS a été retiré, trop cher.
+ * Au quotidien, on se connecte avec son code PIN : ce code reçu ne sert qu'à la première
+ * connexion et quand on a oublié son PIN.
  */
 enum LoginChannel: string
 {
     case WhatsApp = 'whatsapp';
     case Email = 'email';
-    case Sms = 'sms';
 
     public function label(): string
     {
         return match ($this) {
             self::WhatsApp => 'WhatsApp',
             self::Email => 'E-mail',
-            self::Sms => 'SMS',
         };
     }
 
@@ -31,17 +30,15 @@ enum LoginChannel: string
         return match ($this) {
             self::WhatsApp => 'Recommandé : le code arrive dans WhatsApp, sur ce numéro.',
             self::Email => 'Un code et un lien de connexion, dans votre boîte e-mail.',
-            self::Sms => 'En secours seulement, si WhatsApp et l\'e-mail ne marchent pas.',
         };
     }
 
-    /** « par WhatsApp », « par e-mail », « par SMS » : pour les messages à l'écran. */
+    /** « par WhatsApp », « par e-mail » : pour les messages à l'écran. */
     public function byLabel(): string
     {
         return match ($this) {
             self::WhatsApp => 'par WhatsApp',
             self::Email => 'par e-mail',
-            self::Sms => 'par SMS',
         };
     }
 
@@ -61,7 +58,7 @@ enum LoginChannel: string
     /** Le canal choisi par défaut : le premier proposé (WhatsApp en temps normal). */
     public static function default(): self
     {
-        return self::enabled()[0] ?? self::Sms;
+        return self::enabled()[0] ?? self::Email;
     }
 
     /** Ce compte peut-il recevoir un code par ce canal ? (l'e-mail demande une adresse enregistrée) */

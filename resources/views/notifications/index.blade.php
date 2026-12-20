@@ -5,7 +5,7 @@
     @if ($pushKey)
         <section class="carte mb-5 space-y-3">
             <h2 class="font-semibold">Sur ce téléphone</h2>
-            <p class="text-sm text-encre-doux">Recevez les retards du jour et la fin d'abonnement même quand Alodo est fermé. Gratuit, sans SMS.</p>
+            <p class="text-sm text-encre-doux">Recevez les retards du jour et la fin d'abonnement même quand Alodo est fermé. Gratuit.</p>
             <button type="button" class="btn btn-primaire btn-compact w-full" data-push-enable data-key="{{ $pushKey }}"
                     data-url="{{ route('notifications.push.subscribe') }}">Activer les notifications</button>
             <p class="hidden text-sm" role="status" data-push-status></p>

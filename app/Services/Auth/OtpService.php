@@ -6,8 +6,6 @@ use App\Enums\LoginChannel;
 use App\Mail\LoginCodeMail;
 use App\Models\OtpCode;
 use App\Models\User;
-use App\Services\Sms\SmsBudget;
-use App\Services\Sms\SmsUnavailable;
 use App\Services\WhatsApp\WhatsAppSender;
 use App\Services\WhatsApp\WhatsAppUnavailable;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +15,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 /**
- * Codes de connexion à usage unique (F-01, F-02, NF-12), envoyés par WhatsApp, e-mail ou SMS (lot 11).
+ * Codes de connexion à usage unique (F-01, F-02, NF-12), envoyés par WhatsApp ou e-mail (lots 11 et 12).
  *
  * Règles appliquées (config/alodo.php, clé "otp") :
  * - 6 chiffres, valables 10 minutes ;
@@ -26,13 +24,12 @@ use Illuminate\Support\Str;
  * - un nouveau code annule le précédent ;
  * - 3 envois au maximum par numéro toutes les 10 minutes, tous canaux confondus.
  *
- * Le SMS passe par SmsBudget : il est compté et refusé si le plafond mensuel d'Alodo est atteint.
+ * Lot 12 : ce code sert à la première connexion et quand on a oublié son code PIN.
  */
 class OtpService
 {
     public function __construct(
         private WhatsAppSender $whatsapp,
-        private SmsBudget $sms,
     ) {}
 
     /**
@@ -41,10 +38,9 @@ class OtpService
      * @param  string|null  $email  obligatoire pour le canal e-mail
      *
      * @throws TooManyCodeRequests
-     * @throws SmsUnavailable
      * @throws WhatsAppUnavailable
      */
-    public function send(string $phone, LoginChannel $channel = LoginChannel::Sms, ?string $email = null): string
+    public function send(string $phone, LoginChannel $channel = LoginChannel::WhatsApp, ?string $email = null): string
     {
         $config = config('alodo.otp');
         $limiterKey = 'otp-send:'.$phone;
@@ -78,10 +74,6 @@ class OtpService
                 $linkToken ? $this->magicLink($otp, $linkToken) : null,
                 $config['ttl_minutes'],
             )),
-            LoginChannel::Sms => $this->sms->sendLoginCode(
-                $phone,
-                "Alodo : votre code de connexion est {$code}. Il expire dans {$config['ttl_minutes']} minutes. Ne le partagez avec personne.",
-            ),
         };
 
         return $code;
