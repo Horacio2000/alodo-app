@@ -34,6 +34,7 @@ class User extends Authenticatable
             'suspended_at' => 'datetime',
             'pin_set_at' => 'datetime',
             'pin_locked_until' => 'datetime',
+            'mutuelle_hint_dismissed_at' => 'datetime',
         ];
     }
 
