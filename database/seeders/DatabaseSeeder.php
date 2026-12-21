@@ -64,6 +64,8 @@ class DatabaseSeeder extends Seeder
         $ama = $members->add($group, 'Ama Houngbo', '+2290197000003', 2, $afi);
         $yao = $members->add($group, 'Yao Agbo', '+2290197000004', 1, $afi);
         $members->add($group, 'Rachida Bello', '+2290197000005', 1, $afi);
+        // La démo raconte un groupe dont tous les membres étaient là au départ : pas de « à rattraper » (QA-07).
+        $group->memberships()->update(['joined_on' => null]);
 
         // Commission de 5 % prise sur la cagnotte, perçue par la présidente.
         app(CommissionService::class)->update($group->fresh(), CommissionRule::fromArray([

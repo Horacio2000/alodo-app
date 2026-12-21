@@ -29,8 +29,33 @@ class MemberLedger
 
         $dueCount = PeriodSchedule::dueCountAt($membership->group->starts_on, $membership->group->frequency, $today, $limit);
 
-        return BalanceCalculator::balance($this->periodAmounts($membership, count($dates)), $dates, $dueCount, $paid)
-            ->withPenalties($this->penaltyDue($membership, $until));
+        $amounts = $this->periodAmounts($membership, count($dates));
+
+        return BalanceCalculator::balance($amounts, $dates, $dueCount, $paid)
+            ->withPenalties($this->penaltyDue($membership, $until))
+            ->withDueBeforeJoining($this->dueBeforeJoining($membership, $dates, $amounts, $dueCount));
+    }
+
+    /**
+     * QA-07 : total des échéances arrivées qui tombaient AVANT l'arrivée du membre.
+     *
+     * @param  list<CarbonInterface>  $dates
+     * @param  list<int>  $amounts
+     */
+    private function dueBeforeJoining(Membership $membership, array $dates, array $amounts, int $dueCount): int
+    {
+        if ($membership->joined_on === null) {
+            return 0;
+        }
+
+        $total = 0;
+        foreach (array_slice($dates, 0, $dueCount) as $k => $dueOn) {
+            if ($dueOn->lt($membership->joined_on)) {
+                $total += $amounts[$k] ?? 0;
+            }
+        }
+
+        return $total;
     }
 
     /**

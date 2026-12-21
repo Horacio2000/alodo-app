@@ -61,8 +61,12 @@ class ReminderController extends Controller
     public static function message(Group $group, string $name, Balance $balance): string
     {
         $lines = ["Bonjour {$name}, petit rappel du groupe « {$group->name} »."];
-        if ($balance->late() > 0) {
-            $lines[] = 'Cotisations en retard : '.Fcfa::format($balance->late()).'.';
+        $catchUp = $balance->catchUp();
+        if ($balance->late() - $catchUp > 0) {
+            $lines[] = 'Cotisations en retard : '.Fcfa::format($balance->late() - $catchUp).'.';
+        }
+        if ($catchUp > 0) {
+            $lines[] = 'À rattraper (échéances d\'avant votre arrivée) : '.Fcfa::format($catchUp).'.';
         }
         if ($balance->penalties > 0) {
             $lines[] = 'Pénalités : '.Fcfa::format($balance->penalties).'.';
