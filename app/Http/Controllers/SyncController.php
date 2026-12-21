@@ -8,6 +8,7 @@ use App\Models\Operation;
 use App\Services\Ledger\ContributionService;
 use App\Services\Ledger\DuplicateDetector;
 use App\Services\Ledger\MemberLedger;
+use App\Support\PaymentDate;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -60,6 +61,9 @@ class SyncController extends Controller
         $group = Group::find($item['group_id']);
         if (! $group || $request->user()->cannot('recordOperations', $group)) {
             return ['client_uuid' => $uuid, 'status' => 'refuse', 'message' => 'Vous ne pouvez pas encaisser dans ce groupe.'];
+        }
+        if ($dateError = PaymentDate::error($group, $item['paid_on'])) { // QA-06
+            return ['client_uuid' => $uuid, 'status' => 'refuse', 'message' => $dateError];
         }
         $membership = $group->memberships()->with('user')->find($item['membership_id']);
         if (! $membership) {

@@ -55,7 +55,7 @@
                 </div>
             </fieldset>
 
-            <x-field name="paid_on" label="Date du versement" type="date" :value="old('paid_on', now()->toDateString())" :max="now()->toDateString()" required />
+            <x-field name="paid_on" label="Date du versement" type="date" :value="old('paid_on', now()->toDateString())" :min="$group->starts_on->toDateString()" :max="now()->toDateString()" required />
 
             @if ($withheld > 0)
                 <p class="text-sm text-encre-doux">La retenue est enregistrée comme un paiement de {{ $turn->membership->user->name }} : elle règle d'abord son retard, puis ses pénalités.</p>

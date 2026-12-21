@@ -45,7 +45,7 @@
                 </div>
             </fieldset>
 
-            <x-field name="paid_on" label="Date du paiement" type="date" :value="old('paid_on', now()->toDateString())" :max="now()->toDateString()" required />
+            <x-field name="paid_on" label="Date du paiement" type="date" :value="old('paid_on', now()->toDateString())" :min="$group->starts_on->toDateString()" :max="now()->toDateString()" required />
 
             <x-button class="w-full" loading="Enregistrement…">Valider</x-button>
         </form>
