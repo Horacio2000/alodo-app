@@ -17,7 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  *   complète de la page, qui peut contenir un lien personnel de membre (/a/{jeton}) ;
  * - Permissions-Policy : Alodo n'utilise ni la caméra, ni le micro, ni la position ;
  * - Strict-Transport-Security (HSTS), en production seulement : le navigateur n'utilisera plus
- *   jamais HTTP pour ce site, même si quelqu'un tape http:// (protection contre les faux Wi-Fi).
+ *   jamais HTTP pour ce site, même si quelqu'un tape http:// (protection contre les faux Wi-Fi) ;
+ * - Cache-Control « no-store » sur les pages privées (QA-08) : après la déconnexion, le bouton
+ *   « retour » ne réaffiche pas les dettes et numéros des membres sur un téléphone partagé.
  */
 class SecurityHeaders
 {
@@ -29,6 +31,11 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+        // Utilisateur connecté, ou lien personnel d'un membre (/a/{jeton}) : rien ne reste dans le navigateur.
+        if ($request->user() !== null || $request->routeIs('member-space.*')) {
+            $response->headers->set('Cache-Control', 'no-store, private');
+        }
 
         if (app()->isProduction()) {
             // 1 an. On n'ajoute pas "preload" : ce serait un engagement difficile à annuler.
