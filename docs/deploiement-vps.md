@@ -159,7 +159,7 @@ Note la date et le nombre d'opérations dans un carnet : c'est la preuve que la 
 
 Remplis ces variables dans `shared/.env` (jamais dans `.env.example`), puis `php artisan optimize` :
 
-- **E-mail (obligatoire pour le pilote)** : `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. Vérifie ton domaine chez le service d'envoi, sinon les e-mails partent en spam. Garde `LOGIN_CHANNELS=email`.
+- **E-mail (obligatoire pour le pilote)** : `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`. Vérifie ton domaine chez le service d'envoi, sinon les e-mails partent en spam. Garde `LOGIN_CHANNELS=email`. Pour tester : `php artisan alodo:test-email ton@adresse.com`.
 - **Notifications push** : `php artisan alodo:vapid`, puis copie `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY`.
 - **WhatsApp (plus tard)** : compte Meta Business vérifié, modèle d'authentification `alodo_code_connexion` approuvé, puis `WHATSAPP_DRIVER=cloud`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, et `LOGIN_CHANNELS=whatsapp,email`. Coût : environ 2 à 3 FCFA par code.
 - **SMS** : retiré au lot 12. Si ton ancien `shared/.env` contient encore des variables `SMS_*`, tu peux les effacer : elles ne servent plus. Remplace aussi `SMS_SHOW_CODE_IN_LOCAL` par `LOGIN_SHOW_CODE_IN_LOCAL=false`.
