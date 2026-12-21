@@ -44,6 +44,13 @@
                 <span class="size-2 shrink-0 rounded-full bg-rouge" aria-hidden="true"></span>
                 C'est le tour de {{ $nextTurn->membership->user->name }} · {{ $nextTurn->due_on->translatedFormat('l j F') }}
             </p>
+            {{-- QA-16 : la cagnotte aurait déjà dû être versée : on le dit clairement au président. --}}
+            @if ($nextTurn->due_on->lt(today()))
+                @php($daysLate = (int) $nextTurn->due_on->diffInDays(today()))
+                <p class="mt-2 inline-flex rounded-full bg-rouge-clair px-3 py-1 text-sm font-semibold text-rouge-texte">
+                    Versement prévu le {{ $nextTurn->due_on->translatedFormat('j F') }}, en retard de {{ $daysLate }} {{ $daysLate > 1 ? 'jours' : 'jour' }}
+                </p>
+            @endif
         @elseif ($group->type === \App\Enums\GroupType::Rotative)
             <p class="mt-2 text-white/80">L'ordre des tours n'est pas encore tiré.</p>
         @endif

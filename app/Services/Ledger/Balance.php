@@ -20,18 +20,25 @@ final readonly class Balance
         public ?int $dueTotal = null,   // total dû à ce jour (si null : perPeriod x dueCount)
         public int $penalties = 0,      // pénalités pas encore payées (F-12), à part des cotisations
         public int $dueBeforeJoining = 0, // QA-07 : part du dû qui tombait AVANT l'arrivée du membre
+        public int $dueOnToday = 0,      // QA-21 : montant de l'échéance qui tombe AUJOURD'HUI (0 sinon)
     ) {}
 
     /** La même situation, avec les pénalités restant à payer. */
     public function withPenalties(int $penalties): self
     {
-        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, max(0, $penalties), $this->dueBeforeJoining);
+        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, max(0, $penalties), $this->dueBeforeJoining, $this->dueOnToday);
     }
 
     /** La même situation, en sachant combien était dû avant l'arrivée du membre (QA-07). */
     public function withDueBeforeJoining(int $amount): self
     {
-        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, $this->penalties, max(0, $amount));
+        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, $this->penalties, max(0, $amount), $this->dueOnToday);
+    }
+
+    /** La même situation, en sachant combien d'échéance tombe aujourd'hui (QA-21). */
+    public function withDueOnToday(int $amount): self
+    {
+        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, $this->penalties, $this->dueBeforeJoining, max(0, $amount));
     }
 
     public function due(): int
@@ -62,10 +69,25 @@ final readonly class Balance
         return $this->late() - $lateAfterJoining;
     }
 
-    /** En retard = une échéance d'après son arrivée n'est pas réglée. Le rattrapage n'est pas un retard. */
+    /**
+     * QA-21 : ce qui reste à payer sur l'échéance du JOUR. Ce n'est pas encore un retard.
+     * Les paiements règlent les échéances dans l'ordre : celle d'aujourd'hui est la dernière servie.
+     */
+    public function dueToday(): int
+    {
+        return min($this->dueOnToday, $this->late() - $this->catchUp());
+    }
+
+    /** Le vrai retard : échéances d'après son arrivée, dont la date est PASSÉE, pas réglées. */
+    public function overdue(): int
+    {
+        return $this->late() - $this->catchUp() - $this->dueToday();
+    }
+
+    /** En retard = une échéance passée (et d'après son arrivée) n'est pas réglée. Le rattrapage n'est pas un retard. */
     public function isLate(): bool
     {
-        return $this->late() - $this->catchUp() > 0;
+        return $this->overdue() > 0;
     }
 
     /** Tout ce que le membre doit aujourd'hui : cotisations en retard + pénalités. */
@@ -83,11 +105,18 @@ final readonly class Balance
     /** Phrase courte pour l'écran et les reçus. */
     public function summary(): string
     {
-        $catchUp = $this->catchUp();
+        $parts = array_filter([
+            $this->isLate() ? 'En retard de '.Fcfa::format($this->overdue()) : null,
+            $this->catchUp() > 0 ? 'À rattraper : '.Fcfa::format($this->catchUp()) : null,
+            $this->dueToday() > 0 ? 'À payer aujourd\'hui : '.Fcfa::format($this->dueToday()) : null,
+        ]);
         $text = match (true) {
-            $this->isLate() && $catchUp > 0 => 'En retard de '.Fcfa::format($this->late() - $catchUp).', à rattraper '.Fcfa::format($catchUp),
-            $this->isLate() => 'En retard de '.Fcfa::format($this->late()),
-            $catchUp > 0 => 'À rattraper : '.Fcfa::format($catchUp),
+            // « En retard de 5 000 FCFA, à rattraper : … » : la 1re partie garde sa majuscule.
+            $parts !== [] => implode(', ', array_map(
+                fn (string $part, int $i) => $i === 0 ? $part : mb_strtolower(mb_substr($part, 0, 1)).mb_substr($part, 1),
+                $parts = array_values($parts),
+                array_keys($parts),
+            )),
             $this->advance() > 0 => 'À jour, avance de '.Fcfa::format($this->advance()),
             default => 'À jour',
         };

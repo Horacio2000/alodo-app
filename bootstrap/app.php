@@ -2,9 +2,11 @@
 
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\SecurityHeaders;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -22,5 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '127.0.0.1');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // QA-17 : la session a expiré PENDANT une saisie (le formulaire est envoyé, mais plus personne n'est connecté).
+        // Avant : retour muet à la connexion. Maintenant : on explique, et après la connexion on revient
+        // au formulaire (la page d'avant), pas à l'adresse d'envoi, qui n'accepte pas un simple affichage.
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->expectsJson() || $request->isMethodSafe()) {
+                return null; // comportement normal de Laravel
+            }
+            $request->session()->put('url.intended', url()->previous());
+
+            return redirect()->route('login')->with('session_expired', true);
+        });
     })->create();

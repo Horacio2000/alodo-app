@@ -14,7 +14,7 @@
         <p class="carte p-4">Tout le monde est à jour. Aucun rappel à envoyer.</p>
     @else
         <p class="mb-5 text-encre-doux">
-            {{ $rows->count() }} membre{{ $rows->count() > 1 ? 's' : '' }} en retard · {{ \App\Support\Fcfa::format($total) }} à récupérer.
+            {{ $rows->count() }} membre{{ $rows->count() > 1 ? 's' : '' }} à relancer · {{ \App\Support\Fcfa::format($total) }} à récupérer.
             Chaque bouton ouvre WhatsApp avec le message prêt : il ne reste qu'à l'envoyer.
         </p>
 

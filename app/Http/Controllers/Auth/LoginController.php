@@ -41,7 +41,9 @@ class LoginController extends Controller
 
         $error = match ($result) {
             PinResult::Valid => null,
-            PinResult::NotSet => 'Vous n\'avez pas encore de code PIN. Recevez un code par WhatsApp ou e-mail pour vous connecter, puis choisissez votre PIN.',
+            // QA-18 : même message qu'un numéro inconnu, pour ne pas révéler qu'un numéro est inscrit.
+            // La page rappelle juste en dessous : « Première connexion, ou pas encore de code PIN ? Recevoir un code ».
+            PinResult::NotSet => 'Numéro ou code PIN incorrect.',
             PinResult::Locked => 'Trop d\'erreurs : le code PIN est bloqué '.$pins->lockedMinutes($user).' minute(s). '
                 .'Vous pouvez aussi recevoir un code par WhatsApp ou e-mail et choisir un nouveau PIN.',
             PinResult::Invalid => 'Numéro ou code PIN incorrect.'

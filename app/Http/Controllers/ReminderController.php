@@ -37,7 +37,7 @@ class ReminderController extends Controller
             'group' => $group,
             'rows' => $rows,
             'total' => $rows->sum(fn ($row) => $row['balance']->owed()),
-            'groupShareUrl' => WhatsApp::share(self::groupMessage($group, $rows->count())),
+            'groupShareUrl' => WhatsApp::share(self::groupMessage($group, $rows->filter(fn ($row) => $row['balance']->isLate())->count())),
         ]);
     }
 
@@ -60,12 +60,15 @@ class ReminderController extends Controller
     public static function message(Group $group, string $name, Balance $balance): string
     {
         $lines = ["Bonjour {$name}, petit rappel du groupe « {$group->name} »."];
-        $catchUp = $balance->catchUp();
-        if ($balance->late() - $catchUp > 0) {
-            $lines[] = 'Cotisations en retard : '.Fcfa::format($balance->late() - $catchUp).'.';
+        if ($balance->overdue() > 0) {
+            $lines[] = 'Cotisations en retard : '.Fcfa::format($balance->overdue()).'.';
         }
-        if ($catchUp > 0) {
-            $lines[] = 'À rattraper (échéances d\'avant votre arrivée) : '.Fcfa::format($catchUp).'.';
+        if ($balance->catchUp() > 0) {
+            $lines[] = 'À rattraper (échéances d\'avant votre arrivée) : '.Fcfa::format($balance->catchUp()).'.';
+        }
+        // QA-21 : l'échéance du jour n'est pas un retard : on le dit sans reproche.
+        if ($balance->dueToday() > 0) {
+            $lines[] = 'À payer aujourd\'hui : '.Fcfa::format($balance->dueToday()).'.';
         }
         if ($balance->penalties > 0) {
             $lines[] = 'Pénalités : '.Fcfa::format($balance->penalties).'.';

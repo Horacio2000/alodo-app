@@ -2,6 +2,13 @@
 <x-layout title="Connexion">
     <h1 class="mb-6 text-2xl md:text-[28px]">Se connecter</h1>
 
+    {{-- QA-17 : la session a expiré pendant une saisie. --}}
+    @if (session('session_expired'))
+        <p class="mb-5 rounded-2xl bg-rouge-clair px-4 py-3 text-rouge-texte" role="alert">
+            Votre session a expiré : votre saisie n'a pas été enregistrée. Reconnectez-vous, puis enregistrez-la à nouveau.
+        </p>
+    @endif
+
     <form method="POST" action="{{ route('login') }}" class="space-y-5 carte">
         @csrf
         <x-field name="phone" label="Numéro de téléphone" type="tel" :value="old('phone')"
