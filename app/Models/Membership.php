@@ -30,6 +30,14 @@ class Membership extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Un rôle ajouté, changé ou retiré : on oublie les rôles gardés pour cette requête (User::roleIn).
+        $forget = fn () => request()->attributes->remove(User::ROLES_CACHE);
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);

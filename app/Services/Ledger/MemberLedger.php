@@ -4,11 +4,14 @@ namespace App\Services\Ledger;
 
 use App\Enums\GroupType;
 use App\Enums\OperationType;
+use App\Models\Cycle;
+use App\Models\Group;
 use App\Models\Membership;
 use App\Models\Operation;
 use App\Services\Commission\CommissionSchedule;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 /**
  * Fait le lien entre la base de données et les calculs purs (PeriodSchedule, BalanceCalculator)
@@ -16,14 +19,103 @@ use Carbon\CarbonInterface;
  */
 class MemberLedger
 {
+    /**
+     * QA-09 : ce qui est commun à tous les membres d'un groupe (cycle en cours, nombre de tours),
+     * gardé le temps d'un calcul groupé par balances(). Vide le reste du temps, pour ne jamais
+     * servir une valeur périmée après un enregistrement.
+     *
+     * @var array<int, array{cycle: ?Cycle, turns: int}>
+     */
+    private array $groupContext = [];
+
+    private bool $batching = false;
+
     public function __construct(private CommissionSchedule $commissions) {}
+
+    /**
+     * Les soldes de PLUSIEURS membres en un petit nombre de requêtes (QA-09).
+     * Avant, chaque solde faisait 6 à 8 requêtes : 40 membres = plus de 300 requêtes.
+     * Ici : une requête pour tous les paiements, une pour toutes les pénalités, une pour le cycle.
+     *
+     * @param  Collection<int, Membership>  $memberships
+     * @return Collection<int, Balance> les soldes, rangés par id de membre (membership)
+     */
+    public function balances(Collection $memberships, ?CarbonInterface $today = null): Collection
+    {
+        if ($memberships->isEmpty()) {
+            return collect();
+        }
+
+        $memberships->loadMissing('group');
+        $ids = $memberships->pluck('id');
+        $until = $today;
+
+        // Les sommes par membre et par type, en UNE requête (GROUP BY au lieu d'une requête par membre).
+        $sums = Operation::whereIn('membership_id', $ids)
+            ->whereIn('type', [...OperationType::payments(), OperationType::Penalite, OperationType::PaiementPenalite])
+            ->notCancelled()
+            ->when($until, fn ($q) => $q->whereDate('paid_on', '<=', $until->toDateString()))
+            ->selectRaw('membership_id, type, SUM(amount_fcfa) as total')
+            ->groupBy('membership_id', 'type')
+            ->get()
+            ->groupBy('membership_id');
+
+        return $this->batch(fn () => $memberships->mapWithKeys(function (Membership $m) use ($sums, $today) {
+            $byType = ($sums[$m->id] ?? collect())->mapWithKeys(fn ($row) => [$row->type->value => (int) $row->total]);
+            $paid = collect(OperationType::payments())->sum(fn ($type) => $byType[$type->value] ?? 0);
+            $penalties = max(0, ($byType[OperationType::Penalite->value] ?? 0) - ($byType[OperationType::PaiementPenalite->value] ?? 0));
+
+            return [$m->id => $this->compute($m, $today, $paid, $penalties)];
+        }));
+    }
+
+    /**
+     * Lance $work en gardant le cycle de chaque groupe en mémoire (une seule lecture par groupe).
+     * À utiliser pour une boucle sur beaucoup de membres SANS enregistrement au milieu.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $work
+     * @return T
+     */
+    public function batch(callable $work): mixed
+    {
+        if ($this->batching) {
+            return $work();
+        }
+
+        $this->batching = true;
+        try {
+            return $work();
+        } finally {
+            $this->batching = false;
+            $this->groupContext = [];
+        }
+    }
+
+    /**
+     * La forme utilisée par les listes des pages : [['membership' => …, 'balance' => …], …],
+     * dans l'ordre reçu.
+     *
+     * @param  Collection<int, Membership>  $memberships
+     * @return Collection<int, array{membership: Membership, balance: Balance}>
+     */
+    public function rows(Collection $memberships, ?CarbonInterface $today = null): Collection
+    {
+        $balances = $this->balances($memberships, $today);
+
+        return $memberships->values()->map(fn (Membership $m) => ['membership' => $m, 'balance' => $balances[$m->id]]);
+    }
 
     public function balance(Membership $membership, ?CarbonInterface $today = null): Balance
     {
         // Avec une date passée (bilan d'une période), on ne compte que les paiements faits jusqu'à elle.
-        $until = $today;
-        $today ??= now();
-        $paid = $this->paid($membership, until: $until);
+        return $this->compute($membership, $today, $this->paid($membership, until: $today), $this->penaltyDue($membership, $today));
+    }
+
+    private function compute(Membership $membership, ?CarbonInterface $until, int $paid, int $penalties): Balance
+    {
+        $today = $until ?? now();
         $limit = $this->periodLimit($membership);
         $dates = $this->dueDates($membership, $paid);
 
@@ -32,7 +124,7 @@ class MemberLedger
         $amounts = $this->periodAmounts($membership, count($dates));
 
         return BalanceCalculator::balance($amounts, $dates, $dueCount, $paid)
-            ->withPenalties($this->penaltyDue($membership, $until))
+            ->withPenalties($penalties)
             ->withDueBeforeJoining($this->dueBeforeJoining($membership, $dates, $amounts, $dueCount));
     }
 
@@ -151,8 +243,7 @@ class MemberLedger
     {
         $group = $membership->group;
         $cotisation = $membership->amountPerPeriod();
-        $cycle = $group->type === GroupType::Rotative ? $group->currentCycle() : null;
-        $totalShares = $cycle?->turns()->count() ?? 0;
+        ['cycle' => $cycle, 'turns' => $totalShares] = $this->cycleOf($group);
 
         $cotisations = array_fill(0, $count, $cotisation);
         $supplements = array_fill(0, $count, 0);
@@ -179,8 +270,28 @@ class MemberLedger
             return null;
         }
 
-        $cycle = $membership->group->currentCycle();
+        return $this->cycleOf($membership->group)['turns'] ?: null;
+    }
 
-        return $cycle?->turns()->count() ?: null;
+    /**
+     * Le cycle en cours d'une tontine rotative et son nombre de tours (= de mains).
+     * Gardé pendant un calcul groupé (balances), relu sinon.
+     *
+     * @return array{cycle: ?Cycle, turns: int}
+     */
+    private function cycleOf(Group $group): array
+    {
+        if (isset($this->groupContext[$group->id])) {
+            return $this->groupContext[$group->id];
+        }
+
+        $cycle = $group->type === GroupType::Rotative ? $group->currentCycle() : null;
+        $context = ['cycle' => $cycle, 'turns' => $cycle ? $cycle->turns()->count() : 0];
+
+        if ($this->batching) {
+            $this->groupContext[$group->id] = $context;
+        }
+
+        return $context;
     }
 }

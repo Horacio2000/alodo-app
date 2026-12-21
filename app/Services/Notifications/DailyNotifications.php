@@ -46,8 +46,7 @@ class DailyNotifications
 
     private function lateMembers(Group $group): int
     {
-        $late = $group->activeMemberships
-            ->map(fn ($m) => $this->ledger->balance($m))
+        $late = $this->ledger->balances($group->activeMemberships->each->setRelation('group', $group))
             ->filter(fn ($balance) => $balance->hasDebt());
 
         if ($late->isEmpty()) {

@@ -43,9 +43,11 @@ class GroupReport
             ->filter(fn ($m) => $m->active || $operations->contains('membership_id', $m->id))
             ->sortBy('user.name');
 
-        $rows = $memberships->map(function ($m) use ($operations, $sum, $to) {
+        $balances = $this->ledger->balances($memberships->where('active', true), $to);
+
+        $rows = $memberships->map(function ($m) use ($operations, $sum, $balances) {
             $mine = $operations->where('membership_id', $m->id);
-            $balance = $m->active ? $this->ledger->balance($m, $to) : null;
+            $balance = $balances[$m->id] ?? null;
 
             return [
                 'name' => $m->user->name,

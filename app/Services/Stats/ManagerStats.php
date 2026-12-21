@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\Membership;
 use App\Models\Operation;
 use App\Models\User;
+use App\Services\Ledger\Balance;
 use App\Services\Ledger\MemberLedger;
 use App\Services\Ledger\Punctuality;
 use Carbon\CarbonImmutable;
@@ -93,28 +94,17 @@ class ManagerStats
         $counted = 0;
         $lateMembers = 0;
         $lateAmount = 0;
-        $memberships = Membership::whereIn('group_id', $groupIds)->where('active', true)->with('group')->get();
+        // QA-09 : les paiements de tous les membres chargés d'un coup (with), plus une requête par membre.
+        $memberships = Membership::whereIn('group_id', $groupIds)->where('active', true)
+            ->with(['group', 'validPayments' => fn ($q) => $q->select('id', 'membership_id', 'paid_on', 'amount_fcfa')])
+            ->get();
+        $balances = $this->ledger->balances($memberships);
 
-        foreach ($memberships as $membership) {
-            $balance = $this->ledger->balance($membership);
-            if ($balance->isLate()) {
-                $lateMembers++;
-                $lateAmount += $balance->late();
+        $this->ledger->batch(function () use ($memberships, $balances, $today, &$lateMembers, &$lateAmount, &$onTime, &$counted) {
+            foreach ($memberships as $membership) {
+                $this->countMember($membership, $balances[$membership->id], $today, $lateMembers, $lateAmount, $onTime, $counted);
             }
-
-            $dates = $this->ledger->dueDates($membership, $balance->paid);
-            $payments = $membership->validPayments()->get(['paid_on', 'amount_fcfa'])
-                ->map(fn ($op) => [CarbonImmutable::parse($op->paid_on), $op->amount_fcfa])->all();
-            $result = Punctuality::count(
-                $this->ledger->periodAmounts($membership, count($dates)),
-                $dates,
-                $payments,
-                (int) $membership->group->rule('grace_days', 0),
-                $today,
-            );
-            $onTime += $result['on_time'];
-            $counted += $result['counted'];
-        }
+        });
 
         $collected = Operation::whereIn('group_id', $groupIds)->where('type', OperationType::Cotisation)->notCancelled();
 
@@ -130,5 +120,28 @@ class ManagerStats
             'collected_total' => (int) (clone $collected)->sum('amount_fcfa'),
             'collected_month' => (int) (clone $collected)->whereDate('paid_on', '>=', $today->startOfMonth()->toDateString())->whereDate('paid_on', '<=', $today->endOfMonth()->toDateString())->sum('amount_fcfa'),
         ];
+    }
+
+    /** Ponctualité et retard d'UN membre, ajoutés aux totaux (même calcul que les soldes). */
+    private function countMember(Membership $membership, Balance $balance, CarbonImmutable $today, int &$lateMembers, int &$lateAmount, int &$onTime, int &$counted): void
+    {
+        if ($balance->isLate()) {
+            $lateMembers++;
+            // QA-07 : ce qu'un nouveau membre doit rattraper n'est pas un retard.
+            $lateAmount += $balance->late() - $balance->catchUp();
+        }
+
+        $dates = $this->ledger->dueDates($membership, $balance->paid);
+        $payments = $membership->validPayments
+            ->map(fn ($op) => [CarbonImmutable::parse($op->paid_on), $op->amount_fcfa])->all();
+        $result = Punctuality::count(
+            $this->ledger->periodAmounts($membership, count($dates)),
+            $dates,
+            $payments,
+            (int) $membership->group->rule('grace_days', 0),
+            $today,
+        );
+        $onTime += $result['on_time'];
+        $counted += $result['counted'];
     }
 }

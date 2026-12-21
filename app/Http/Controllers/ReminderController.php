@@ -23,8 +23,7 @@ class ReminderController extends Controller
     {
         Gate::authorize('recordOperations', $group);
 
-        $rows = $group->activeMemberships()->with('user')->get()
-            ->map(fn ($m) => ['membership' => $m, 'balance' => $ledger->balance($m)])
+        $rows = $ledger->rows($group->activeMemberships()->with('user')->get()->each->setRelation('group', $group))
             ->filter(fn ($row) => $row['balance']->hasDebt())
             ->sortByDesc(fn ($row) => $row['balance']->owed())
             ->map(function ($row) use ($group) {

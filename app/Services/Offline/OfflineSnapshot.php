@@ -25,8 +25,7 @@ class OfflineSnapshot
      */
     public function for(Group $group, ?Collection $rows = null): array
     {
-        $rows ??= $group->activeMemberships()->with('user')->get()
-            ->map(fn ($m) => ['membership' => $m, 'balance' => $this->ledger->balance($m)]);
+        $rows ??= $this->ledger->rows($group->activeMemberships()->with('user')->get()->each->setRelation('group', $group));
 
         return [
             'groupId' => $group->id,
