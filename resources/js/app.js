@@ -1,3 +1,4 @@
+import { focusFirstError } from './focus-error';
 import { start as startOffline } from './offline';
 import { startPush } from './push';
 
@@ -71,3 +72,6 @@ window.addEventListener('pageshow', () => {
 });
 
 startPush();
+
+// QA-12 : le curseur sur le premier champ en erreur.
+focusFirstError();

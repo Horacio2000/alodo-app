@@ -1,3 +1,4 @@
+import { focusFirstError } from './focus-error';
 /*
  * JavaScript du site vitrine : très petit, et le site marche aussi sans lui.
  * Pas de service worker ici : le site vitrine n'a pas besoin de marcher hors ligne,
@@ -58,3 +59,6 @@ search?.addEventListener('input', () => {
         empty.hidden = visible > 0;
     }
 });
+
+// QA-12 : le curseur sur le premier champ en erreur.
+focusFirstError();

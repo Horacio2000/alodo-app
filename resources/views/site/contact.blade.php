@@ -49,7 +49,7 @@
                 <p class="rounded-2xl bg-vert-clair px-4 py-3 font-medium text-vert" role="status">Merci ! Votre message est bien arrivé. Nous vous répondons sur WhatsApp.</p>
             @endif
             @if ($errors->any())
-                <div class="rounded-2xl bg-rouge-clair px-4 py-3 text-rouge-texte" role="alert">
+                <div id="erreurs-contact" class="rounded-2xl bg-rouge-clair px-4 py-3 text-rouge-texte" role="alert">
                     <ul class="list-inside list-disc space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -60,15 +60,15 @@
 
             <div class="flex flex-col gap-2">
                 <label for="name" class="etiquette-champ">Votre nom</label>
-                <input id="name" name="name" value="{{ old('name') }}" required maxlength="120" autocomplete="name" placeholder="Ex. Afi Houngbo" class="champ min-h-[52px] rounded-[14px] border-[1.5px]">
+                <input id="name" @error('name') aria-invalid="true" aria-describedby="erreurs-contact" @enderror name="name" value="{{ old('name') }}" required maxlength="120" autocomplete="name" placeholder="Ex. Afi Houngbo" class="champ min-h-[52px] rounded-[14px] border-[1.5px]">
             </div>
             <div class="flex flex-col gap-2">
                 <label for="phone" class="etiquette-champ">Votre numéro WhatsApp</label>
-                <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required maxlength="30" autocomplete="tel" inputmode="tel" placeholder="Ex. +229 •• •• •• ••" class="champ min-h-[52px] rounded-[14px] border-[1.5px]">
+                <input id="phone" @error('phone') aria-invalid="true" aria-describedby="erreurs-contact" @enderror name="phone" type="tel" value="{{ old('phone') }}" required maxlength="30" autocomplete="tel" inputmode="tel" placeholder="Ex. +229 •• •• •• ••" class="champ min-h-[52px] rounded-[14px] border-[1.5px]">
             </div>
             <div class="flex flex-col gap-2">
                 <label for="group_size" class="etiquette-champ">Combien de membres dans votre groupe ?</label>
-                <select id="group_size" name="group_size" required class="champ min-h-[52px] rounded-[14px] border-[1.5px]">
+                <select id="group_size" @error('group_size') aria-invalid="true" aria-describedby="erreurs-contact" @enderror name="group_size" required class="champ min-h-[52px] rounded-[14px] border-[1.5px]">
                     <option value="" disabled @selected(! old('group_size'))>Choisir le nombre de membres</option>
                     @foreach (ContactMessage::GROUP_SIZES as $value => $label)
                         <option value="{{ $value }}" @selected(old('group_size') === $value)>{{ $label }}</option>
@@ -77,7 +77,7 @@
             </div>
             <div class="flex flex-col gap-2">
                 <label for="message" class="etiquette-champ">Votre message</label>
-                <textarea id="message" name="message" required maxlength="2000" rows="4" placeholder="Ex. Je gère une tontine de 20 personnes au marché…" class="champ rounded-[14px] border-[1.5px] py-3.5">{{ old('message') }}</textarea>
+                <textarea id="message" @error('message') aria-invalid="true" aria-describedby="erreurs-contact" @enderror name="message" required maxlength="2000" rows="4" placeholder="Ex. Je gère une tontine de 20 personnes au marché…" class="champ rounded-[14px] border-[1.5px] py-3.5">{{ old('message') }}</textarea>
             </div>
             {{-- Piège à robots : caché aux personnes, les robots le remplissent (voir SiteController::contact). --}}
             <div class="hidden" aria-hidden="true">

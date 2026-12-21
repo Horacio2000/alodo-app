@@ -115,7 +115,7 @@
         @forelse ($movements as $op)
             @php($out = $op->type === OperationType::CaisseSortie)
             <li class="p-4">
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
                     <div @class(['line-through text-encre-doux' => $op->reversal])>
                         <p class="font-semibold">
                             <span @class(['pastille mr-1', 'pastille-retard' => $out, 'pastille-ok' => ! $out])>
@@ -130,12 +130,12 @@
                         </p>
                     </div>
                     @if ($canRecord && ! $op->reversal && $op->type !== OperationType::PaiementPenalite)
-                        <details class="text-sm">
+                        <details class="text-sm open:basis-full open:text-right">
                             <summary class="cursor-pointer lien">Annuler</summary>
-                            <form method="POST" action="{{ route('social-fund.cancel', [$group, $op]) }}" class="mt-2 flex gap-2">
+                            <form method="POST" action="{{ route('social-fund.cancel', [$group, $op]) }}" class="mt-2 flex w-full gap-2 text-left">
                                 @csrf
                                 <label for="motif-{{ $op->id }}" class="sr-only">Motif</label>
-                                <input id="motif-{{ $op->id }}" name="note" required minlength="3" class="champ min-h-10 py-1" placeholder="Motif">
+                                <input id="motif-{{ $op->id }}" name="note" required minlength="3" class="champ min-h-10 min-w-0 flex-1 py-1" placeholder="Motif">
                                 <button class="btn btn-danger btn-compact">OK</button>
                             </form>
                         </details>
