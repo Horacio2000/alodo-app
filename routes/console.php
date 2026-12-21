@@ -1,5 +1,6 @@
 <?php
 
+use App\Mail\TestEmail;
 use App\Models\User;
 use App\Services\Backups\DatabaseBackup;
 use App\Services\Ledger\PenaltyService;
@@ -123,10 +124,7 @@ Artisan::command('alodo:test-email {adresse : Adresse qui recevra le message de 
     }
 
     try {
-        Mail::raw(
-            "Bonjour,\n\nCe message confirme qu'Alodo peut envoyer des e-mails.\n\nL'équipe Alodo",
-            fn ($message) => $message->to($to)->subject('Alodo : test d\'envoi d\'e-mail'),
-        );
+        Mail::to($to)->send(new TestEmail);
     } catch (Throwable $e) {
         // Les erreurs SMTP les plus courantes : mauvais identifiant ou clé, port bloqué, expéditeur non validé.
         $this->error('Échec de l\'envoi : '.$e->getMessage());
