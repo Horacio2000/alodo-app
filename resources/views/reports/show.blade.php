@@ -29,7 +29,8 @@
         </div>
     </section>
 
-    <div class="carte mb-5 overflow-x-auto p-0">
+    {{-- QA-11 : tabindex pour faire défiler le tableau au clavier ; role + aria-label pour le lecteur d'écran. --}}
+    <div class="carte mb-5 overflow-x-auto p-0" role="region" aria-label="Tableau du bilan" tabindex="0">
         <table class="w-full min-w-[36rem] text-left text-sm">
             <thead class="text-encre-doux">
                 <tr class="border-b border-bordure">
