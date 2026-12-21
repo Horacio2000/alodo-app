@@ -26,7 +26,9 @@
                         <x-site.en-cours />.
                     @endif
                 </p>
-                <a href="{{ Site::whatsapp() }}" target="_blank" rel="noopener" class="btn btn-sombre w-full px-7">Écrire sur WhatsApp</a>
+                @if (Site::hasWhatsapp())
+                    <a href="{{ Site::whatsapp() }}" target="_blank" rel="noopener" class="btn btn-sombre w-full px-7">Écrire sur WhatsApp</a>
+                @endif
             </div>
             <ul class="rounded-3xl border border-bordure px-7 py-2">
                 @foreach ([['call', 'Téléphone', null], ['mail', 'E-mail', null], ['clock', 'Horaires', null], ['pin', 'Ville', 'Cotonou']] as [$icon, $label, $value])

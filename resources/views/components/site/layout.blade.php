@@ -61,11 +61,13 @@
 
     <x-site.pied-de-page />
 
-    {{-- Bouton flottant WhatsApp (Figma : fixe en bas à droite, message déjà écrit). --}}
+    {{-- Bouton flottant WhatsApp (Figma : fixe en bas à droite, message déjà écrit). Masqué sans numéro (QA-19). --}}
+    @if (Site::hasWhatsapp())
     <a href="{{ Site::whatsapp() }}" target="_blank" rel="noopener"
        class="fixed bottom-5 right-5 z-10 flex size-[60px] items-center justify-center rounded-full bg-whatsapp text-encre shadow-[0_6px_9px_rgba(31,38,43,0.22)] transition hover:brightness-95 lg:bottom-8 lg:right-8"
        aria-label="Écrire à Alodo sur WhatsApp">
         <x-site.icone nom="wa" class="size-[30px]" />
     </a>
+    @endif
 </body>
 </html>

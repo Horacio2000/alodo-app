@@ -48,6 +48,7 @@ foreach (Site::PAGES as $page => [$path]) {
 Route::post('/contact', [SiteController::class, 'contact'])->middleware('throttle:5,1')->name('site.contact.store');
 Route::post('/fon/contact', [SiteController::class, 'contact'])->middleware('throttle:5,1')->defaults('locale', 'fon')->name('site.fon.contact.store');
 Route::get('/sitemap.xml', [SiteController::class, 'sitemap'])->name('site.sitemap');
+Route::get('/robots.txt', [SiteController::class, 'robots'])->name('site.robots');
 
 // Page hors ligne (NF-05) : la même pour tout le monde, sans donnée personnelle.
 // Le service worker la garde en cache ; elle lit les dernières données connues dans le téléphone.

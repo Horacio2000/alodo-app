@@ -61,11 +61,32 @@ class SiteController extends Controller
     }
 
     /** Plan du site pour les moteurs de recherche (pages en français : le fon n'a pas encore de textes). */
+    /**
+     * robots.txt (QA-20) : généré par Laravel et non plus un fichier fixe, pour écrire l'adresse
+     * complète du plan du site, qui change entre l'ordinateur et le serveur.
+     */
+    public function robots(): Response
+    {
+        return response(implode("\n", [
+            'User-agent: *',
+            // L'espace connecté n'a rien à faire dans Google (il demande de toute façon une connexion).
+            'Disallow: /groupes',
+            'Disallow: /tableau-de-bord',
+            'Disallow: /a/',
+            'Disallow: /admin',
+            '',
+            'Sitemap: '.route('site.sitemap'),
+            '',
+        ]), 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
     public function sitemap(): Response
     {
         $urls = collect(array_keys(Site::PAGES))
             ->reject(fn (string $page) => $page === 'rejoindre') // page d'invitation, pas faite pour Google
-            ->map(fn (string $page) => '<url><loc>'.e(Site::url($page, 'fr')).'</loc></url>')
+            // QA-20 : chaque page en français ET en fon.
+            ->flatMap(fn (string $page) => [Site::url($page, 'fr'), Site::url($page, 'fon')])
+            ->map(fn (string $url) => '<url><loc>'.e($url).'</loc></url>')
             ->implode('');
 
         return response('<?xml version="1.0" encoding="UTF-8"?>'

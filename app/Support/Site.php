@@ -47,10 +47,19 @@ class Site
         return $anchor === '' ? $url : $url.'#'.$anchor;
     }
 
-    /** Lien WhatsApp (wa.me) avec un message déjà écrit. Sans numéro configuré, WhatsApp demande le destinataire. */
+    /** Lien WhatsApp (wa.me) avec un message déjà écrit. Sans numéro configuré (SITE_WHATSAPP), la page Contact. */
+    public static function hasWhatsapp(): bool
+    {
+        return (bool) config('alodo.site.whatsapp');
+    }
+
     public static function whatsapp(?string $message = null): string
     {
         $number = config('alodo.site.whatsapp');
+        // QA-19 : sans numéro, wa.me demandait « à qui écrire ? ». On renvoie plutôt vers la page Contact.
+        if (! $number) {
+            return self::url('contact');
+        }
         $text = rawurlencode($message ?? config('alodo.site.whatsapp_message'));
 
         return 'https://wa.me/'.$number.'?text='.$text;
