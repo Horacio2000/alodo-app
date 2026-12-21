@@ -28,37 +28,40 @@ Yao (01 97 00 00 04) et Rachida (01 97 00 00 05) n'ont pas de PIN. Ils servent �
 
 ## Résumé trié par gravité
 
-| Id | Gravité | Catégorie | Problème |
-| :-- | :-- | :-- | :-- |
-| QA-01 | **Bloquant** | Contenu | 17 textes provisoires « [à remplir] » visibles sur le site public, dont les mentions légales |
-| QA-02 | Majeur | Accessibilité | Texte blanc sur le rouge Alodo : contraste 4,33 pour un minimum de 4,5, sur tous les boutons principaux |
-| QA-03 | Majeur | Affichage | Espace admin : la barre d'onglets déborde de 148 px à 360 px |
-| QA-04 | Majeur | Affichage | Pages d'erreur 403, 404, 419, 429 et 500 en anglais, sans logo ni lien de retour |
-| QA-05 | Majeur | Formulaires | Messages d'erreur en partie en anglais ou avec des noms techniques (« today », « paid on ») |
-| QA-06 | Majeur | Fonctionnel | Une cotisation datée de 1900 est acceptée |
-| QA-07 | Majeur | Fonctionnel | Un membre ajouté en cours de cycle est « en retard » tout de suite, puis pénalisé la nuit même |
-| QA-08 | Majeur | Sécurité | Après la déconnexion, le bouton retour réaffiche les données privées |
-| QA-09 | Majeur | Performance | Requêtes N+1 : 126 requêtes SQL pour le tableau de bord avec 7 membres |
-| QA-10 | Mineur | Accessibilité | La barre de progression des paiements n'a pas de nom accessible |
-| QA-11 | Mineur | Accessibilité | Le tableau du bilan défile mais n'est pas atteignable au clavier |
-| QA-12 | Mineur | Accessibilité | Après une erreur, le curseur ne va pas sur le premier champ en erreur |
-| QA-13 | Mineur | Accessibilité | L'espace connecté n'a pas de lien « Aller au contenu » |
-| QA-14 | Mineur | Affichage | Le bouton « Annuler » de l'historique sort de la carte en 360 et 768 px |
-| QA-15 | Mineur | Affichage | Page du groupe en 360 px : titre « Règles du groupe » écrasé, nom de membre coupé |
-| QA-16 | Mineur | Fonctionnel | Un tour dont la date est passée depuis 46 jours n'est pas signalé |
-| QA-17 | Mineur | Fonctionnel | Session expirée pendant une saisie : retour à la connexion sans explication, saisie perdue |
-| QA-18 | Mineur | Sécurité | Le message de connexion révèle qu'un numéro a un compte sans PIN |
-| QA-19 | Mineur | Liens | Le bouton WhatsApp du site s'ouvre sans destinataire (`SITE_WHATSAPP` vide) |
-| QA-20 | Mineur | Liens et SEO | `sitemap.xml` sans les pages en fon, `robots.txt` sans ligne `Sitemap:` |
-| QA-21 | Mineur | Fonctionnel | Le jour de la première échéance, le membre est déjà compté « en retard » dans les rappels |
+| Id | Gravité | Catégorie | Problème | Statut |
+| :-- | :-- | :-- | :-- | :-- |
+| QA-01 | **Bloquant** | Contenu | 17 textes provisoires « [à remplir] » visibles sur le site public, dont les mentions légales | ⏳ En attente des infos légales (test ajouté) |
+| QA-02 | Majeur | Accessibilité | Texte blanc sur le rouge Alodo : contraste 4,33 pour un minimum de 4,5, sur tous les boutons principaux | ✅ Corrigé (lot 1) |
+| QA-03 | Majeur | Affichage | Espace admin : la barre d'onglets déborde de 148 px à 360 px | ✅ Corrigé (lot 1) |
+| QA-04 | Majeur | Affichage | Pages d'erreur 403, 404, 419, 429 et 500 en anglais, sans logo ni lien de retour | ✅ Corrigé (lot 1) |
+| QA-05 | Majeur | Formulaires | Messages d'erreur en partie en anglais ou avec des noms techniques (« today », « paid on ») | ✅ Corrigé (lot 1) |
+| QA-06 | Majeur | Fonctionnel | Une cotisation datée de 1900 est acceptée | ✅ Corrigé (lot 1) |
+| QA-07 | Majeur | Fonctionnel | Un membre ajouté en cours de cycle est « en retard » tout de suite, puis pénalisé la nuit même | ✅ Corrigé (lot 1) |
+| QA-08 | Majeur | Sécurité | Après la déconnexion, le bouton retour réaffiche les données privées | ✅ Corrigé (lot 1) |
+| QA-09 | Majeur | Performance | Requêtes N+1 : 126 requêtes SQL pour le tableau de bord avec 7 membres | ✅ Corrigé (lot 1) |
+| QA-10 | Mineur | Accessibilité | La barre de progression des paiements n'a pas de nom accessible | ✅ Corrigé (lot 1, pour la CI axe) |
+| QA-11 | Mineur | Accessibilité | Le tableau du bilan défile mais n'est pas atteignable au clavier | À faire |
+| QA-12 | Mineur | Accessibilité | Après une erreur, le curseur ne va pas sur le premier champ en erreur | À faire |
+| QA-13 | Mineur | Accessibilité | L'espace connecté n'a pas de lien « Aller au contenu » | À faire |
+| QA-14 | Mineur | Affichage | Le bouton « Annuler » de l'historique sort de la carte en 360 et 768 px | À faire |
+| QA-15 | Mineur | Affichage | Page du groupe en 360 px : titre « Règles du groupe » écrasé, nom de membre coupé | À faire |
+| QA-16 | Mineur | Fonctionnel | Un tour dont la date est passée depuis 46 jours n'est pas signalé | À faire |
+| QA-17 | Mineur | Fonctionnel | Session expirée pendant une saisie : retour à la connexion sans explication, saisie perdue | À faire |
+| QA-18 | Mineur | Sécurité | Le message de connexion révèle qu'un numéro a un compte sans PIN | À faire |
+| QA-19 | Mineur | Liens | Le bouton WhatsApp du site s'ouvre sans destinataire (`SITE_WHATSAPP` vide) | À faire |
+| QA-20 | Mineur | Liens et SEO | `sitemap.xml` sans les pages en fon, `robots.txt` sans ligne `Sitemap:` | À faire |
+| QA-21 | Mineur | Fonctionnel | Le jour de la première échéance, le membre est déjà compté « en retard » dans les rappels | À faire |
 
-En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la protection XSS et CSRF, le blocage du PIN et le double envoi ont résisté à tous les tests (voir « Ce qui fonctionne bien » à la fin).
+En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
+
+**Lot 1 (branche `fix/qa-lot-1`) :** les 8 majeurs et QA-10 sont corrigés, chacun avec un test qui aurait détecté le problème (détail dans `docs/qa-lot-1-explications.md`). QA-01 attend les vraies informations légales : le test `PlaceholderTextTest` est prêt et le rendra bloquant à la mise en ligne. Les mineurs QA-11 à QA-21 restent à faire. Les droits entre rôles, la protection XSS et CSRF, le blocage du PIN et le double envoi ont résisté à tous les tests (voir « Ce qui fonctionne bien » à la fin).
 
 ---
 
 ## Détail des problèmes
 
 ### QA-01 · Textes provisoires visibles sur le site public
+> **Lot 1 :** test `tests/Feature/PlaceholderTextTest.php` ajouté. Il est « incomplet » tant que les textes existent, et bloquant avec `ALODO_LAUNCH_CHECK=1` (étape ajoutée dans `docs/deploiement-vps.md`).
 - **Pages :** `/contact`, `/mentions-legales`, `/cgu`, `/confidentialite`, `/faq`, `/tarifs`, `/securite`, `/rejoindre`, `/` (accueil), en visiteur.
 - **Gravité :** bloquant pour la mise en ligne.
 - **Reproduction :** ouvrir `/contact`. Sous le titre, on lit « [Ajouter « en français ou en fon » seulement si quelqu'un peut répondre en fon.] ». Sur `/mentions-legales`, on lit « [forme juridique, capital] », « [adresse à Cotonou] », « [numéro RCCM et IFU] », « [nom et prénom] » et « [nom de l'hébergeur, adresse] ».
@@ -69,6 +72,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
   - J'ajoute ensuite un test qui échoue si `a-remplir` apparaît encore dans une page publique, comme celui fait pour « [nom de la startup] ».
 
 ### QA-02 · Contraste insuffisant du rouge Alodo
+> **Corrigé (lot 1) :** `--color-rouge` passe à `#CC3D2E` (4,91) ; le point du logo garde `#D94535` (`--color-rouge-logo`). Textes blancs pleins sur le rouge, `text-white/60` minimum sur le pied de page sombre. Test : `ColorContrastTest`.
 - **Pages :** toutes. Axe le signale 74 fois, de 6 à 13 éléments par page sur le site vitrine.
 - **Gravité :** majeur.
 - **Reproduction :** lancer axe sur `/` ou `/connexion`. Il signale « contraste 4,33 (blanc sur #D94535) » sur les boutons « Créer mon groupe », « Se connecter », sur les étiquettes et sur les cartes rouges.
@@ -82,6 +86,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
   - Il faudra mettre à jour la charte Figma « Fondations » pour que le design et le code restent alignés.
 
 ### QA-03 · L'espace admin déborde sur téléphone
+> **Corrigé (lot 1) :** `flex-wrap` sur `admin/_nav.blade.php`. Test navigateur : `tests/e2e/admin-mobile.spec.js` (360 px).
 - **Pages :** `/admin`, `/admin/comptes`, `/admin/groupes`, `/admin/groupes/{id}` et `/admin/messages`, en administratrice, à 360 px.
 - **Gravité :** majeur.
 - **Reproduction :** ouvrir `/admin` sur un téléphone. Les 4 onglets (« Indicateurs », « Groupes », « Comptes », « Messages ») font 508 px de large : la page défile de côté et l'onglet « Messages » est à moitié caché.
@@ -90,6 +95,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
 - **Correctif proposé :** ajouter `flex-wrap`, ou `overflow-x-auto` pour un défilement voulu de la barre seule. On ajoutera un test Playwright de débordement à 360 px.
 
 ### QA-04 · Pages d'erreur en anglais
+> **Corrigé (lot 1) :** `resources/views/errors/` (403, 404, 419, 429, 500, 503) en français avec logo et lien de retour. Test : `FrenchMessagesTest`.
 - **Pages :** toute adresse inconnue (404), une page interdite (403, par exemple `/groupes/1` pour le nouveau compte), un formulaire envoyé avec un jeton expiré (419), trop de requêtes (429), et une erreur serveur (500). Tous les rôles sont concernés.
 - **Gravité :** majeur.
 - **Reproduction :** ouvrir `/page-qui-nexiste-pas`. La page affiche « 404 Not Found » en anglais, avec `lang="en"`, sans logo ni lien vers l'accueil.
@@ -98,6 +104,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
 - **Correctif proposé :** créer `errors/403`, `404`, `419`, `429` et `500.blade.php` en français, aux couleurs d'Alodo, avec un bouton « Retour à l'accueil » ou « Se reconnecter ». Ajouter un test qui vérifie que la page 404 est en français.
 
 ### QA-05 · Messages de validation en anglais ou techniques
+> **Corrigé (lot 1) :** `lang/fr/validation.php` complété (toutes les règles, « aujourd'hui », noms de champs). Test : `FrenchMessagesTest` (règles et 17 formulaires).
 - **Pages :** `/profil`, `/groupes/{id}/cotisations/nouvelle`, `/groupes/{id}/versement`, `/groupes/nouveau` et `/groupes/{id}/regles`, en présidente.
 - **Gravité :** majeur.
 - **Reproduction et messages obtenus :**
@@ -115,6 +122,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
   - Ajouter un test qui envoie des formulaires invalides et vérifie l'absence de mots anglais.
 
 ### QA-06 · Une cotisation datée de 1900 est acceptée
+> **Corrigé (lot 1) :** `App\Support\PaymentDate` : date entre le début du groupe et aujourd'hui, pour cotisation, versement, caisse sociale et saisie hors ligne ; `min` ajouté aux champs date. Test : `PaymentDateTest`.
 - **Page :** `POST /groupes/1/cotisations`, en présidente (même chose pour le trésorier).
 - **Gravité :** majeur.
 - **Reproduction :** enregistrer une cotisation de 5 000 FCFA datée du 01/01/1900. Elle est enregistrée (opération n° 23 dans la base d'audit), et le reçu est créé.
@@ -128,6 +136,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
 - **Correctif proposé :** ajouter `after_or_equal:` la date de début du groupe, ou au moins un an en arrière. Ajouter un test pour 1900 et pour la veille du début du groupe.
 
 ### QA-07 · Un membre ajouté en cours de cycle est pénalisé tout de suite
+> **Corrigé (lot 1, option B) :** colonne `memberships.joined_on`. Les échéances d'avant l'arrivée sont « À rattraper : X FCFA », jamais pénalisées ; celles d'après suivent la règle normale. Test : `LateJoinerTest`.
 - **Page :** `/groupes/1/membres/nouveau`, puis la fiche du membre, en présidente.
 - **Gravité :** majeur. C'est une erreur de calcul d'argent.
 - **Reproduction :**
@@ -143,6 +152,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
   - Dans les deux cas, ajouter un test « membre arrivé en cours de cycle ».
 
 ### QA-08 · Le bouton retour réaffiche des données privées après la déconnexion
+> **Corrigé (lot 1) :** `Cache-Control: no-store, private` pour tout utilisateur connecté et les liens personnels `/a/{jeton}` (`SecurityHeaders`). Test : `PrivatePagesCacheTest`.
 - **Page :** toutes les pages connectées, par exemple `/groupes/1/membres/5`. Testé avec le trésorier.
 - **Gravité :** majeur. Au Bénin, un téléphone est souvent partagé.
 - **Reproduction :** ouvrir la fiche de Rachida, cliquer sur « Déconnexion », puis sur le bouton retour du navigateur. La fiche réapparaît, avec son retard et son numéro.
@@ -151,6 +161,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
 - **Correctif proposé :** pour les pages d'un utilisateur connecté, envoyer `Cache-Control: no-store, private`. Laravel a pour cela le middleware `cache.headers`. Ajouter un test qui vérifie l'en-tête sur `/tableau-de-bord`.
 
 ### QA-09 · Requêtes N+1 sur les pages de groupe
+> **Corrigé (lot 1) :** `MemberLedger::balances()` calcule tous les soldes en 3 requêtes, `User::roleIn()` est gardé le temps d'une requête. Page groupe : 100 → 30 requêtes, et ce nombre ne grandit plus avec les membres. Test : `QueryCountTest` (5 puis 15 membres, et mode strict sans chargement paresseux).
 - **Pages :** comptages faits avec 7 membres.
   - `/tableau-de-bord` : **126 requêtes SQL** ;
   - `/groupes/1` : 100 ;
@@ -175,6 +186,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**. Les droits entre rôles, la
   - ajouter un test qui vérifie qu'une page de groupe reste sous un nombre fixe de requêtes, quel que soit le nombre de membres.
 
 ### QA-10 · Barre de progression sans nom
+> **Corrigé (lot 1) :** `aria-label` et `aria-valuetext` sur la barre (axe la signalait « serious », ce qui aurait fait échouer la nouvelle CI). Test : `tests/e2e/accessibilite.spec.js`.
 - **Page :** `/groupes/1` (carte « Tour 2 sur 6 »), pour tous les rôles qui voient les membres.
 - **Gravité :** mineur.
 - **Pourquoi :** un lecteur d'écran annonce « barre de progression » sans dire de quoi il s'agit.
