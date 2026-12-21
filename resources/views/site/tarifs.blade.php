@@ -103,9 +103,9 @@
             <p class="text-encre-doux">Une autre question ? <a href="{{ Site::whatsapp() }}" target="_blank" rel="noopener" class="lien">Écrivez-nous sur WhatsApp</a>, une personne vous répond.</p>
         </x-site.titre-section>
         <div>
-            <x-site.question question="Comment je paie l'abonnement ?" :ouvert="true">Par Mobile Money, depuis le compte du groupe ou du trésorier. <span class="a-remplir">[À préciser : le parcours de paiement exact au lancement.]</span></x-site.question>
+            <x-site.question question="Comment je paie l'abonnement ?" :ouvert="true">Par Mobile Money, depuis le compte du groupe ou du trésorier.</x-site.question>
             <x-site.question question="Que se passe-t-il si mon groupe dépasse 15 membres ?">Alodo vous prévient. Vous choisissez l'offre Tontine, ou vous restez à 15.</x-site.question>
-            <x-site.question question="Et si j'arrête de payer ?">Vos données restent visibles et vous pouvez télécharger votre bilan. Vous ne pouvez simplement plus ajouter de cotisations au-delà de 15 membres. <span class="a-remplir">[À valider avec le cahier des charges.]</span></x-site.question>
+            <x-site.question question="Et si j'arrête de payer ?">Vos données restent visibles et vous pouvez télécharger votre bilan. Vous ne pouvez simplement plus ajouter de cotisations au-delà de 15 membres.</x-site.question>
             <x-site.question question="Y a-t-il des frais cachés ?">Non. Le prix affiché est le prix payé.</x-site.question>
         </div>
     </section>

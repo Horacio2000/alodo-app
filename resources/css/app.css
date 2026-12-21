@@ -163,6 +163,6 @@
     .question[open] .signe .moins { display: block; }
     .question > p { @apply mt-2.5 text-base leading-6 text-encre-doux; }
 
-    /* Les crochets [..] à remplir avant la mise en ligne restent visibles, et se repèrent. */
-    .a-remplir { @apply rounded bg-sable/70 px-1 text-inherit; }
+    /* QA-01 : information pas encore disponible pendant le pilote (composant x-site.en-cours). */
+    .en-cours { @apply rounded bg-sable/70 px-1 font-medium text-encre; }
 }

@@ -30,7 +30,7 @@ Yao (01 97 00 00 04) et Rachida (01 97 00 00 05) n'ont pas de PIN. Ils servent �
 
 | Id | Gravité | Catégorie | Problème | Statut |
 | :-- | :-- | :-- | :-- | :-- |
-| QA-01 | **Bloquant** | Contenu | 17 textes provisoires « [à remplir] » visibles sur le site public, dont les mentions légales | ⏳ En attente des infos légales (test ajouté) |
+| QA-01 | **Bloquant** | Contenu | 17 textes provisoires « [à remplir] » visibles sur le site public, dont les mentions légales | ✅ Pilote : « En cours » à la place des crochets (lot 2) |
 | QA-02 | Majeur | Accessibilité | Texte blanc sur le rouge Alodo : contraste 4,33 pour un minimum de 4,5, sur tous les boutons principaux | ✅ Corrigé (lot 1) |
 | QA-03 | Majeur | Affichage | Espace admin : la barre d'onglets déborde de 148 px à 360 px | ✅ Corrigé (lot 1) |
 | QA-04 | Majeur | Affichage | Pages d'erreur 403, 404, 419, 429 et 500 en anglais, sans logo ni lien de retour | ✅ Corrigé (lot 1) |
@@ -61,6 +61,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 ## Détail des problèmes
 
 ### QA-01 · Textes provisoires visibles sur le site public
+> **Lot 2 (décision d'Horacio, 21/12/2026) :** on ouvre un pilote sans attendre toutes les infos légales. Les informations manquantes s'affichent « En cours » (`x-site.en-cours`), les notes de rédaction sont retirées. `PlaceholderTextTest` interdit désormais tout `a-remplir` et tout texte entre crochets sur les pages publiques (fr et fon).
 > **Lot 1 :** test `tests/Feature/PlaceholderTextTest.php` ajouté. Il est « incomplet » tant que les textes existent, et bloquant avec `ALODO_LAUNCH_CHECK=1` (étape ajoutée dans `docs/deploiement-vps.md`).
 - **Pages :** `/contact`, `/mentions-legales`, `/cgu`, `/confidentialite`, `/faq`, `/tarifs`, `/securite`, `/rejoindre`, `/` (accueil), en visiteur.
 - **Gravité :** bloquant pour la mise en ligne.
