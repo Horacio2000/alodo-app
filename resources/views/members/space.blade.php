@@ -65,7 +65,7 @@
                     <x-avatar :user="$row['membership']->user" size="sm" />
                     <span class="flex-1">{{ $row['membership']->user->name }}</span>
                     <span @class(['pastille', 'pastille-retard' => $row['balance']->hasDebt(), 'pastille-ok' => ! $row['balance']->hasDebt()])>
-                        {{ $row['balance']->isLate() ? 'En retard' : ($row['balance']->hasDebt() ? 'Pénalité' : 'Payé') }}
+                        {{ $row['balance']->isLate() ? 'En retard' : ($row['balance']->catchUp() > 0 ? 'À rattraper' : ($row['balance']->hasDebt() ? 'Pénalité' : 'Payé')) }}
                     </span>
                 </li>
             @endforeach

@@ -33,8 +33,7 @@ class MemberSpaceController extends Controller
 
         // US-05 : les autres membres seulement si le groupe l'a autorisé.
         $others = $group->rule('balances_visible_to_members', false)
-            ? $group->activeMemberships()->with('user')->get()->sortBy('user.name')
-                ->map(fn ($m) => ['membership' => $m, 'balance' => $ledger->balance($m)])
+            ? $ledger->rows($group->activeMemberships()->with('user')->get()->each->setRelation('group', $group)->sortBy('user.name'))
             : collect();
 
         return view('members.space', [

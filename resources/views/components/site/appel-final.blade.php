@@ -7,11 +7,11 @@
     <div class="mx-auto flex max-w-[1200px] flex-col items-center gap-6">
         <x-site.icone nom="motif-final" class="size-16 lg:size-20" />
         <h2 class="titre-xl">On cotise, on s'entraide.</h2>
-        <p class="texte-l text-white/90">Laissez les calculs à Alodo. Gardez le temps pour votre groupe.</p>
+        <p class="texte-l text-white">Laissez les calculs à Alodo. Gardez le temps pour votre groupe.</p>
         <div class="pt-2">
             <a href="{{ route('register') }}" class="btn btn-clair px-7">{{ $bouton }} <x-site.fleche /></a>
         </div>
         <a href="{{ \App\Support\Site::whatsapp() }}" target="_blank" rel="noopener" class="font-semibold underline underline-offset-2">Une question ? Parlez à quelqu'un sur WhatsApp</a>
-        <p class="text-sm leading-5 text-white/80">Prêt en 5 minutes · Gratuit jusqu'à 15 membres · Sans engagement</p>
+        <p class="text-sm leading-5 text-white">Prêt en 5 minutes · Gratuit jusqu'à 15 membres · Sans engagement</p>
     </div>
 </section>

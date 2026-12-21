@@ -53,8 +53,9 @@
         @endif
 
         @if ($canViewMembers && $activeRows->isNotEmpty())
-            <div class="mt-5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar"
-                 aria-valuemin="0" aria-valuemax="{{ $activeRows->count() }}" aria-valuenow="{{ $upToDate }}">
+            <div class="mt-5 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Membres à jour"
+                 aria-valuemin="0" aria-valuemax="{{ $activeRows->count() }}" aria-valuenow="{{ $upToDate }}"
+                 aria-valuetext="{{ $upToDate }} sur {{ $activeRows->count() }} à jour">
                 <div class="h-full rounded-full bg-[#3FA37F]" style="width: {{ round($upToDate / $activeRows->count() * 100) }}%"></div>
             </div>
             <p class="mt-2 text-sm text-white/70">{{ $upToDate }} sur {{ $activeRows->count() }} sont à jour</p>
@@ -102,7 +103,7 @@
                                     <p class="text-sm text-encre-doux">{{ $row['balance']->summary() }}{{ $m->active ? '' : ' · désactivé' }}</p>
                                 </div>
                                 <span @class(['pastille', 'pastille-retard' => $row['balance']->hasDebt(), 'pastille-ok' => ! $row['balance']->hasDebt()])>
-                                    {{ $row['balance']->isLate() ? 'En retard' : ($row['balance']->hasDebt() ? 'Pénalité' : 'Payé') }}
+                                    {{ $row['balance']->isLate() ? 'En retard' : ($row['balance']->catchUp() > 0 ? 'À rattraper' : ($row['balance']->hasDebt() ? 'Pénalité' : 'Payé')) }}
                                 </span>
                             </a>
                         </li>

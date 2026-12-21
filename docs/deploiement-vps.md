@@ -174,3 +174,5 @@ Détails : `docs/lot-11-explications.md` et `docs/lot-12-explications.md`.
 - [ ] Une sauvegarde manuelle réussie : `php artisan alodo:sauvegarde --verifier`, puis un test de restauration.
 - [ ] La sonde de disponibilité envoie bien une alerte (coupe Nginx 10 minutes pour essayer).
 - [ ] Ton compte est administrateur (`/admin` s'ouvre).
+- [ ] **Informations légales** complètes (QA-01) : sur ton ordinateur, `ALODO_LAUNCH_CHECK=1 php artisan test --filter=PlaceholderText` doit passer (plus aucun texte « à remplir » sur le site).
+- [ ] `SITE_WHATSAPP` rempli dans `shared/.env` (numéro du bouton WhatsApp du site).

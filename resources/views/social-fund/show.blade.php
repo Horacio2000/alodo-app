@@ -72,7 +72,7 @@
                 <x-field name="amount_fcfa" id="entree_montant" label="Montant (FCFA)" type="number" min="1" step="1" inputmode="numeric" required />
                 <x-field name="note" id="entree_motif" label="Motif" placeholder="Ex. Contribution de décembre" />
                 <input type="hidden" name="method" value="especes">
-                <x-field name="paid_on" id="entree_date" label="Date" type="date" :value="now()->toDateString()" :max="now()->toDateString()" required />
+                <x-field name="paid_on" id="entree_date" label="Date" type="date" :value="now()->toDateString()" :min="$group->starts_on->toDateString()" :max="now()->toDateString()" required />
                 @error('entree') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
                 <x-button variant="sombre" class="w-full" loading="Enregistrement…">Enregistrer l'entrée</x-button>
             </form>
@@ -102,7 +102,7 @@
                 <x-field name="amount_fcfa" id="sortie_montant" label="Montant (FCFA)" type="number" min="1" :max="max(1, $balance)" step="1" inputmode="numeric" required
                          :hint="'Au plus '.\App\Support\Fcfa::format($balance).' (le solde ne peut pas devenir négatif).'" />
                 <input type="hidden" name="method" value="especes">
-                <x-field name="paid_on" id="sortie_date" label="Date" type="date" :value="now()->toDateString()" :max="now()->toDateString()" required />
+                <x-field name="paid_on" id="sortie_date" label="Date" type="date" :value="now()->toDateString()" :min="$group->starts_on->toDateString()" :max="now()->toDateString()" required />
                 @error('sortie') <p class="text-sm text-rouge-texte">{{ $message }}</p> @enderror
                 <x-button class="w-full" loading="Enregistrement…">Enregistrer la sortie</x-button>
             </form>

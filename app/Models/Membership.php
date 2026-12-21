@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Adhésion d'une personne à un groupe, avec son rôle dans CE groupe (RM-18). */
-#[Fillable(['group_id', 'user_id', 'role', 'shares', 'active', 'access_token'])]
+#[Fillable(['group_id', 'user_id', 'role', 'shares', 'active', 'joined_on', 'access_token'])]
 #[Hidden(['access_token'])]
 class Membership extends Model
 {
@@ -26,7 +26,16 @@ class Membership extends Model
             'role' => Role::class,
             'shares' => 'integer',
             'active' => 'boolean',
+            'joined_on' => 'immutable_date', // QA-07 : null = membre depuis le début
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Un rôle ajouté, changé ou retiré : on oublie les rôles gardés pour cette requête (User::roleIn).
+        $forget = fn () => request()->attributes->remove(User::ROLES_CACHE);
+        static::saved($forget);
+        static::deleted($forget);
     }
 
     public function group(): BelongsTo

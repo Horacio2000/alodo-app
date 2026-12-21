@@ -94,6 +94,11 @@ class PenaltyService
         $created = 0;
         $cumulative = 0;
         foreach ($dates as $k => $dueOn) {
+            // QA-07 : une échéance d'avant l'arrivée du membre est « à rattraper », jamais pénalisée.
+            // Ses paiements comptent d'abord pour les échéances d'après son arrivée.
+            if ($membership->joined_on !== null && $dueOn->lt($membership->joined_on)) {
+                continue;
+            }
             $cumulative += $amounts[$k];
             if (in_array($dueOn->toDateString(), $already, true)) {
                 continue;

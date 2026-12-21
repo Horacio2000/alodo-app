@@ -71,13 +71,24 @@ class User extends Authenticatable
     /** Le rôle de cette personne dans un groupe donné, ou null si elle n'y est pas (ou plus). */
     public function roleIn(Group $group): ?Role
     {
-        $membership = $this->memberships()
-            ->where('group_id', $group->id)
-            ->where('active', true)
-            ->first();
+        // QA-09 : une page pose souvent la question 10 ou 15 fois (chaque @can, chaque bouton).
+        // La réponse est gardée le temps de la requête HTTP ; Membership l'oublie dès qu'un rôle change.
+        $roles = request()->attributes->get(self::ROLES_CACHE, []);
+        $key = $this->id.':'.$group->id;
 
-        return $membership?->role;
+        if (! array_key_exists($key, $roles)) {
+            $roles[$key] = $this->memberships()
+                ->where('group_id', $group->id)
+                ->where('active', true)
+                ->first()?->role;
+            request()->attributes->set(self::ROLES_CACHE, $roles);
+        }
+
+        return $roles[$key];
     }
+
+    /** Nom de la petite mémoire des rôles, rangée dans la requête en cours. */
+    public const ROLES_CACHE = 'alodo.roles';
 
     public function isPresidentOf(Group $group): bool
     {

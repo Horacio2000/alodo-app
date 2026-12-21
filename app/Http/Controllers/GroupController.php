@@ -46,9 +46,8 @@ class GroupController extends Controller
 
         // Tableau de bord du groupe (F-15, version simple) : chaque membre et son solde calculé.
         $members = $canViewMembers
-            ? $group->memberships()->with('user')->get()
-                ->sortBy([['active', 'desc'], ['user.name', 'asc']])
-                ->map(fn ($m) => ['membership' => $m, 'balance' => $ledger->balance($m)])
+            ? $ledger->rows($group->memberships()->with('user')->get()->each->setRelation('group', $group)
+                ->sortBy([['active', 'desc'], ['user.name', 'asc']]))
             : collect();
 
         $cycle = $group->currentCycle();

@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Models\Group;
 use App\Models\Operation;
 use App\Services\Ledger\SocialFundService;
+use App\Support\PaymentDate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -47,9 +48,9 @@ class SocialFundController extends Controller
             'membership_id' => ['nullable', 'integer', Rule::exists('memberships', 'id')->where('group_id', $group->id)],
             'amount_fcfa' => ['required', 'integer', 'min:1', 'max:100000000'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
+            'paid_on' => PaymentDate::rules($group), // QA-06
             'note' => ['nullable', 'string', 'max:500'],
-        ], [], ['membership_id' => 'membre', 'amount_fcfa' => 'montant', 'paid_on' => 'date', 'note' => 'motif']);
+        ], PaymentDate::messages($group), ['membership_id' => 'membre', 'amount_fcfa' => 'montant', 'paid_on' => 'date', 'note' => 'motif']);
 
         return $this->attempt(fn () => $this->fund->deposit(
             $group,
@@ -71,8 +72,8 @@ class SocialFundController extends Controller
             'memberships' => ['required', 'array', 'min:1'],
             'memberships.*' => ['integer'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
-        ], ['memberships.required' => 'Cochez au moins un membre.'], ['paid_on' => 'date']);
+            'paid_on' => PaymentDate::rules($group), // QA-06
+        ], ['memberships.required' => 'Cochez au moins un membre.'] + PaymentDate::messages($group), ['paid_on' => 'date']);
 
         try {
             $count = $this->fund->collectContributions(
@@ -99,8 +100,8 @@ class SocialFundController extends Controller
             'reason' => ['required', Rule::in(array_keys(SocialFundService::REASONS))],
             'details' => ['nullable', 'string', 'max:500'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
-        ], [], ['membership_id' => 'bénéficiaire', 'amount_fcfa' => 'montant', 'reason' => 'motif', 'paid_on' => 'date']);
+            'paid_on' => PaymentDate::rules($group), // QA-06
+        ], PaymentDate::messages($group), ['membership_id' => 'bénéficiaire', 'amount_fcfa' => 'montant', 'reason' => 'motif', 'paid_on' => 'date']);
 
         return $this->attempt(fn () => $this->fund->withdraw(
             $group,

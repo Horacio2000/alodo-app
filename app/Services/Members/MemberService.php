@@ -31,6 +31,9 @@ class MemberService
                 'user_id' => $user->id,
                 'role' => Role::Membre,
                 'shares' => $shares,
+                // QA-07 : arrivé après la première échéance, on retient sa date d'arrivée. Les échéances
+                // d'avant sont « à rattraper », sans pénalité. Avant ou le jour même : membre depuis le début.
+                'joined_on' => today()->greaterThan($group->starts_on) ? today() : null,
             ]);
 
             AuditLogger::record('member.added', $actor, $group->id, ['membership_id' => $membership->id, 'shares' => $shares]);

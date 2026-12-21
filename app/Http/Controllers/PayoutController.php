@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\Operation;
 use App\Services\Receipts\ReceiptText;
 use App\Services\Turns\PayoutService;
+use App\Support\PaymentDate;
 use App\Support\WhatsApp;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -44,8 +45,8 @@ class PayoutController extends Controller
         $data = $request->validate([
             'turn_id' => ['required', 'integer'],
             'method' => ['required', Rule::enum(PaymentMethod::class)],
-            'paid_on' => ['required', 'date', 'before_or_equal:today'],
-        ]);
+            'paid_on' => PaymentDate::rules($group), // QA-06
+        ], PaymentDate::messages($group), ['turn_id' => 'tour', 'method' => 'moyen de paiement', 'paid_on' => 'date du versement']);
 
         $turn = $payouts->nextTurn($group);
         // Le formulaire montrait un tour précis : s'il a été versé entre-temps, on n'en verse pas un autre.

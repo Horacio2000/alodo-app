@@ -19,12 +19,19 @@ final readonly class Balance
         public int $paidOnNext,         // déjà versé sur cette prochaine échéance (paiement partiel)
         public ?int $dueTotal = null,   // total dû à ce jour (si null : perPeriod x dueCount)
         public int $penalties = 0,      // pénalités pas encore payées (F-12), à part des cotisations
+        public int $dueBeforeJoining = 0, // QA-07 : part du dû qui tombait AVANT l'arrivée du membre
     ) {}
 
     /** La même situation, avec les pénalités restant à payer. */
     public function withPenalties(int $penalties): self
     {
-        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, max(0, $penalties));
+        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, max(0, $penalties), $this->dueBeforeJoining);
+    }
+
+    /** La même situation, en sachant combien était dû avant l'arrivée du membre (QA-07). */
+    public function withDueBeforeJoining(int $amount): self
+    {
+        return new self($this->perPeriod, $this->dueCount, $this->paid, $this->nextUnpaidDueOn, $this->paidOnNext, $this->dueTotal, $this->penalties, max(0, $amount));
     }
 
     public function due(): int
@@ -44,9 +51,21 @@ final readonly class Balance
         return max(0, $this->paid - $this->due());
     }
 
+    /**
+     * QA-07 : ce qu'un membre arrivé en cours de cycle doit encore pour les échéances d'AVANT son arrivée.
+     * Ses paiements règlent d'abord les échéances d'après son arrivée : c'est le rattrapage qui attend.
+     */
+    public function catchUp(): int
+    {
+        $lateAfterJoining = max(0, $this->due() - $this->dueBeforeJoining - $this->paid);
+
+        return $this->late() - $lateAfterJoining;
+    }
+
+    /** En retard = une échéance d'après son arrivée n'est pas réglée. Le rattrapage n'est pas un retard. */
     public function isLate(): bool
     {
-        return $this->late() > 0;
+        return $this->late() - $this->catchUp() > 0;
     }
 
     /** Tout ce que le membre doit aujourd'hui : cotisations en retard + pénalités. */
@@ -64,8 +83,11 @@ final readonly class Balance
     /** Phrase courte pour l'écran et les reçus. */
     public function summary(): string
     {
+        $catchUp = $this->catchUp();
         $text = match (true) {
-            $this->late() > 0 => 'En retard de '.Fcfa::format($this->late()),
+            $this->isLate() && $catchUp > 0 => 'En retard de '.Fcfa::format($this->late() - $catchUp).', à rattraper '.Fcfa::format($catchUp),
+            $this->isLate() => 'En retard de '.Fcfa::format($this->late()),
+            $catchUp > 0 => 'À rattraper : '.Fcfa::format($catchUp),
             $this->advance() > 0 => 'À jour, avance de '.Fcfa::format($this->advance()),
             default => 'À jour',
         };

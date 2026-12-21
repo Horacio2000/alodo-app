@@ -43,3 +43,58 @@ jobs:
           cp .env.example .env
           php artisan key:generate
           php artisan test --log-junit junit.xml || (php .github/scripts/junit-annotations.php junit.xml; exit 1)
+
+  # QA lot 1 : tests dans un vrai navigateur (Playwright) avec axe-core, qui vérifie l'accessibilité
+  # (contrastes, libellés, titres…) des pages clés. Le job échoue sur toute violation grave ou critique.
+  navigateur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      E2E_URL: http://127.0.0.1:8000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_sqlite, intl, mbstring
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Dépendances et construction
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+
+      - name: Base de test et serveur
+        run: |
+          cp .env.example .env
+          # « php artisan serve » relit le fichier .env : on y écrit la base jetable SQLite et
+          # des envois en journal (aucun vrai e-mail ni WhatsApp pendant les tests).
+          sed -i -e 's/^DB_CONNECTION=.*/DB_CONNECTION=sqlite/' -e "s|^DB_DATABASE=.*|DB_DATABASE=$PWD/database/e2e.sqlite|" \
+                 -e 's/^MAIL_MAILER=.*/MAIL_MAILER=log/' .env
+          php artisan key:generate
+          touch database/e2e.sqlite
+          php artisan migrate --seed --seeder=E2eSeeder --force
+          php artisan serve --host=127.0.0.1 --port=8000 > storage/logs/serve.log 2>&1 &
+          sleep 3
+
+      - name: Tests navigateur et accessibilité (axe)
+        run: npm run test:e2e
+
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: |
+            test-results/
+            storage/logs/
+          retention-days: 7
