@@ -1,5 +1,5 @@
 // Tests dans un vrai navigateur (QA lot 1) : ce que PHPUnit ne voit pas (mise en page, accessibilité).
-// Lancer : npm run test:e2e   (le serveur Laravel doit tourner sur E2E_URL, voir tests/e2e/README.md)
+// Lancer : npm run test:e2e   (le serveur Laravel doit tourner sur E2E_URL : voir tests/e2e/README.md)
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
