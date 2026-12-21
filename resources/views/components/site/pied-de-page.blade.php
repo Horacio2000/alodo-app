@@ -36,19 +36,19 @@
             <nav class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 lg:flex lg:gap-[72px]" aria-label="Pied de page">
                 @foreach ($columns as $title => $items)
                     <div class="flex flex-col gap-3.5">
-                        <p class="etiquette text-white/50">{{ $title }}</p>
+                        <p class="etiquette text-white/60">{{ $title }}</p>
                         @foreach ($items as [$label, $href])
                             @if ($href)
                                 <a href="{{ $href }}" class="text-[15px] leading-6 hover:underline">{{ $label }}</a>
                             @else
-                                <span class="text-[15px] leading-6 text-white/45">{{ $label }} <span class="text-xs">(bientôt)</span></span>
+                                <span class="text-[15px] leading-6 text-white/60">{{ $label }} <span class="text-xs">(bientôt)</span></span>
                             @endif
                         @endforeach
                     </div>
                 @endforeach
             </nav>
         </div>
-        <div class="flex flex-col gap-2 border-t border-white/15 pt-6 text-sm leading-5 text-white/55 lg:flex-row lg:justify-between">
+        <div class="flex flex-col gap-2 border-t border-white/15 pt-6 text-sm leading-5 text-white/60 lg:flex-row lg:justify-between">
             {{-- L'année se met à jour toute seule chaque 1er janvier. --}}
             <p>© {{ now()->year }} Alodo. Tous droits réservés.</p>
             <p>Alodo ne détient jamais l'argent des membres.</p>

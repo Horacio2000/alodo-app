@@ -20,7 +20,7 @@
         {{-- Bouton « à l'épreuve des messageries » : un lien dans une case de tableau colorée. --}}
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
             <tr>
-                <td style="background-color:#D94535;border-radius:999px;">
+                <td style="background-color:#CC3D2E;border-radius:999px;">
                     <a href="{{ $link }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;border-radius:999px;">Me connecter à Alodo</a>
                 </td>
             </tr>
