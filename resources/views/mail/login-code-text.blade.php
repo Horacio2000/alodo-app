@@ -1,10 +1,16 @@
-Alodo
+ALODO
 
 Votre code de connexion : {{ $code }}
+Valable {{ $ttlMinutes }} minutes.
 @if ($link)
 
-Ou connectez-vous en un clic : {{ $link }}
+Ou connectez-vous en un clic :
+{{ $link }}
 @endif
 
-Valable {{ $ttlMinutes }} minutes. Ne le partagez avec personne : Alodo ne vous le demandera jamais.
-Si vous n'avez rien demandé, ignorez cet e-mail.
+Ne partagez jamais ce code. L'équipe Alodo ne vous le demandera jamais, ni par téléphone, ni sur WhatsApp.
+
+Vous recevez cet e-mail car un code de connexion a été demandé pour votre compte Alodo. Si ce n'est pas vous, ignorez-le.
+
+© {{ now()->year }} Alodo. Tous droits réservés.
+{{ url('/') }}
