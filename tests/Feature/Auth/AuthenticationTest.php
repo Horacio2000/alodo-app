@@ -93,11 +93,17 @@ class AuthenticationTest extends TestCase
         $this->assertEmpty($this->whatsapp->sent, 'pas de message envoyé pour rien');
     }
 
-    public function test_s_inscrire_avec_un_numero_deja_inscrit_connecte_sans_changer_le_nom(): void
+    public function test_s_inscrire_avec_un_numero_deja_inscrit_renvoie_vers_la_connexion_par_code(): void
     {
+        // C-1 : l'inscription n'envoie plus de code pour un numéro déjà inscrit. On passe par
+        // « Recevoir un code », qui écrit seulement au numéro ou à l'e-mail enregistrés du compte.
         $user = User::factory()->create(['phone' => '+2290197000000', 'name' => 'Afi Dossou']);
 
-        $this->post('/inscription', ['name' => 'Quelqu\'un d\'autre', 'phone' => '0197000000']);
+        $this->post('/inscription', ['name' => 'Quelqu\'un d\'autre', 'phone' => '0197000000'])
+            ->assertRedirect(route('login.code'));
+        $this->assertNull($this->whatsapp->lastCode());
+
+        $this->post('/connexion/code', ['phone' => '0197000000']);
         $this->post(route('verify.store'), ['code' => $this->whatsapp->lastCode()]);
 
         $this->assertAuthenticatedAs($user);
