@@ -105,21 +105,26 @@ class OtpService
             return OtpResult::Expired;
         }
 
-        if ($otp->attempts >= $maxAttempts) {
+        // F-4 : on compte l'essai AVANT de comparer (même un bon code consomme un essai), en UNE requête
+        // qui vérifie elle-même la limite : « attempts + 1 … where attempts < 5 ». Si deux essais arrivent
+        // en même temps, la base les traite l'un après l'autre, et jamais plus de 5 ne sont comptés.
+        $counted = OtpCode::whereKey($otp->id)
+            ->where('attempts', '<', $maxAttempts)
+            ->whereNull('consumed_at')
+            ->increment('attempts');
+        if ($counted === 0) {
             return OtpResult::TooManyAttempts;
         }
-
-        // On compte l'essai AVANT de comparer : même un bon code consomme un essai.
-        $otp->increment('attempts');
+        $otp->refresh();
 
         if (! Hash::check($code, $otp->code_hash)) {
             return $otp->attempts >= $maxAttempts ? OtpResult::TooManyAttempts : OtpResult::Invalid;
         }
 
-        // Usage unique : le code ne pourra plus resservir.
-        $otp->update(['consumed_at' => now()]);
+        // Usage unique, lui aussi atomique : si deux bons essais arrivent ensemble, un seul consomme le code.
+        $consumed = OtpCode::whereKey($otp->id)->whereNull('consumed_at')->update(['consumed_at' => now()]);
 
-        return OtpResult::Valid;
+        return $consumed === 1 ? OtpResult::Valid : OtpResult::Expired;
     }
 
     /**
@@ -135,7 +140,10 @@ class OtpService
             return null;
         }
 
-        $otp->update(['consumed_at' => now()]);
+        // F-4 : usage unique atomique, comme le code.
+        if (OtpCode::whereKey($otp->id)->whereNull('consumed_at')->update(['consumed_at' => now()]) !== 1) {
+            return null;
+        }
 
         return $otp->phone;
     }

@@ -100,4 +100,26 @@ class SecurityHardeningTest extends TestCase
         }
         $this->assertSame(4, $user->pushSubscriptions()->count());
     }
+
+    public function test_f4_l_essai_d_un_code_est_compte_en_une_seule_operation_atomique(): void
+    {
+        $code = app(\App\Services\Auth\OtpService::class)->send('+2290197000001');
+
+        // Deux essais envoyés en même temps ne doivent pas pouvoir dépasser la limite : le compteur
+        // est augmenté par UNE requête qui vérifie la limite elle-même (« … where attempts < 5 »).
+        $updates = [];
+        \Illuminate\Support\Facades\DB::listen(function ($query) use (&$updates) {
+            if (str_starts_with(strtolower($query->sql), 'update "otp_codes"') && str_contains($query->sql, 'attempts')) {
+                $updates[] = $query->sql;
+            }
+        });
+        app(\App\Services\Auth\OtpService::class)->verify('+2290197000001', '000000' === $code ? '111111' : '000000');
+
+        $this->assertNotEmpty($updates);
+        $this->assertMatchesRegularExpression('/"attempts" < \?/', $updates[0]);
+
+        // Le code a atteint la limite : même le bon code est refusé.
+        \App\Models\OtpCode::query()->update(['attempts' => config('alodo.otp.max_attempts')]);
+        $this->assertSame(\App\Services\Auth\OtpResult::TooManyAttempts, app(\App\Services\Auth\OtpService::class)->verify('+2290197000001', $code));
+    }
 }
