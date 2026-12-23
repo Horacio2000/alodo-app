@@ -59,6 +59,9 @@ return [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
         'subject' => env('VAPID_SUBJECT', 'mailto:contact@alodo.bj'),
+        // F-3 : les seuls serveurs que le nôtre accepte d'appeler pour une notification. Ce sont ceux
+        // des navigateurs (Chrome/Android, Firefox, Safari, Edge). Toute autre adresse est refusée.
+        'allowed_hosts' => ['fcm.googleapis.com', 'android.googleapis.com', '.push.services.mozilla.com', '.push.apple.com', '.notify.windows.com'],
     ],
 
 ];

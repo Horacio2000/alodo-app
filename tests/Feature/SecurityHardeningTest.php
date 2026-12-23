@@ -80,4 +80,24 @@ class SecurityHardeningTest extends TestCase
             ->put(route('profile.update'), ['name' => $user->name, 'photo' => \Illuminate\Http\UploadedFile::fake()->image('normale.png', 800, 800)])
             ->assertSessionHasNoErrors();
     }
+
+    public function test_f3_les_notifications_ne_partent_que_vers_les_services_de_notification_connus(): void
+    {
+        $user = User::factory()->create();
+        $keys = ['p256dh' => str_repeat('a', 87), 'auth' => str_repeat('b', 22)];
+
+        // Une adresse interne ou inconnue : le serveur ne doit jamais aller l'appeler.
+        foreach (['https://127.0.0.1/piege', 'https://intranet.example.com/x', 'https://fcm.googleapis.com.example.com/x'] as $endpoint) {
+            $this->actingAs($user)->postJson(route('notifications.push.subscribe'), ['endpoint' => $endpoint, 'keys' => $keys])
+                ->assertUnprocessable();
+        }
+
+        // Les vrais services des navigateurs (Chrome, Firefox, Safari, Edge) restent acceptés.
+        foreach (['https://fcm.googleapis.com/fcm/send/abc', 'https://updates.push.services.mozilla.com/wpush/v2/abc',
+            'https://web.push.apple.com/abc', 'https://wns2-par02p.notify.windows.com/w/?token=abc'] as $endpoint) {
+            $this->actingAs($user)->postJson(route('notifications.push.subscribe'), ['endpoint' => $endpoint, 'keys' => $keys])
+                ->assertNoContent();
+        }
+        $this->assertSame(4, $user->pushSubscriptions()->count());
+    }
 }
