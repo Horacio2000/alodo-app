@@ -8,6 +8,19 @@
     <p class="text-sm text-encre-doux">Qui vous êtes, depuis quand vous gérez des tontines, où vous vous réunissez.</p>
 </div>
 
+{{-- SEO : le créateur décide si sa page publique peut apparaître sur Google. Privée par défaut. --}}
+<div class="space-y-2 rounded-2xl border border-bordure p-4">
+    <label class="flex min-h-12 items-start gap-3">
+        <input type="checkbox" name="is_public" value="1" class="mt-1 size-5" aria-describedby="is_public_aide"
+               @checked(old('is_public', $mutuelle->is_public))>
+        <span class="font-semibold">Afficher la page de ma Mutuelle sur Google</span>
+    </label>
+    <p id="is_public_aide" class="text-sm text-encre-doux">
+        Si vous cochez, toute personne qui cherche le nom de votre Mutuelle peut trouver sa page : nom, description, responsable, règlement et liste des groupes. Les montants collectés et les noms des membres ne sont jamais affichés.
+        Sans cocher, la page reste ouverte avec son lien, pour les personnes à qui vous l'envoyez.
+    </p>
+</div>
+
 <x-field name="banner" label="Bannière" type="file" accept="image/jpeg,image/png,image/webp"
          hint="Image large (format 3 x 1). Elle sera recadrée et allégée automatiquement." />
 @if ($mutuelle->banner_path)

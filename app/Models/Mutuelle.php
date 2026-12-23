@@ -14,11 +14,17 @@ use Illuminate\Support\Facades\Storage;
  * Mutuelle : vitrine d'un responsable qui regroupe ses groupes (F-26).
  * Elle ne détient ni fonds, ni solde, ni caisse (RM-31).
  */
-#[Fillable(['owner_user_id', 'name', 'slug', 'description', 'banner_path', 'rules_text', 'rules_pdf_path'])]
+#[Fillable(['owner_user_id', 'name', 'slug', 'description', 'banner_path', 'rules_text', 'rules_pdf_path', 'is_public'])]
 class Mutuelle extends Model
 {
     /** @use HasFactory<MutuelleFactory> */
     use HasFactory;
+
+    /** is_public : la page /m/{slug} peut apparaître sur Google (choix du créateur, false par défaut). */
+    protected function casts(): array
+    {
+        return ['is_public' => 'boolean'];
+    }
 
     public function owner(): BelongsTo
     {

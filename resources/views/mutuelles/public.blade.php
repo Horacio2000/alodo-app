@@ -3,13 +3,22 @@
     INTERDIT ici : soldes, montants collectés, noms de membres.
     Autorisé : présentation, responsable, règlement, et les RÈGLES des groupes (dont la commission, RM-25).
 --}}
-<x-layout :title="$mutuelle->name">
+{{-- SEO : Google ne voit la page que si le créateur l'a rendue publique (is_public). --}}
+@php
+    // Title : « {Nom} : groupes et règlement · Alodo », ou « {Nom} · Alodo » si c'est trop long (60 caractères max).
+    $seoTitle = mb_strlen($mutuelle->name) <= 30 ? $mutuelle->name.' : groupes et règlement' : $mutuelle->name;
+    $seoDescription = $mutuelle->description
+        ? rtrim(Str::limit($mutuelle->description, 105, ''), " .\n").'. Voyez ses groupes et son règlement sur Alodo.'
+        : 'Les groupes et le règlement de '.$mutuelle->name.', sur Alodo.';
+@endphp
+<x-layout :title="$seoTitle" :indexable="$mutuelle->is_public">
     <x-slot:head>
-        <meta name="description" content="{{ Str::limit($mutuelle->description, 150) }}">
+        <link rel="canonical" href="{{ route('mutuelles.public', $mutuelle) }}">
+        <meta name="description" content="{{ $seoDescription }}">
+        <meta property="og:type" content="website">
         <meta property="og:title" content="{{ $mutuelle->name }}">
-        @if ($mutuelle->banner_path)
-            <meta property="og:image" content="{{ $mutuelle->bannerUrl() }}">
-        @endif
+        <meta property="og:url" content="{{ route('mutuelles.public', $mutuelle) }}">
+        <meta property="og:image" content="{{ $mutuelle->bannerUrl() ?? asset('site/og-image.png') }}">
     </x-slot:head>
 
     @if ($mutuelle->banner_path)
@@ -69,4 +78,11 @@
             @endif
         </section>
     @endif
+
+    {{-- SEO : la page reçoit des visiteurs de Google, on leur montre l'action principale du site. --}}
+    <section class="carte mt-4 flex flex-col items-start gap-3">
+        <h2 class="text-xl">Vous gérez aussi une tontine ?</h2>
+        <p class="text-encre-doux">Alodo calcule les cotisations, les tours et les retards, et envoie les reçus sur WhatsApp.</p>
+        <a href="{{ route('register') }}" class="btn btn-primaire btn-compact">Créer mon groupe gratuitement</a>
+    </section>
 </x-layout>

@@ -32,7 +32,7 @@ class MutuelleController extends Controller
 
         $mutuelle = $this->service->create(
             $request->user(),
-            $request->safe()->only(['name', 'description', 'rules_text']),
+            $request->safe()->only(['name', 'description', 'rules_text']) + ['is_public' => $request->boolean('is_public')],
             $request->file('banner'),
             $request->file('rules_pdf'),
         );
@@ -64,7 +64,7 @@ class MutuelleController extends Controller
         $this->service->update(
             $mutuelle,
             $request->user(),
-            $request->safe()->only(['name', 'description', 'rules_text']),
+            $request->safe()->only(['name', 'description', 'rules_text']) + ['is_public' => $request->boolean('is_public')],
             $request->file('banner'),
             $request->file('rules_pdf'),
             $request->boolean('remove_rules_pdf'),

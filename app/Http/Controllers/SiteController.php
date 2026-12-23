@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\Mutuelle;
 use App\Support\Phone;
 use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
@@ -91,6 +92,10 @@ class SiteController extends Controller
                 ->filter(fn (string $locale) => Site::indexable($page, $locale))
                 ->map(fn (string $locale) => Site::url($page, $locale)))
             ->map(fn (string $url) => '<url><loc>'.e($url).'</loc><lastmod>'.$lastmod.'</lastmod></url>')
+            ->implode('');
+        // Les pages de Mutuelle que leur créateur a rendues publiques (is_public), avec leur date de mise à jour.
+        $urls .= Mutuelle::where('is_public', true)->orderBy('id')->get(['slug', 'updated_at'])
+            ->map(fn (Mutuelle $m) => '<url><loc>'.e(route('mutuelles.public', $m)).'</loc><lastmod>'.$m->updated_at->format('Y-m-d').'</lastmod></url>')
             ->implode('');
 
         return response('<?xml version="1.0" encoding="UTF-8"?>'
