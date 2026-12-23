@@ -1,4 +1,5 @@
 {{-- Page Sécurité (Figma : « 3 · Sécurité »). --}}
+@php use App\Support\Site; @endphp
 <x-site.layout page="securite">
 
     <section class="bg-encre text-white">
@@ -80,6 +81,8 @@
                     <p class="text-encre-doux">Alodo sert aux tontines et associations entre personnes qui se connaissent. Nous n'acceptons pas les tontiniers, les collecteurs ni l'Adogbè.</p>
                 </div>
             </div>
+            {{-- Maillage interne (docs/seo.md) : des ancres qui disent où mène le lien. --}}
+            <p class="text-encre-doux">Pour aller plus loin : <a href="{{ Site::url('confidentialite') }}" class="lien">comment nous protégeons vos données</a>, <a href="{{ Site::url('faq') }}" class="lien">vos questions sur l'argent du groupe</a> et <a href="{{ Site::url('tarifs') }}" class="lien">le prix pour votre groupe</a>.</p>
         </div>
     </section>
 

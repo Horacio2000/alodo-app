@@ -10,7 +10,7 @@
                 Pour les tontines et les associations du Bénin
             </p>
             <h1 class="titre-xl">Votre tontine, sans cahier ni calculs.</h1>
-            <p class="texte-l text-encre-doux">Alodo calcule les cotisations, les tours et les pénalités à votre place. Chaque membre reçoit son reçu sur WhatsApp. Et l'argent reste toujours dans la caisse du groupe.</p>
+            <p class="texte-l text-encre-doux">L'application qui tient les comptes de votre tontine : Alodo calcule les cotisations, les tours et les pénalités à votre place. Chaque membre reçoit son reçu sur WhatsApp. Et l'argent reste toujours dans la caisse du groupe.</p>
             <div class="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <a href="{{ route('register') }}" class="btn btn-primaire sm:whitespace-nowrap px-7">Créer mon groupe gratuitement <x-site.fleche /></a>
                 <a href="#comment-ca-marche" class="flex items-center gap-2 whitespace-nowrap font-semibold hover:text-rouge-texte">

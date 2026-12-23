@@ -3,6 +3,7 @@
     Le bloc « commission du responsable » vient du document des textes (exemple 12 × 5 000 F = 60 000 F) :
     il n'est pas dans la maquette, on l'a dessiné avec les mêmes éléments (titre de section, cartes).
 --}}
+@php use App\Support\Site; @endphp
 <x-site.layout page="tontine-rotative">
 
     <section class="site-conteneur grid items-center gap-12 pb-16 pt-10 lg:grid-cols-[1fr_480px] lg:gap-16 lg:pb-24 lg:pt-[72px]">
@@ -61,7 +62,7 @@
         <div class="site-conteneur site-section grid items-center gap-12 lg:grid-cols-2">
             <div class="flex flex-col gap-8">
                 <x-site.titre-section etiquette="Exemple chiffré" titre="20 membres × 5 000 FCFA par semaine." :clair="true">
-                    <p class="texte-l text-white/85">Alodo calcule pour vous la cagnotte, les tours et les retards.</p>
+                    <p class="texte-l text-white/85">Alodo calcule pour vous la cagnotte, les tours et les retards. <a href="{{ Site::url('tarifs') }}" class="font-semibold underline underline-offset-2">Le prix pour un groupe de 20</a>.</p>
                 </x-site.titre-section>
                 <dl class="grid grid-cols-3 gap-3">
                     @foreach ([['100 000 F', 'par tour'], ['20', 'tours'], ['20', 'semaines']] as [$value, $label])
@@ -133,7 +134,9 @@
 
     {{-- Questions --}}
     <section class="site-conteneur site-section grid gap-10 pt-0 lg:grid-cols-[1fr_560px] lg:pt-0">
-        <x-site.titre-section etiquette="Questions fréquentes" titre="Tontine rotative" />
+        <x-site.titre-section etiquette="Questions fréquentes" titre="Vos questions sur la tontine rotative.">
+            <p class="text-encre-doux"><a href="{{ Site::url('faq') }}" class="lien">Toutes les questions sur Alodo</a>, dont l'ordre des tours.</p>
+        </x-site.titre-section>
         <div>
             <x-site.question question="Peut-on échanger deux tours ?" :ouvert="true">Oui, le trésorier le note et tout le monde le voit.</x-site.question>
             <x-site.question question="Et si un membre ne paie pas avant son tour ?">Alodo le signale au trésorier avant le versement.</x-site.question>

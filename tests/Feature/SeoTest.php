@@ -107,4 +107,39 @@ class SeoTest extends TestCase
         $this->assertStringContainsString('Disallow: /profil', $robots);
         $this->assertStringContainsString('Disallow: /notifications', $robots);
     }
+
+    public function test_les_titres_decrivent_la_page(): void
+    {
+        $rejoindre = $this->get(Site::url('rejoindre', 'fr'))->getContent();
+        $this->assertMatchesRegularExpression('/<h1[^>]*>.*Votre trésorier vous invite.*votre groupe sur Alodo\..*<\/h1>/s', $rejoindre);
+
+        foreach (array_keys(Site::PAGES) as $page) {
+            // Le bandeau rouge de fin de page n'est pas un titre de section : il ne doit pas être un H2.
+            $this->assertDoesNotMatchRegularExpression('/<h2[^>]*>\s*On cotise, on s\'entraide/', $this->get(Site::url($page, 'fr'))->getContent(), $page);
+        }
+        $this->get(Site::url('tontine-rotative', 'fr'))->assertSee('Vos questions sur la tontine rotative');
+        $this->get(Site::url('tarifs', 'fr'))->assertSee('<h2 class="sr-only">Les offres</h2>', false);
+        $this->get(Site::url('accueil', 'fr'))->assertSee("L'application qui tient les comptes de votre tontine", false);
+    }
+
+    public function test_le_maillage_interne_relie_les_pages_entre_elles(): void
+    {
+        // Liens dans le contenu (hors en-tête et pied de page) : chaque page renvoie vers les pages proches.
+        $expected = [
+            'accueil' => ['tontine-rotative', 'securite', 'tarifs', 'faq'],
+            'tarifs' => ['faq', 'securite', 'tontine-rotative'],
+            'securite' => ['confidentialite', 'faq', 'tarifs'],
+            'faq' => ['securite', 'tarifs', 'tontine-rotative'],
+            'contact' => ['faq'],
+            'tontine-rotative' => ['tarifs', 'faq'],
+        ];
+
+        foreach ($expected as $page => $targets) {
+            $html = $this->get(Site::url($page, 'fr'))->getContent();
+            $main = preg_replace('/<header.*?<\/header>|<footer.*?<\/footer>/s', '', $html);
+            foreach ($targets as $target) {
+                $this->assertTrue(str_contains($main, 'href="'.Site::url($target, 'fr').'"'), "{$page} doit renvoyer vers {$target}");
+            }
+        }
+    }
 }

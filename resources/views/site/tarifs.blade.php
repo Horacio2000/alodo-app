@@ -103,6 +103,7 @@
     <section class="site-conteneur site-section grid gap-10 lg:grid-cols-[1fr_560px]">
         <x-site.titre-section etiquette="Questions fréquentes" titre="Questions sur le paiement">
             <p class="text-encre-doux">Une autre question ? <a href="{{ Site::whatsapp() }}" target="_blank" rel="noopener" class="lien">Écrivez-nous sur WhatsApp</a>, une personne vous répond.</p>
+            <p class="text-encre-doux">Voir aussi <a href="{{ Site::url('faq') }}" class="lien">toutes les questions sur l'abonnement</a>, <a href="{{ Site::url('securite') }}" class="lien">pourquoi l'argent ne passe pas par Alodo</a> et <a href="{{ Site::url('tontine-rotative') }}" class="lien">l'exemple d'une tontine rotative de 20 membres</a>.</p>
         </x-site.titre-section>
         <div>
             <x-site.question question="Comment je paie l'abonnement ?" :ouvert="true">Par Mobile Money, depuis le compte du groupe ou du trésorier.</x-site.question>
