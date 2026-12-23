@@ -236,7 +236,7 @@ Les longueurs ont été comptées par un script. Toutes les `title` font 60 cara
 #### Tarifs · `/tarifs`
 
 - **title (60)** : Tarif d'une application de tontine : prix par groupe · Alodo
-- **description (141)** : Un seul prix pour tout le groupe, pas un prix par membre. Comparez l'offre gratuite et l'offre Tontine, puis créez votre groupe gratuitement.
+- **description (144)** : Un seul prix pour tout le groupe, pas par membre : gratuit jusqu'à 15 membres actifs, puis 2 000 FCFA par mois. Créez votre groupe gratuitement.
 - **Mot-clé principal :** prix application tontine (comparer).
 - **Mots-clés secondaires :**
   - tontine gratuite (comparer) ;
@@ -305,8 +305,8 @@ Les longueurs ont été comptées par un script. Toutes les `title` font 60 cara
   - pénalité de retard tontine (s'informer).
 - **Titres :**
   - le H1 « Gérez l'ordre des tours sans dispute. » devient « Gérez l'ordre des tours, visible par tous. ». On ne peut pas garantir qu'il n'y aura aucune dispute, mais on peut dire ce que fait Alodo ;
-  - « Afi, trésorière… » devient « Exemple : une tontine de 20 membres » ;
-  - le H2 « Tontine rotative », qui répète le H1, devient « Créer votre tontine rotative ».
+  - « Afi, trésorière d'une tontine de 20 membres » reste : la section « Exemple chiffré » qui suit dit déjà « 20 membres × 5 000 FCFA » ;
+  - le H2 « Tontine rotative », qui répète le H1, devient « Vos questions sur la tontine rotative. ».
 - **Maillage :**
   - vers Tarifs : « le prix pour un groupe de 20 » ;
   - vers FAQ : « comment changer l'ordre des tours » ;
@@ -413,7 +413,7 @@ Si tu es d'accord :
 - les promesses sont remplacées (§ 2.5) ;
 - les pages de Mutuelle sont publiques ou privées au choix du créateur.
 
-**Encore à décider :** les offres de la page Tarifs (§ 2.6).
+**Décidé aussi :** la page Tarifs passe à deux offres (§ 2.6). Tout est fait sur la branche `feat/seo-etape-3`.
 
 ## 2.5 · Les promesses, remplacées par des faits
 
