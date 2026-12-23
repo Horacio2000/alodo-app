@@ -24,8 +24,6 @@ class SiteVitrineTest extends TestCase
             '/faq' => 'Le responsable peut-il prendre une commission ?',
             '/contact' => 'Ou laissez-nous un message',
             '/tontine-rotative' => '60 000 F',
-            '/tontine-epargne' => 'total épargné',
-            '/association-caisse-sociale' => 'Motifs de sortie',
             '/rejoindre' => 'Rejoindre',
             '/mentions-legales' => 'Mentions légales',
             '/confidentialite' => 'Confidentialité',

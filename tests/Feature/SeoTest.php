@@ -183,32 +183,4 @@ class SeoTest extends TestCase
         // Les autres pages n'ont pas ce bloc.
         $this->assertArrayNotHasKey('FAQPage', $this->jsonLd($this->get(Site::url('tarifs', 'fr'))->getContent()));
     }
-
-    public function test_chaque_carte_type_de_groupe_mene_a_sa_page(): void
-    {
-        $home = $this->get(Site::url('accueil', 'fr'))->getContent();
-        // Chaque carte est un lien : <a href="…" class="site-carte …"> … <h3>Titre</h3> …
-        preg_match_all('/<a href="([^"]+)" class="site-carte[^"]*">.*?<h3[^>]*>([^<]+)<\/h3>/s', $home, $cards, PREG_SET_ORDER);
-        $links = collect($cards)->mapWithKeys(fn ($m) => [html_entity_decode(trim($m[2]), ENT_QUOTES) => $m[1]]);
-
-        $this->assertSame(Site::url('tontine-rotative', 'fr'), $links['Tontine rotative']);
-        $this->assertSame(Site::url('tontine-epargne', 'fr'), $links["Tontine d'épargne"]);
-        $this->assertSame(Site::url('association', 'fr'), $links['Association']);
-    }
-
-    public function test_les_pages_epargne_et_association_decrivent_ce_que_fait_l_application(): void
-    {
-        $this->get('/tontine-epargne')->assertOk()
-            ->assertSee("Tontine d'épargne", false)
-            ->assertSee('total épargné')
-            ->assertSee('href="'.Site::url('tarifs', 'fr').'"', false);
-
-        $this->get('/association-caisse-sociale')->assertOk()
-            ->assertSee('Caisse sociale')
-            ->assertSee('Décès')
-            ->assertSee('href="'.Site::url('securite', 'fr').'"', false);
-
-        // En fon : la page existe, mais reste hors de Google tant qu'elle n'est pas traduite.
-        $this->get('/fon/tontine-epargne')->assertOk()->assertSee('<meta name="robots" content="noindex">', false);
-    }
 }

@@ -201,8 +201,8 @@
             <div class="grid gap-4 md:grid-cols-3 lg:gap-6">
                 @foreach ([
                     ['motif-rotative', 'Tontine rotative', "Chacun cotise, un membre reçoit à son tour. Alodo fixe l'ordre des tours et le montre à tous.", Site::url('tontine-rotative')],
-                    ['motif-epargne', "Tontine d'épargne", 'Chacun met de côté et retrouve sa part à la fin. Alodo tient le solde de chacun, au franc près.', Site::url('tontine-epargne')],
-                    ['motif-association', 'Association', 'Cotisations, caisse sociale, amendes, plusieurs responsables. Tout le bureau voit la même chose.', Site::url('association')],
+                    ['motif-epargne', "Tontine d'épargne", 'Chacun met de côté et retrouve sa part à la fin. Alodo tient le solde de chacun, au franc près.', Site::url('faq')],
+                    ['motif-association', 'Association', 'Cotisations, caisse sociale, amendes, plusieurs responsables. Tout le bureau voit la même chose.', Site::url('tarifs')],
                 ] as [$motif, $title, $text, $href])
                     <a href="{{ $href }}" class="site-carte group bg-white">
                         <x-site.icone :nom="$motif" class="size-[72px]" />
