@@ -20,6 +20,26 @@ if ('serviceWorker' in navigator) {
 startOffline();
 
 /*
+ * F-5 : la Content-Security-Policy interdit le JavaScript écrit dans le HTML (onchange="…", onsubmit="…").
+ * Les deux petits comportements qui en avaient besoin sont ici, déclenchés par un attribut data-.
+ */
+// <select data-navigate-on-change="/adresse?membre="> : choisir une option ouvre l'adresse + la valeur.
+document.querySelectorAll('[data-navigate-on-change]').forEach((select) => {
+    select.addEventListener('change', () => {
+        window.location = select.dataset.navigateOnChange + encodeURIComponent(select.value);
+    });
+});
+// <form data-confirm="Supprimer… ?"> : demande une confirmation avant d'envoyer.
+document.querySelectorAll('form[data-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm(form.dataset.confirm)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    });
+});
+
+/*
  * Boutons pendant l'envoi d'un formulaire (maquette, « Le tour » exemple 1).
  *
  * 1. Dès le clic, le bouton ne réagit plus : impossible d'enregistrer deux fois la même cotisation.

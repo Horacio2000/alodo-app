@@ -122,4 +122,29 @@ class SecurityHardeningTest extends TestCase
         \App\Models\OtpCode::query()->update(['attempts' => config('alodo.otp.max_attempts')]);
         $this->assertSame(\App\Services\Auth\OtpResult::TooManyAttempts, app(\App\Services\Auth\OtpService::class)->verify('+2290197000001', $code));
     }
+
+    public function test_f5_une_content_security_policy_interdit_les_scripts_venus_d_ailleurs(): void
+    {
+        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+
+        $this->assertNotNull($csp);
+        $this->assertMatchesRegularExpression("/script-src 'self'( [^;]*)?;/", $csp);
+        $this->assertStringNotContainsString('unsafe', explode(';', explode('script-src', $csp)[1])[0], 'pas de script en ligne autorisé');
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+    }
+
+    public function test_f5_aucune_vue_ne_contient_de_script_en_ligne(): void
+    {
+        // Avec la CSP, un « onclick="…" » ou un <script> sans src ne marcherait plus : tout est dans resources/js.
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($files as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php') || str_contains($file->getPathname(), 'mail')) {
+                continue;
+            }
+            $html = file_get_contents($file->getPathname());
+            $this->assertDoesNotMatchRegularExpression('/\son[a-z]+="/', $html, $file->getFilename().' contient un gestionnaire en ligne');
+            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*(src=|type="application\/json"))[^>]*>/', $html, $file->getFilename().' contient un script en ligne');
+        }
+    }
 }
