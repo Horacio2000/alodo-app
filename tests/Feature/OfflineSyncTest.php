@@ -138,4 +138,19 @@ class OfflineSyncTest extends TestCase
         $this->postJson(route('sync.operations'), ['operations' => [$this->op()]])->assertUnauthorized();
         $this->assertSame(0, Operation::count());
     }
+
+    public function test_f6_un_identifiant_d_un_autre_groupe_ne_revele_rien(): void
+    {
+        // Revue de sécurité F-6 : un trésorier d'un AUTRE groupe renvoie le client_uuid d'une cotisation d'ici.
+        $operation = $this->op();
+        $this->sync([$operation])->assertJsonPath('results.0.status', 'ok');
+
+        $other = Group::factory()->create(['starts_on' => '2026-01-05']);
+        $outsider = User::factory()->create();
+        $this->joinGroup($outsider, $other, Role::Tresorier);
+
+        $this->sync([array_merge($operation, ['group_id' => $other->id])], $outsider)
+            ->assertJsonPath('results.0.status', 'refuse')
+            ->assertJsonMissingPath('results.0.operation_id');
+    }
 }
