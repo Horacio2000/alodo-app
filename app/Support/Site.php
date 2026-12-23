@@ -14,21 +14,33 @@ use InvalidArgumentException;
 class Site
 {
     /**
-     * Les pages publiques : clé => [chemin, titre de l'onglet, description pour Google].
-     * Le chemin '' est l'accueil.
+     * Les pages publiques : clé => [chemin, title (60 caractères max, marque à la fin), description (155 max), indexable].
+     * Le chemin '' est l'accueil. Titres et descriptions : docs/seo.md, § 2.2. « indexable » = false : noindex, hors sitemap.
      */
     public const PAGES = [
-        'accueil' => ['', null, "Alodo calcule les cotisations, les tours et les pénalités de votre tontine. Reçus WhatsApp, espace membre, et l'argent reste dans la caisse du groupe. Gratuit jusqu'à 15 membres."],
-        'tarifs' => ['tarifs', 'Tarifs', "Un prix pour tout le groupe, pas pour chaque membre. Gratuit jusqu'à 15 membres, puis à partir de 2 000 FCFA par mois."],
-        'securite' => ['securite', 'Sécurité', 'Votre argent reste à votre groupe. Alodo tient les comptes, il ne tient jamais la caisse.'],
-        'faq' => ['faq', 'Questions fréquentes', 'Toutes les réponses avant de créer votre groupe : installation, argent, sécurité, abonnement.'],
-        'contact' => ['contact', 'Contact', 'Une question sur Alodo ? Une vraie personne vous répond sur WhatsApp.'],
-        'tontine-rotative' => ['tontine-rotative', 'Tontine rotative', "Gérez l'ordre des tours sans dispute : cotisations, tours, retards et reçus WhatsApp."],
-        'rejoindre' => ['rejoindre', 'Rejoindre un groupe', 'Votre trésorier vous invite sur Alodo : voyez votre solde, vos reçus et votre date de tour.'],
-        'mentions-legales' => ['mentions-legales', 'Mentions légales', 'Mentions légales du site Alodo.'],
-        'confidentialite' => ['confidentialite', 'Confidentialité', 'Comment Alodo protège vos données personnelles.'],
-        'cgu' => ['cgu', "Conditions générales d'utilisation", "Conditions générales d'utilisation d'Alodo."],
+        'accueil' => ['', 'Application de gestion de tontine au Bénin · Alodo', 'Cotisations, tours et retards calculés pour votre tontine, avec reçus WhatsApp et espace membre. L\'argent reste au groupe. Créez votre groupe gratuitement.', true],
+        'tarifs' => ['tarifs', 'Tarif d\'une application de tontine : prix par groupe · Alodo', 'Un seul prix pour tout le groupe, pas par membre : gratuit jusqu\'à 15 membres actifs, puis 2 000 FCFA par mois. Créez votre groupe gratuitement.', true],
+        'securite' => ['securite', 'Sécurité de votre tontine : l\'argent reste au groupe · Alodo', 'Alodo tient les comptes, jamais la caisse. Historique impossible à effacer, droits par rôle, données protégées. Lisez comment, puis créez votre groupe.', true],
+        'faq' => ['faq', 'Questions sur la gestion de tontine en ligne · Alodo', 'Installation, argent, sécurité, abonnement : les réponses avant de commencer. Une autre question ? Écrivez-nous sur WhatsApp ou créez votre groupe.', true],
+        'contact' => ['contact', 'Contact : une question sur votre tontine ? · Alodo', 'Écrivez-nous sur WhatsApp ou laissez un message en une minute. Une personne de l\'équipe Alodo vous répond. Parlons de votre groupe.', true],
+        'tontine-rotative' => ['tontine-rotative', 'Tontine rotative : ordre des tours et cotisations · Alodo', 'Fixez l\'ordre des tours, calculez le montant de chaque tour, suivez les retards et envoyez les reçus WhatsApp. Créez votre tontine rotative gratuitement.', true],
+        'rejoindre' => ['rejoindre', 'Rejoindre le groupe de votre trésorier · Alodo', 'Votre trésorier vous invite sur Alodo. Voyez votre solde, vos reçus et la date de votre tour, sans mot de passe. Ouvrez le lien reçu sur WhatsApp.', false],
+        'mentions-legales' => ['mentions-legales', 'Mentions légales · Alodo', 'Éditeur, directeur de la publication, hébergement et contact du site Alodo, l\'application de gestion de tontine au Bénin.', true],
+        'confidentialite' => ['confidentialite', 'Confidentialité et données personnelles · Alodo', 'Quelles données Alodo garde, pourquoi, qui les voit et comment exercer vos droits. Une question ? Écrivez-nous depuis la page Contact.', true],
+        'cgu' => ['cgu', 'Conditions générales d\'utilisation · Alodo', 'Ce que fait Alodo, pour qui, comment fonctionne l\'abonnement et qui est responsable de quoi. À lire avant de créer votre groupe.', true],
     ];
+
+    /**
+     * SEO : les pages déjà traduites en fon (relues par un locuteur natif). Tant qu'une page n'y est pas,
+     * sa version /fon est en français : elle reste hors de Google (noindex, pas de hreflang fon, hors sitemap).
+     */
+    public const FON_TRANSLATED = [];
+
+    /** Google peut-il afficher cette page, dans cette langue ? */
+    public static function indexable(string $page, string $locale): bool
+    {
+        return (self::PAGES[$page][3] ?? false) && ($locale === 'fr' || in_array($page, self::FON_TRANSLATED, true));
+    }
 
     /** Langue de la page affichée : 'fr' ou 'fon'. */
     public static function locale(): string
