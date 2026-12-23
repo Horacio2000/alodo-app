@@ -22,6 +22,7 @@ class SiteVitrineTest extends TestCase
             '/tarifs' => 'Abonnement',
             '/securite' => 'Sécurité',
             '/faq' => 'Le responsable peut-il prendre une commission ?',
+            '/guides' => 'Gérer votre tontine, pas à pas.',
             '/contact' => 'Ou laissez-nous un message',
             '/tontine-rotative' => '60 000 F',
             '/tontine-epargne' => 'total épargné',

@@ -1,6 +1,6 @@
 {{--
     Pied de page du site (Figma : « Pied de page / Desktop » et « / Mobile »).
-    Les pages « Guides », « À propos » et « Ambassadeurs » n'existent pas encore :
+    Les pages « À propos » et « Ambassadeurs » n'existent pas encore :
     leur nom s'affiche avec « bientôt », sans lien, plutôt qu'un lien qui mène à une erreur.
     Facebook et TikTok ne s'affichent que si leur adresse est réglée (config/alodo.php).
 --}}
@@ -8,7 +8,7 @@
     use App\Support\Site;
     $columns = [
         'Produit' => [['Fonctionnalités', Site::url('accueil', null, 'fonctionnalites')], ['Tarifs', Site::url('tarifs')], ['Sécurité', Site::url('securite')]],
-        'Aide' => [['FAQ', Site::url('faq')], ['Guides', null], ['Contact', Site::url('contact')]],
+        'Aide' => [['FAQ', Site::url('faq')], ['Guides', Site::url('guides')], ['Contact', Site::url('contact')]],
         'Alodo' => [['À propos', null], ['Ambassadeurs', null]],
         'Légal' => [['Mentions légales', Site::url('mentions-legales')], ['Confidentialité', Site::url('confidentialite')], ['CGU', Site::url('cgu')]],
     ];
