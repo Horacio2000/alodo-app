@@ -19,7 +19,7 @@ class SiteVitrineTest extends TestCase
     {
         $pages = [
             '/' => 'Votre tontine, sans cahier ni calculs.',
-            '/tarifs' => 'Association',
+            '/tarifs' => 'Abonnement',
             '/securite' => 'Sécurité',
             '/faq' => 'Le responsable peut-il prendre une commission ?',
             '/contact' => 'Ou laissez-nous un message',

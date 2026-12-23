@@ -10,7 +10,7 @@
                 Pour les tontines et les associations du Bénin
             </p>
             <h1 class="titre-xl">Votre tontine, sans cahier ni calculs.</h1>
-            <p class="texte-l text-encre-doux">Alodo calcule les cotisations, les tours et les pénalités à votre place. Chaque membre reçoit son reçu sur WhatsApp. Et l'argent reste toujours dans la caisse du groupe.</p>
+            <p class="texte-l text-encre-doux">L'application qui tient les comptes de votre tontine : Alodo calcule les cotisations, les tours et les pénalités à votre place. Chaque membre reçoit son reçu sur WhatsApp. Et l'argent reste toujours dans la caisse du groupe.</p>
             <div class="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <a href="{{ route('register') }}" class="btn btn-primaire sm:whitespace-nowrap px-7">Créer mon groupe gratuitement <x-site.fleche /></a>
                 <a href="#comment-ca-marche" class="flex items-center gap-2 whitespace-nowrap font-semibold hover:text-rouge-texte">
@@ -100,7 +100,7 @@
     <section id="comment-ca-marche" class="scroll-mt-20 bg-brume">
         <div class="site-conteneur site-section flex flex-col gap-10">
             <div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-                <x-site.titre-section etiquette="Comment ça marche" titre="Prêt en 5 minutes. Promis." />
+                <x-site.titre-section etiquette="Comment ça marche" titre="Comment ça marche, en 3 étapes." />
                 <x-site.ecouter-fon />
             </div>
             <ol class="grid gap-4 md:grid-cols-3 lg:gap-6">
@@ -140,7 +140,7 @@
                     <p class="etiquette">Pour le trésorier et le président</p>
                     <ul class="mt-5 flex flex-col gap-3.5">
                         @foreach ([
-                            ['Fini les additions du dimanche soir.', 'Les totaux sont toujours justes, à jour, sans calculatrice.'],
+                            ['Fini les additions du dimanche soir.', 'Alodo calcule les totaux à chaque saisie, sans calculatrice.'],
                             ['Fini les contestations.', 'Chaque paiement a son reçu. Les chiffres parlent pour vous.'],
                             ['Moins de relances gênantes.', "Alodo prépare le rappel pour les retardataires. Vous n'avez plus à jouer le gendarme."],
                             ["Un bilan propre pour l'assemblée.", 'Le résumé du cycle en PDF, prêt à partager.'],
@@ -200,7 +200,7 @@
             <x-site.titre-section etiquette="Types de groupes" titre="Votre groupe a sa façon de faire. Alodo la suit." />
             <div class="grid gap-4 md:grid-cols-3 lg:gap-6">
                 @foreach ([
-                    ['motif-rotative', 'Tontine rotative', "Chacun cotise, un membre reçoit à son tour. Alodo gère l'ordre des tours sans dispute.", Site::url('tontine-rotative')],
+                    ['motif-rotative', 'Tontine rotative', "Chacun cotise, un membre reçoit à son tour. Alodo fixe l'ordre des tours et le montre à tous.", Site::url('tontine-rotative')],
                     ['motif-epargne', "Tontine d'épargne", 'Chacun met de côté et retrouve sa part à la fin. Alodo tient le solde de chacun, au franc près.', Site::url('faq')],
                     ['motif-association', 'Association', 'Cotisations, caisse sociale, amendes, plusieurs responsables. Tout le bureau voit la même chose.', Site::url('tarifs')],
                 ] as [$motif, $title, $text, $href])
@@ -215,9 +215,9 @@
         </div>
     </section>
 
-    {{-- Groupes pilotes (aucun faux témoignage : « construit avec des trésoriers ») --}}
+    {{-- Groupes pilotes (aucun faux témoignage). SEO étape 3 : un fait daté plutôt qu'une affirmation. --}}
     <section class="site-conteneur site-section flex flex-col gap-10">
-        <x-site.titre-section etiquette="Groupes pilotes" titre="Construit avec des trésoriers, pas dans un bureau." />
+        <x-site.titre-section etiquette="Groupes pilotes" titre="En test avec nos premiers groupes." />
         <div class="flex max-w-[820px] flex-col items-start gap-5 rounded-3xl bg-brume p-7 lg:p-10">
             <p class="texte-l">Alodo est né d'une question simple posée à des trésoriers de tontines au Bénin : « Qu'est-ce qui vous fatigue le plus ? » Leurs réponses ont dessiné chaque écran.</p>
             <p class="texte-l text-encre-doux">En ce moment, Alodo est en test avec ses premiers groupes au Bénin. Vous voulez faire partie des premiers ?

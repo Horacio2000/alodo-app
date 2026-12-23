@@ -3,7 +3,7 @@
     Utilisation : <x-layout title="Mon titre"> ... </x-layout>
     Le contenu placé entre les balises arrive dans la variable $slot.
 --}}
-@props(['title' => null])
+@props(['title' => null, 'indexable' => false])
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -11,6 +11,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#FFFFFF">
     <title>{{ $title ? $title.' · ' : '' }}Alodo</title>
+    {{-- SEO : les écrans de l'application (connexion, espace connecté, hors ligne…) n'ont rien à faire
+         dans Google. Seule une page qui le demande (page publique d'une Mutuelle) peut être indexée. --}}
+    @unless ($indexable)
+        <meta name="robots" content="noindex">
+    @endunless
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     {{-- Application installable sur l'écran d'accueil (PWA, NF-05). --}}
     <link rel="manifest" href="/manifest.webmanifest">

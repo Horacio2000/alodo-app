@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\Mutuelle;
 use App\Support\Phone;
 use App\Support\Site;
 use Illuminate\Http\RedirectResponse;
@@ -60,7 +61,6 @@ class SiteController extends Controller
         return redirect(Site::url('contact', $locale).'#formulaire')->with('contact_sent', true);
     }
 
-    /** Plan du site pour les moteurs de recherche (pages en français : le fon n'a pas encore de textes). */
     /**
      * robots.txt (QA-20) : généré par Laravel et non plus un fichier fixe, pour écrire l'adresse
      * complète du plan du site, qui change entre l'ordinateur et le serveur.
@@ -74,6 +74,8 @@ class SiteController extends Controller
             'Disallow: /tableau-de-bord',
             'Disallow: /a/',
             'Disallow: /admin',
+            'Disallow: /profil',
+            'Disallow: /notifications',
             '',
             'Sitemap: '.route('site.sitemap'),
             '',
@@ -82,11 +84,18 @@ class SiteController extends Controller
 
     public function sitemap(): Response
     {
+        // SEO : seulement les pages que Google peut afficher (Site::indexable) : pas de page fon encore
+        // en français, pas de page d'invitation. <lastmod> = date de la dernière version du site déployée.
+        $lastmod = date('Y-m-d', (int) (filemtime(resource_path('views/site')) ?: time()));
         $urls = collect(array_keys(Site::PAGES))
-            ->reject(fn (string $page) => $page === 'rejoindre') // page d'invitation, pas faite pour Google
-            // QA-20 : chaque page en français ET en fon.
-            ->flatMap(fn (string $page) => [Site::url($page, 'fr'), Site::url($page, 'fon')])
-            ->map(fn (string $url) => '<url><loc>'.e($url).'</loc></url>')
+            ->flatMap(fn (string $page) => collect(['fr', 'fon'])
+                ->filter(fn (string $locale) => Site::indexable($page, $locale))
+                ->map(fn (string $locale) => Site::url($page, $locale)))
+            ->map(fn (string $url) => '<url><loc>'.e($url).'</loc><lastmod>'.$lastmod.'</lastmod></url>')
+            ->implode('');
+        // Les pages de Mutuelle que leur créateur a rendues publiques (is_public), avec leur date de mise à jour.
+        $urls .= Mutuelle::where('is_public', true)->orderBy('id')->get(['slug', 'updated_at'])
+            ->map(fn (Mutuelle $m) => '<url><loc>'.e(route('mutuelles.public', $m)).'</loc><lastmod>'.$m->updated_at->format('Y-m-d').'</lastmod></url>')
             ->implode('');
 
         return response('<?xml version="1.0" encoding="UTF-8"?>'

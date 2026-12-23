@@ -122,10 +122,11 @@ class QaLot2Test extends TestCase
         $this->get(route('site.contact'))->assertSee('https://wa.me/22901970000?', false);
     }
 
-    public function test_qa20_le_sitemap_liste_aussi_les_pages_en_fon_et_robots_le_signale(): void
+    public function test_qa20_le_sitemap_liste_les_pages_et_robots_le_signale(): void
     {
+        // SEO étape 3 : les pages fon restent hors du sitemap tant qu'elles ne sont pas traduites (Site::FON_TRANSLATED).
         $this->get(route('site.sitemap'))->assertOk()
-            ->assertSee(url('/fon/tarifs'), false)->assertSee(url('/tarifs'), false);
+            ->assertDontSee(url('/fon/tarifs'), false)->assertSee(url('/tarifs'), false);
         $this->get('/robots.txt')->assertOk()
             ->assertSee('Sitemap: '.route('site.sitemap'), false)->assertSee('Disallow: /groupes', false);
     }

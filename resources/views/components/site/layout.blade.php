@@ -11,9 +11,11 @@
 @props(['page', 'fond' => 'bg-white'])
 @php
     use App\Support\Site;
-    [$path, $pageTitle, $description] = Site::PAGES[$page];
+    // Le title contient déjà la marque à la fin (docs/seo.md) : on l'affiche tel quel.
+    [$path, $title, $description] = Site::PAGES[$page];
     $locale = Site::locale();
-    $title = $pageTitle ? $pageTitle.' · Alodo' : 'Alodo · Votre tontine, sans cahier ni calculs';
+    $indexable = Site::indexable($page, $locale);
+    $fonReady = Site::indexable($page, 'fon');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -24,9 +26,18 @@
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ Site::url($page) }}">
-    {{-- Les deux langues du site, pour les moteurs de recherche. --}}
-    <link rel="alternate" hreflang="fr" href="{{ Site::url($page, 'fr') }}">
-    <link rel="alternate" hreflang="fon" href="{{ Site::url($page, 'fon') }}">
+    @if ($indexable)
+        {{-- Les langues de la page, pour les moteurs de recherche. « x-default » : la page à montrer quand
+             aucune langue ne correspond (le français). Le fon n'apparaît qu'une fois la page traduite. --}}
+        <link rel="alternate" hreflang="fr" href="{{ Site::url($page, 'fr') }}">
+        @if ($fonReady)
+            <link rel="alternate" hreflang="fon" href="{{ Site::url($page, 'fon') }}">
+        @endif
+        <link rel="alternate" hreflang="x-default" href="{{ Site::url($page, 'fr') }}">
+    @else
+        {{-- Page d'invitation, ou page fon encore en français : Google ne l'affiche pas (docs/seo.md). --}}
+        <meta name="robots" content="noindex">
+    @endif
     {{-- Aperçu quand on partage le lien sur WhatsApp ou Facebook. --}}
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Alodo">
@@ -34,7 +45,27 @@
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ Site::url($page) }}">
     <meta property="og:image" content="{{ asset('site/og-image.png') }}">
-    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale" content="fr_BJ">
+    @if ($page === 'accueil')
+        {{-- Qui est Alodo, et ce que fait l'application. Pas de note ni d'avis inventés. --}}
+        <x-site.donnees-structurees :data="array_filter([
+            '@type' => 'Organization',
+            'name' => 'Alodo',
+            'url' => url('/'),
+            'logo' => asset('icons/icon-512.png'),
+            'contactPoint' => Site::hasWhatsapp() ? ['@type' => 'ContactPoint', 'contactType' => 'customer support', 'url' => Site::whatsapp(), 'availableLanguage' => ['French']] : null,
+        ])" />
+        <x-site.donnees-structurees :data="[
+            '@type' => 'SoftwareApplication',
+            'name' => 'Alodo',
+            'url' => url('/'),
+            'applicationCategory' => 'FinanceApplication',
+            'operatingSystem' => 'Web',
+            'description' => $description,
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'XOF', 'description' => 'Gratuit jusqu\'à 15 membres actifs'],
+        ]" />
+    @endif
+    {{ $head ?? '' }}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     @vite(['resources/css/app.css', 'resources/js/site.js'])

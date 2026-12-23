@@ -18,6 +18,8 @@ class MutuelleRequest extends FormRequest
             // Specs 4.4 : règlement PDF limité à 2 Mo.
             'rules_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.config('alodo.uploads.rules_pdf_max_kb')],
             'remove_rules_pdf' => ['nullable', 'boolean'],
+            // SEO : une case cochée envoie « 1 » ; décochée, elle n'envoie rien (= privée).
+            'is_public' => ['nullable', 'boolean'],
         ];
     }
 

@@ -149,7 +149,8 @@ class SecurityHardeningTest extends TestCase
             }
             $html = file_get_contents($file->getPathname());
             $this->assertDoesNotMatchRegularExpression('/\son[a-z]+="/', $html, $file->getFilename().' contient un gestionnaire en ligne');
-            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*(src=|type="application\/json"))[^>]*>/', $html, $file->getFilename().' contient un script en ligne');
+            // Exceptions : un script servi par Alodo (src=), ou un bloc de données jamais exécuté (JSON, JSON-LD du SEO).
+            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*(src=|type="application\/(ld\+)?json"))[^>]*>/', $html, $file->getFilename().' contient un script en ligne');
         }
     }
 }

@@ -32,6 +32,7 @@ class MutuelleService
             'slug' => $this->uniqueSlug($data['name']),
             'description' => $data['description'] ?? null,
             'rules_text' => $data['rules_text'] ?? null,
+            'is_public' => (bool) ($data['is_public'] ?? false),
             'banner_path' => $banner ? $this->storeBanner($banner) : null,
             'rules_pdf_path' => $rulesPdf ? $this->storeRulesPdf($rulesPdf) : null,
         ]);
@@ -47,12 +48,13 @@ class MutuelleService
      */
     public function update(Mutuelle $mutuelle, User $actor, array $data, ?UploadedFile $banner = null, ?UploadedFile $rulesPdf = null, bool $removeRulesPdf = false): Mutuelle
     {
-        $before = $mutuelle->only(['name', 'description', 'rules_text', 'banner_path', 'rules_pdf_path']);
+        $before = $mutuelle->only(['name', 'description', 'rules_text', 'banner_path', 'rules_pdf_path', 'is_public']);
 
         $mutuelle->fill([
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
             'rules_text' => $data['rules_text'] ?? null,
+            'is_public' => (bool) ($data['is_public'] ?? false),
         ]);
 
         if ($banner) {

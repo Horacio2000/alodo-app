@@ -10,7 +10,7 @@
         <div class="flex flex-col gap-[18px]">
             <p class="etiquette text-rouge-texte">Contact</p>
             <h1 class="titre-xl max-w-[820px]">Parlons de votre groupe.</h1>
-            <p class="texte-l max-w-[720px] text-encre-doux">Une question, un doute, une idée ? Une vraie personne vous répond.</p>
+            <p class="texte-l max-w-[720px] text-encre-doux">Une question, un doute, une idée ? Une vraie personne vous répond. La réponse est <a href="{{ Site::url('faq') }}" class="lien">peut-être déjà dans la FAQ</a>.</p>
         </div>
     </section>
 

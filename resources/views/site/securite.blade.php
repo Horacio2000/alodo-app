@@ -1,4 +1,5 @@
 {{-- Page Sécurité (Figma : « 3 · Sécurité »). --}}
+@php use App\Support\Site; @endphp
 <x-site.layout page="securite">
 
     <section class="bg-encre text-white">
@@ -54,10 +55,10 @@
         </div>
     </section>
 
-    {{-- Nos garanties --}}
+    {{-- Comment Alodo protège le groupe (des faits vérifiables dans l'application, pas des promesses) --}}
     <section class="bg-brume">
         <div class="site-conteneur site-section flex flex-col gap-10">
-            <x-site.titre-section etiquette="Garanties" titre="Ce que nous vous promettons." />
+            <x-site.titre-section etiquette="Protection" titre="Comment Alodo protège votre groupe." />
             <div class="grid gap-4 md:grid-cols-2 lg:gap-6">
                 <div class="site-carte bg-white">
                     <span class="pastille-icone bg-rouge-clair text-rouge-texte"><x-site.icone nom="history" class="size-[23px]" /></span>
@@ -80,6 +81,8 @@
                     <p class="text-encre-doux">Alodo sert aux tontines et associations entre personnes qui se connaissent. Nous n'acceptons pas les tontiniers, les collecteurs ni l'Adogbè.</p>
                 </div>
             </div>
+            {{-- Maillage interne (docs/seo.md) : des ancres qui disent où mène le lien. --}}
+            <p class="text-encre-doux">Pour aller plus loin : <a href="{{ Site::url('confidentialite') }}" class="lien">comment nous protégeons vos données</a>, <a href="{{ Site::url('faq') }}" class="lien">vos questions sur l'argent du groupe</a> et <a href="{{ Site::url('tarifs') }}" class="lien">le prix pour votre groupe</a>.</p>
         </div>
     </section>
 

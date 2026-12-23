@@ -13,8 +13,8 @@
         <div class="flex w-full max-w-[560px] flex-col gap-5">
             <div class="flex flex-col items-center gap-3.5 rounded-[28px] bg-white p-7 text-center lg:p-10">
                 <x-site.icone nom="motif-invitation" class="size-16" />
-                <p class="text-encre-doux">Votre trésorier vous invite dans</p>
-                <h1 class="titre-xl">votre groupe sur Alodo.</h1>
+                {{-- SEO : toute la phrase dans le H1 (avant, Google ne lisait que « votre groupe sur Alodo. »). Même rendu. --}}
+                <h1 class="titre-xl"><span class="mb-3.5 block font-sans text-base font-normal leading-6 tracking-normal text-encre-doux">Votre trésorier vous invite dans</span> votre groupe sur Alodo.</h1>
             </div>
 
             <ul class="rounded-3xl bg-white px-6 py-2 lg:px-8">
