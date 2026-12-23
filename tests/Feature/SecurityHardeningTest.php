@@ -66,4 +66,18 @@ class SecurityHardeningTest extends TestCase
         }
         $this->get('/connexion')->assertSee('Après 5 erreurs, le code PIN est bloqué 15 minutes.');
     }
+
+    public function test_f2_une_image_aux_dimensions_enormes_est_refusee_avant_d_etre_decodee(): void
+    {
+        $user = User::factory()->create();
+
+        // Un fichier léger peut annoncer une image géante : la décoder saturerait la mémoire du serveur.
+        $this->actingAs($user)->from(route('profile.edit'))
+            ->put(route('profile.update'), ['name' => $user->name, 'photo' => \Illuminate\Http\UploadedFile::fake()->image('geante.png', 4500, 10)])
+            ->assertSessionHasErrors(['photo' => "L'image photo est trop grande : 4 000 pixels de côté au maximum."]);
+
+        $this->actingAs($user)->from(route('profile.edit'))
+            ->put(route('profile.update'), ['name' => $user->name, 'photo' => \Illuminate\Http\UploadedFile::fake()->image('normale.png', 800, 800)])
+            ->assertSessionHasNoErrors();
+    }
 }
