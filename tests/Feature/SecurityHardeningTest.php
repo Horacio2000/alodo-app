@@ -2,10 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\OtpCode;
 use App\Models\User;
+use App\Services\Auth\OtpResult;
+use App\Services\Auth\OtpService;
 use App\Services\Auth\PinService;
 use App\Services\WhatsApp\WhatsAppSender;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\Fakes\FakeWhatsAppSender;
 use Tests\TestCase;
@@ -73,11 +78,11 @@ class SecurityHardeningTest extends TestCase
 
         // Un fichier léger peut annoncer une image géante : la décoder saturerait la mémoire du serveur.
         $this->actingAs($user)->from(route('profile.edit'))
-            ->put(route('profile.update'), ['name' => $user->name, 'photo' => \Illuminate\Http\UploadedFile::fake()->image('geante.png', 4500, 10)])
+            ->put(route('profile.update'), ['name' => $user->name, 'photo' => UploadedFile::fake()->image('geante.png', 4500, 10)])
             ->assertSessionHasErrors(['photo' => "L'image photo est trop grande : 4 000 pixels de côté au maximum."]);
 
         $this->actingAs($user)->from(route('profile.edit'))
-            ->put(route('profile.update'), ['name' => $user->name, 'photo' => \Illuminate\Http\UploadedFile::fake()->image('normale.png', 800, 800)])
+            ->put(route('profile.update'), ['name' => $user->name, 'photo' => UploadedFile::fake()->image('normale.png', 800, 800)])
             ->assertSessionHasNoErrors();
     }
 
@@ -103,24 +108,24 @@ class SecurityHardeningTest extends TestCase
 
     public function test_f4_l_essai_d_un_code_est_compte_en_une_seule_operation_atomique(): void
     {
-        $code = app(\App\Services\Auth\OtpService::class)->send('+2290197000001');
+        $code = app(OtpService::class)->send('+2290197000001');
 
         // Deux essais envoyés en même temps ne doivent pas pouvoir dépasser la limite : le compteur
         // est augmenté par UNE requête qui vérifie la limite elle-même (« … where attempts < 5 »).
         $updates = [];
-        \Illuminate\Support\Facades\DB::listen(function ($query) use (&$updates) {
+        DB::listen(function ($query) use (&$updates) {
             if (str_starts_with(strtolower($query->sql), 'update "otp_codes"') && str_contains($query->sql, 'attempts')) {
                 $updates[] = $query->sql;
             }
         });
-        app(\App\Services\Auth\OtpService::class)->verify('+2290197000001', '000000' === $code ? '111111' : '000000');
+        app(OtpService::class)->verify('+2290197000001', $code === '000000' ? '111111' : '000000');
 
         $this->assertNotEmpty($updates);
         $this->assertMatchesRegularExpression('/"attempts" < \?/', $updates[0]);
 
         // Le code a atteint la limite : même le bon code est refusé.
-        \App\Models\OtpCode::query()->update(['attempts' => config('alodo.otp.max_attempts')]);
-        $this->assertSame(\App\Services\Auth\OtpResult::TooManyAttempts, app(\App\Services\Auth\OtpService::class)->verify('+2290197000001', $code));
+        OtpCode::query()->update(['attempts' => config('alodo.otp.max_attempts')]);
+        $this->assertSame(OtpResult::TooManyAttempts, app(OtpService::class)->verify('+2290197000001', $code));
     }
 
     public function test_f5_une_content_security_policy_interdit_les_scripts_venus_d_ailleurs(): void
