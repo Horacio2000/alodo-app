@@ -75,6 +75,9 @@ return [
     // Les images sont converties en WebP et réduites pour rester légères en 3G (NF-03).
     'uploads' => [
         'max_upload_kb' => 5120, // taille maximale du fichier envoyé, avant compression
+        // F-2 : largeur et hauteur maximales (en pixels). Un fichier léger peut cacher une image géante,
+        // qui saturerait la mémoire au décodage. Laravel lit seulement l'en-tête pour vérifier.
+        'max_image_side' => 4000,
         'profile_photo' => ['width' => 256, 'height' => 256, 'max_kb' => 30],
         'banner' => ['width' => 1200, 'height' => 400, 'max_kb' => 150],
         'rules_pdf_max_kb' => 2048,

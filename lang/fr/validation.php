@@ -28,6 +28,7 @@ return [
     'different' => 'Les champs :attribute et :other doivent être différents.',
     'digits' => 'Le champ :attribute doit contenir :digits chiffres.',
     'digits_between' => 'Le champ :attribute doit contenir entre :min et :max chiffres.',
+    'dimensions' => 'L\'image :attribute est trop grande : 4 000 pixels de côté au maximum.',
     'distinct' => 'Le champ :attribute contient une valeur en double.',
     'email' => 'Le champ :attribute doit être une adresse e-mail valide.',
     'enum' => 'La valeur choisie pour :attribute n\'est pas valide.',

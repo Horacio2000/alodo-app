@@ -55,12 +55,14 @@ class PinTest extends TestCase
         $this->assertArrayNotHasKey('pin_hash', $user->toArray(), 'jamais renvoyé en JSON');
     }
 
-    public function test_mauvais_pin_refuse_avec_les_essais_restants(): void
+    public function test_mauvais_pin_refuse(): void
     {
         $this->userWithPin();
 
+        // F-1 : plus de compte des essais restants (il révélait qu'un compte existe) ; le compteur tourne toujours.
         $this->from('/connexion')->post('/connexion', ['phone' => '0197000000', 'pin' => '000001'])
-            ->assertSessionHasErrors(['pin' => 'Numéro ou code PIN incorrect. Il vous reste 4 essai(s) avant un blocage de 15 minutes.']);
+            ->assertSessionHasErrors(['pin' => 'Numéro ou code PIN incorrect.']);
+        $this->assertSame(1, User::first()->pin_failed_attempts);
 
         $this->assertGuest();
     }

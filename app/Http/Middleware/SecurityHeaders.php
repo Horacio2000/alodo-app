@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Response;
  * - Permissions-Policy : Alodo n'utilise ni la caméra, ni le micro, ni la position ;
  * - Strict-Transport-Security (HSTS), en production seulement : le navigateur n'utilisera plus
  *   jamais HTTP pour ce site, même si quelqu'un tape http:// (protection contre les faux Wi-Fi) ;
+ * - Content-Security-Policy (F-5) : le navigateur n'exécute QUE les scripts servis par Alodo lui-même.
+ *   Si un jour un texte malveillant passait l'échappement de Blade, son <script> serait ignoré ;
  * - Cache-Control « no-store » sur les pages privées (QA-08) : après la déconnexion, le bouton
  *   « retour » ne réaffiche pas les dettes et numéros des membres sur un téléphone partagé.
  */
@@ -31,6 +33,7 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
 
         // Utilisateur connecté, ou lien personnel d'un membre (/a/{jeton}) : rien ne reste dans le navigateur.
         if ($request->user() !== null || $request->routeIs('member-space.*')) {
@@ -43,5 +46,36 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /**
+     * F-5. Chaque ligne dit d'où le navigateur peut charger quelque chose :
+     * - default-src 'self' : par défaut, seulement depuis Alodo ;
+     * - script-src 'self' : aucun script en ligne, aucun script d'un autre site ;
+     * - style-src 'unsafe-inline' : quelques largeurs de barres sont écrites dans style="" ; un style ne peut pas voler de données ;
+     * - img-src data: : les petites icônes dessinées directement dans le CSS ;
+     * - object-src 'none', base-uri 'self', frame-ancestors 'none' : pas de plugin, pas de <base> piégée, pas d'Alodo dans un cadre.
+     * En développement, `npm run dev` sert les scripts depuis son propre serveur (fichier public/hot) : on l'autorise.
+     */
+    private function contentSecurityPolicy(): string
+    {
+        $dev = '';
+        $hot = public_path('hot');
+        if (! app()->isProduction() && is_file($hot)) {
+            $origin = rtrim(trim((string) file_get_contents($hot)), '/');
+            $dev = ' '.$origin.' '.preg_replace('#^http#', 'ws', $origin);
+        }
+
+        return implode('; ', [
+            "default-src 'self'",
+            "script-src 'self'".$dev,
+            "style-src 'self' 'unsafe-inline'".$dev,
+            "img-src 'self' data:",
+            "font-src 'self'",
+            "connect-src 'self'".$dev,
+            "object-src 'none'",
+            "base-uri 'self'",
+            "frame-ancestors 'none'",
+        ]);
     }
 }

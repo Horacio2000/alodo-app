@@ -42,7 +42,7 @@
         @if ($mutuelle->groups->isNotEmpty())
             <p class="text-sm text-encre-doux">Détachez d'abord ses groupes pour pouvoir la supprimer. Les groupes eux-mêmes ne sont jamais supprimés.</p>
         @else
-            <form method="POST" action="{{ route('mutuelles.destroy', $mutuelle) }}" onsubmit="return confirm('Supprimer cette Mutuelle ?')">
+            <form method="POST" action="{{ route('mutuelles.destroy', $mutuelle) }}" data-confirm="Supprimer cette Mutuelle ?">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-danger btn-compact">Supprimer</button>

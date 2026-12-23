@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
  */
 trait SendsLoginCode
 {
-    protected function sendCodeAndRedirect(OtpService $otp, string $phone, LoginChannel $channel, ?string $email = null): RedirectResponse
+    protected function sendCodeAndRedirect(OtpService $otp, string $phone, LoginChannel $channel, ?string $email = null, bool $neutral = false): RedirectResponse
     {
         try {
             $code = $otp->send($phone, $channel, $email);
@@ -37,9 +37,9 @@ trait SendsLoginCode
             LoginChannel::Email => 'par e-mail à '.$email,
         };
 
-        $redirect = redirect()
-            ->route('verify.show')
-            ->with('status', 'Un code à '.config('alodo.otp.length')." chiffres a été envoyé {$where}.");
+        $redirect = $neutral
+            ? $this->neutralCodeRedirect($phone, $channel)
+            : redirect()->route('verify.show')->with('status', 'Un code à '.config('alodo.otp.length')." chiffres a été envoyé {$where}.");
 
         // Confort de développement : en local avec les faux envois, on affiche le code à l'écran.
         // Jamais en production (app()->isLocal() est faux sur le serveur).
@@ -48,5 +48,21 @@ trait SendsLoginCode
         }
 
         return $redirect;
+    }
+
+    /**
+     * F-1 : pour se connecter, la réponse est la MÊME que le numéro ait un compte ou non, avec ou sans
+     * e-mail. Sinon, n'importe qui pourrait tester des numéros et savoir qui utilise Alodo (et voir son e-mail).
+     */
+    protected function neutralCodeRedirect(string $phone, LoginChannel $channel): RedirectResponse
+    {
+        $length = config('alodo.otp.length');
+        $where = match ($channel) {
+            LoginChannel::WhatsApp => 'sur WhatsApp au '.Phone::display($phone),
+            LoginChannel::Email => 'à l\'adresse e-mail enregistrée dans le compte',
+        };
+
+        return redirect()->route('verify.show')->with('status', "Si ce numéro a un compte Alodo, un code à {$length} chiffres vient d'être envoyé {$where}. "
+            .'Rien reçu ? Vérifiez le numéro, essayez l\'autre moyen, ou créez un compte.');
     }
 }

@@ -55,6 +55,13 @@ class SyncController extends Controller
         }
 
         if ($existing = Operation::firstWhere('client_uuid', $uuid)) {
+            // F-6 : « déjà reçu » seulement si cette cotisation est dans un groupe où l'on encaisse.
+            // Sinon on ne dit rien d'elle (ni son numéro, ni qu'elle existe).
+            $existingGroup = Group::find($existing->group_id);
+            if (! $existingGroup || $request->user()->cannot('recordOperations', $existingGroup)) {
+                return ['client_uuid' => $uuid, 'status' => 'refuse', 'message' => 'Vous ne pouvez pas encaisser dans ce groupe.'];
+            }
+
             return ['client_uuid' => $uuid, 'status' => 'deja_recu', 'operation_id' => $existing->id];
         }
 

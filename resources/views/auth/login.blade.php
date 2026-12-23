@@ -17,6 +17,8 @@
         <x-field name="pin" label="Code PIN ({{ config('alodo.pin.length') }} chiffres)" type="password"
                  inputmode="numeric" pattern="[0-9]*" maxlength="{{ config('alodo.pin.length') }}" autocomplete="current-password"
                  class="text-center font-mono text-2xl tracking-[0.5em]" required />
+        {{-- F-1 : la règle est écrite ici pour tout le monde, au lieu de compter les essais restants dans l'erreur. --}}
+        <p class="text-sm text-encre-doux">Après {{ config('alodo.pin.max_attempts') }} erreurs, le code PIN est bloqué {{ config('alodo.pin.lock_minutes') }} minutes.</p>
         <x-button class="w-full" loading="Connexion…">Se connecter</x-button>
     </form>
 

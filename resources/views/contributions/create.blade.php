@@ -17,7 +17,7 @@
                 <label for="membership_id" class="etiquette-champ">Membre</label>
                 {{-- Changer de membre recharge la page pour pré-remplir SON montant. --}}
                 <select id="membership_id" name="membership_id" required
-                        onchange="window.location = '{{ route('contributions.create', $group) }}?membre=' + this.value"
+                        data-navigate-on-change="{{ route('contributions.create', $group) }}?membre="
                         class="champ">
                     <option value="" disabled @selected(! $selected)>Choisir…</option>
                     @foreach ($memberships as $m)
