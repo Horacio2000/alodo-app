@@ -18,16 +18,27 @@
                 <a href="#exemple" class="flex items-center gap-2 font-semibold hover:text-rouge-texte"><x-site.icone nom="play" class="size-5" /> Voir un exemple</a>
             </div>
         </div>
-        <x-site.image-a-realiser class="min-h-[360px] lg:min-h-[420px]" description="Marché Dantokpa : une vendeuse reçoit son tour entre deux clients. Regard vers sa voisine, pas vers l'objectif." />
+        {{-- Illustration (dessin plat, même style que « Les avantages » de l'accueil). Haut de page : chargée en priorité. --}}
+        <figure class="relative min-h-[360px] overflow-hidden rounded-3xl bg-white lg:min-h-[420px]">
+            <img src="{{ asset('site/images/rotative-marche-960.webp') }}"
+                 srcset="{{ asset('site/images/rotative-marche-480.webp') }} 480w, {{ asset('site/images/rotative-marche-960.webp') }} 960w"
+                 sizes="(min-width: 1024px) 480px, 100vw"
+                 width="960" height="1200" fetchpriority="high" decoding="async"
+                 alt="Illustration : au marché, une vendeuse reçoit son tour de tontine des mains de sa voisine ; sur son téléphone, le versement est validé."
+                 class="absolute inset-0 size-full object-cover">
+        </figure>
     </section>
 
     {{-- Le cas d'Afi (personnage d'illustration, pas une cliente) --}}
     <section class="bg-brume">
         <div class="site-conteneur site-section">
             <div class="grid items-center gap-6 rounded-[28px] bg-sable p-6 md:grid-cols-[220px_1fr] lg:gap-10 lg:p-10">
-                <div class="relative mx-auto flex h-[220px] w-[200px] items-end justify-center overflow-hidden rounded-3xl bg-white/50" aria-hidden="true">
-                    <x-site.icone nom="silhouette" class="h-[200px] w-[150px] translate-y-6" />
-                </div>
+                {{-- Afi est un personnage d'illustration : le dessin le montre clairement (pas de photo d'une vraie personne). --}}
+                <img src="{{ asset('site/images/rotative-afi-440.webp') }}"
+                     srcset="{{ asset('site/images/rotative-afi-220.webp') }} 220w, {{ asset('site/images/rotative-afi-440.webp') }} 440w"
+                     sizes="220px" width="220" height="220" loading="lazy" decoding="async"
+                     alt="Illustration : Afi, détendue un dimanche soir, coche les cotisations sur son téléphone ; son cahier et sa calculatrice sont posés de côté."
+                     class="mx-auto size-[220px] rounded-3xl object-cover">
                 <div class="flex flex-col gap-3.5">
                     <p class="etiquette">Le cas type</p>
                     <h2 class="titre-m">Afi, trésorière d'une tontine de 20 membres</h2>

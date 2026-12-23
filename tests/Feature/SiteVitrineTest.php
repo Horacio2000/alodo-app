@@ -46,6 +46,24 @@ class SiteVitrineTest extends TestCase
             ->assertSee('Créer mon groupe gratuitement');
     }
 
+    public function test_la_page_tontine_rotative_a_ses_illustrations(): void
+    {
+        $page = $this->get('/tontine-rotative')->assertOk();
+        // Plus d'emplacement « Photo à réaliser » : deux vraies illustrations, décrites pour les lecteurs d'écran.
+        $page->assertDontSee('Photo à réaliser')
+            ->assertSee('site/images/rotative-marche-960.webp', false)
+            ->assertSee('site/images/rotative-afi-440.webp', false)
+            ->assertSee('alt="Illustration : au marché, une vendeuse reçoit son tour de tontine', false)
+            // L'image du haut de page se voit tout de suite : chargée en priorité, pas en différé.
+            ->assertSee('fetchpriority="high"', false);
+
+        foreach (['rotative-marche-480', 'rotative-marche-960', 'rotative-afi-220', 'rotative-afi-440'] as $nom) {
+            $fichier = public_path("site/images/$nom.webp");
+            $this->assertFileExists($fichier);
+            $this->assertLessThan(200 * 1024, filesize($fichier));
+        }
+    }
+
     public function test_l_image_des_avantages_est_presente_et_legere(): void
     {
         $this->get('/')->assertOk()
