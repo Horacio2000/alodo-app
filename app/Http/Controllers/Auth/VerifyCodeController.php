@@ -63,6 +63,17 @@ class VerifyCodeController extends Controller
         }
 
         $user = User::firstWhere('phone', $pending['phone']);
+        $viaWhatsApp = ($pending['channel'] ?? null) === LoginChannel::WhatsApp->value;
+
+        // C-1 : un code d'inscription a pu partir vers une adresse e-mail tapée par n'importe qui.
+        // S'il existe (déjà, ou entre-temps) un compte pour ce numéro, ce code n'y donne pas accès.
+        if ($user !== null && ! empty($pending['register'])) {
+            $request->session()->forget('otp');
+
+            return redirect()->route('login.code')
+                ->withInput(['phone' => Phone::display($pending['phone'])])
+                ->with('status', 'Ce numéro a déjà un compte. Recevez un code pour vous connecter.');
+        }
 
         if ($user === null) {
             // Nouveau compte : le nom (et l'e-mail éventuel) viennent du formulaire d'inscription.
@@ -74,9 +85,11 @@ class VerifyCodeController extends Controller
                 'name' => $pending['name'],
                 'phone' => $pending['phone'],
                 'email' => $pending['email'] ?? null,
-                'phone_verified_at' => now(),
+                // C-1 : le numéro n'est « vérifié » que si le code est arrivé SUR ce numéro (WhatsApp).
+                // Un code reçu par e-mail prouve l'adresse e-mail, pas la possession du numéro.
+                'phone_verified_at' => $viaWhatsApp ? now() : null,
             ]);
-        } elseif ($user->phone_verified_at === null) {
+        } elseif ($viaWhatsApp && $user->phone_verified_at === null) {
             $user->update(['phone_verified_at' => now()]);
         }
 

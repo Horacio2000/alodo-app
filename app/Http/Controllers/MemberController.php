@@ -55,9 +55,18 @@ class MemberController extends Controller
             return back()->withInput()->withErrors(['phone' => $e->getMessage()]);
         }
 
+        // C-1 : le numéro avait déjà un compte Alodo, sous un autre nom. On le dit au trésorier :
+        // si ce n'est pas la bonne personne, il le voit tout de suite et peut désactiver le membre.
+        $status = $membership->user->name.' a été ajouté(e). Envoyez-lui son lien personnel.';
+        // Un compte tout neuf porte le nom tapé : seul un compte qui existait déjà peut porter un autre nom.
+        if (mb_strtolower(trim($membership->user->name)) !== mb_strtolower(trim($request->validated('name')))) {
+            $status = 'Ce numéro avait déjà un compte Alodo au nom de « '.$membership->user->name.' ». '
+                .'Vérifiez avec la personne que c\'est bien elle. '.$status;
+        }
+
         return redirect()
             ->route('members.show', [$group, $membership])
-            ->with('status', $membership->user->name.' a été ajouté(e). Envoyez-lui son lien personnel.');
+            ->with('status', $status);
     }
 
     /** Fiche d'un membre : solde, historique, actions. Visible par les gestionnaires et par le membre lui-même. */
