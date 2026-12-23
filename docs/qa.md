@@ -30,7 +30,7 @@ Yao (01 97 00 00 04) et Rachida (01 97 00 00 05) n'ont pas de PIN. Ils servent �
 
 | Id | Gravité | Catégorie | Problème | Statut |
 | :-- | :-- | :-- | :-- | :-- |
-| QA-01 | **Bloquant** | Contenu | 17 textes provisoires « [à remplir] » visibles sur le site public, dont les mentions légales | ⏳ En attente des infos légales (test ajouté) |
+| QA-01 | **Bloquant** | Contenu | 17 textes provisoires « [à remplir] » visibles sur le site public, dont les mentions légales | ✅ Pilote : « En cours » à la place des crochets (lot 2) |
 | QA-02 | Majeur | Accessibilité | Texte blanc sur le rouge Alodo : contraste 4,33 pour un minimum de 4,5, sur tous les boutons principaux | ✅ Corrigé (lot 1) |
 | QA-03 | Majeur | Affichage | Espace admin : la barre d'onglets déborde de 148 px à 360 px | ✅ Corrigé (lot 1) |
 | QA-04 | Majeur | Affichage | Pages d'erreur 403, 404, 419, 429 et 500 en anglais, sans logo ni lien de retour | ✅ Corrigé (lot 1) |
@@ -40,27 +40,28 @@ Yao (01 97 00 00 04) et Rachida (01 97 00 00 05) n'ont pas de PIN. Ils servent �
 | QA-08 | Majeur | Sécurité | Après la déconnexion, le bouton retour réaffiche les données privées | ✅ Corrigé (lot 1) |
 | QA-09 | Majeur | Performance | Requêtes N+1 : 126 requêtes SQL pour le tableau de bord avec 7 membres | ✅ Corrigé (lot 1) |
 | QA-10 | Mineur | Accessibilité | La barre de progression des paiements n'a pas de nom accessible | ✅ Corrigé (lot 1, pour la CI axe) |
-| QA-11 | Mineur | Accessibilité | Le tableau du bilan défile mais n'est pas atteignable au clavier | À faire |
-| QA-12 | Mineur | Accessibilité | Après une erreur, le curseur ne va pas sur le premier champ en erreur | À faire |
-| QA-13 | Mineur | Accessibilité | L'espace connecté n'a pas de lien « Aller au contenu » | À faire |
-| QA-14 | Mineur | Affichage | Le bouton « Annuler » de l'historique sort de la carte en 360 et 768 px | À faire |
-| QA-15 | Mineur | Affichage | Page du groupe en 360 px : titre « Règles du groupe » écrasé, nom de membre coupé | À faire |
-| QA-16 | Mineur | Fonctionnel | Un tour dont la date est passée depuis 46 jours n'est pas signalé | À faire |
-| QA-17 | Mineur | Fonctionnel | Session expirée pendant une saisie : retour à la connexion sans explication, saisie perdue | À faire |
-| QA-18 | Mineur | Sécurité | Le message de connexion révèle qu'un numéro a un compte sans PIN | À faire |
-| QA-19 | Mineur | Liens | Le bouton WhatsApp du site s'ouvre sans destinataire (`SITE_WHATSAPP` vide) | À faire |
-| QA-20 | Mineur | Liens et SEO | `sitemap.xml` sans les pages en fon, `robots.txt` sans ligne `Sitemap:` | À faire |
-| QA-21 | Mineur | Fonctionnel | Le jour de la première échéance, le membre est déjà compté « en retard » dans les rappels | À faire |
+| QA-11 | Mineur | Accessibilité | Le tableau du bilan défile mais n'est pas atteignable au clavier | ✅ Corrigé (lot 2) |
+| QA-12 | Mineur | Accessibilité | Après une erreur, le curseur ne va pas sur le premier champ en erreur | ✅ Corrigé (lot 2) |
+| QA-13 | Mineur | Accessibilité | L'espace connecté n'a pas de lien « Aller au contenu » | ✅ Corrigé (lot 2) |
+| QA-14 | Mineur | Affichage | Le bouton « Annuler » de l'historique sort de la carte en 360 et 768 px | ✅ Corrigé (lot 2) |
+| QA-15 | Mineur | Affichage | Page du groupe en 360 px : titre « Règles du groupe » écrasé, nom de membre coupé | ✅ Corrigé (lot 2) |
+| QA-16 | Mineur | Fonctionnel | Un tour dont la date est passée depuis 46 jours n'est pas signalé | ✅ Corrigé (lot 2) |
+| QA-17 | Mineur | Fonctionnel | Session expirée pendant une saisie : retour à la connexion sans explication, saisie perdue | ✅ Corrigé (lot 2) |
+| QA-18 | Mineur | Sécurité | Le message de connexion révèle qu'un numéro a un compte sans PIN | ✅ Corrigé (lot 2) |
+| QA-19 | Mineur | Liens | Le bouton WhatsApp du site s'ouvre sans destinataire (`SITE_WHATSAPP` vide) | ✅ Corrigé (lot 2) |
+| QA-20 | Mineur | Liens et SEO | `sitemap.xml` sans les pages en fon, `robots.txt` sans ligne `Sitemap:` | ✅ Corrigé (lot 2) |
+| QA-21 | Mineur | Fonctionnel | Le jour de la première échéance, le membre est déjà compté « en retard » dans les rappels | ✅ Corrigé (lot 2) |
 
 En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 
-**Lot 1 (branche `fix/qa-lot-1`) :** les 8 majeurs et QA-10 sont corrigés, chacun avec un test qui aurait détecté le problème (détail dans `docs/qa-lot-1-explications.md`). QA-01 attend les vraies informations légales : le test `PlaceholderTextTest` est prêt et le rendra bloquant à la mise en ligne. Les mineurs QA-11 à QA-21 restent à faire. Les droits entre rôles, la protection XSS et CSRF, le blocage du PIN et le double envoi ont résisté à tous les tests (voir « Ce qui fonctionne bien » à la fin).
+**Lot 1 (branche `fix/qa-lot-1`) :** les 8 majeurs et QA-10 sont corrigés, chacun avec un test qui aurait détecté le problème (détail dans `docs/qa-lot-1-explications.md`). QA-01 attend les vraies informations légales : le test `PlaceholderTextTest` est prêt et le rendra bloquant à la mise en ligne. Les mineurs QA-11 à QA-21 ont été corrigés au lot 2 (branche `fix/qa-lot-2`, voir `docs/qa-lot-2-explications.md`). Les droits entre rôles, la protection XSS et CSRF, le blocage du PIN et le double envoi ont résisté à tous les tests (voir « Ce qui fonctionne bien » à la fin).
 
 ---
 
 ## Détail des problèmes
 
 ### QA-01 · Textes provisoires visibles sur le site public
+> **Lot 2 (décision d'Horacio, 21/12/2026) :** on ouvre un pilote sans attendre toutes les infos légales. Les informations manquantes s'affichent « En cours » (`x-site.en-cours`), les notes de rédaction sont retirées. `PlaceholderTextTest` interdit désormais tout `a-remplir` et tout texte entre crochets sur les pages publiques (fr et fon).
 > **Lot 1 :** test `tests/Feature/PlaceholderTextTest.php` ajouté. Il est « incomplet » tant que les textes existent, et bloquant avec `ALODO_LAUNCH_CHECK=1` (étape ajoutée dans `docs/deploiement-vps.md`).
 - **Pages :** `/contact`, `/mentions-legales`, `/cgu`, `/confidentialite`, `/faq`, `/tarifs`, `/securite`, `/rejoindre`, `/` (accueil), en visiteur.
 - **Gravité :** bloquant pour la mise en ligne.
@@ -194,6 +195,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** ajouter `aria-label="Membres à jour"`.
 
 ### QA-11 · Tableau du bilan inaccessible au clavier sur téléphone
+> **Corrigé (lot 2) :** `role="region"`, `aria-label` et `tabindex="0"` sur le tableau. Test : `QaLot2Test`.
 - **Page :** `/groupes/1/bilan` à 360 px, en présidente ou trésorier.
 - **Gravité :** mineur.
 - **Pourquoi :** le tableau défile de côté, mais une personne au clavier ne peut pas le faire défiler.
@@ -201,6 +203,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** ajouter `tabindex="0"`, `role="region"` et `aria-label="Tableau du bilan"`.
 
 ### QA-12 · Le curseur ne va pas au champ en erreur
+> **Corrigé (lot 2) :** `resources/js/focus-error.js` place le curseur sur le premier `[aria-invalid=true]` ; le formulaire de contact marque ses champs en erreur. Test navigateur : `tests/e2e/qa-lot-2.spec.js`.
 - **Pages :** `/contact` et les formulaires de l'app.
 - **Gravité :** mineur.
 - **Reproduction :** envoyer le formulaire de contact vide. Les erreurs s'affichent, mais le curseur reste en haut de la page (`document.activeElement` = `body`).
@@ -208,12 +211,14 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** au chargement, placer le curseur sur le premier champ en erreur (`[aria-invalid=true]`) avec quelques lignes dans `resources/js/app.js`. Le composant `x-field` pose déjà `aria-invalid` et `aria-describedby`, ce qui est bien.
 
 ### QA-13 · Pas de lien « Aller au contenu » dans l'espace connecté
+> **Corrigé (lot 2) :** lien « Aller au contenu » et `<main id="contenu">` dans `components/layout.blade.php`. Test : `QaLot2Test`.
 - **Pages :** toutes les pages après connexion.
 - **Gravité :** mineur.
 - **Cause :** le site vitrine en a un (`components/site/layout.blade.php:47`), mais pas `components/layout.blade.php`.
 - **Correctif :** ajouter le même lien et un `id="contenu"` sur le `<main>`.
 
 ### QA-14 · Le bouton « Annuler » de l'historique sort de la carte
+> **Corrigé (lot 2) :** la ligne passe à la ligne et le formulaire ouvert prend toute la largeur (fiche membre et caisse sociale). Test navigateur.
 - **Pages :** `/groupes/1/membres/{id}` et `/groupes/1/caisse-sociale` à 360 et 768 px, en présidente ou trésorier.
 - **Gravité :** mineur.
 - **Reproduction :** ouvrir la fiche de Rachida sur téléphone et dérouler « Annuler » sur une pénalité. Le bouton rouge « Annuler » dépasse de 13 à 21 px à droite, coupé par la carte.
@@ -221,6 +226,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** sur petit écran, mettre le formulaire d'annulation sous la ligne et non à côté.
 
 ### QA-15 · Page du groupe serrée sur téléphone
+> **Corrigé (lot 2) :** liens sous le titre en petit écran, « 2 mains » jamais coupé. Test navigateur.
 - **Page :** `/groupes/1` à 360 px, en présidente.
 - **Gravité :** mineur.
 - **Reproduction et constats :**
@@ -230,6 +236,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** passer les liens sous le titre en petit écran, et afficher « 2 mains » sur sa propre ligne.
 
 ### QA-16 · Un tour en retard n'est pas signalé
+> **Corrigé (lot 2) :** badge « Versement prévu le …, en retard de N jours ». Test : `QaLot2Test`.
 - **Page :** `/groupes/1`, en présidente ou trésorier.
 - **Gravité :** mineur.
 - **Reproduction :** au 21/12, la carte indique « C'est le tour de Rachida Bello · jeudi 5 novembre », sans aucune mention de retard.
@@ -238,6 +245,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** si `due_on` est passée, afficher « Prévu le 5 novembre, en retard de 46 jours » en rouge. On peut aussi l'ajouter aux notifications du jour.
 
 ### QA-17 · Session expirée pendant une saisie
+> **Corrigé (lot 2) :** message « Votre session a expiré… » sur la connexion, retour au formulaire ensuite (`bootstrap/app.php`). Test : `QaLot2Test`.
 - **Page :** `/groupes/1/cotisations/nouvelle`, en trésorier.
 - **Gravité :** mineur.
 - **Reproduction :** remplir une cotisation de 7 777 FCFA, laisser expirer la session (120 minutes, simulée en effaçant les cookies), puis enregistrer. On revient à `/connexion` sans aucun message, et le montant saisi est perdu.
@@ -245,6 +253,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** afficher « Votre session a expiré, reconnectez-vous puis enregistrez à nouveau » sur la page de connexion. On peut aussi allonger `SESSION_LIFETIME` pour l'espace connecté, puisque le PIN protège déjà l'entrée.
 
 ### QA-18 · La connexion révèle qu'un compte existe sans PIN
+> **Corrigé (lot 2) :** même message « Numéro ou code PIN incorrect. » que pour un numéro inconnu ; le lien « Recevoir un code » reste sur la page. Test : `QaLot2Test`, `PinTest`.
 - **Page :** `/connexion`, en visiteur.
 - **Gravité :** mineur.
 - **Reproduction :**
@@ -254,6 +263,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** c'est un compromis entre facilité et confidentialité. On pourrait afficher le même message dans les deux cas, en ajoutant « Première connexion ? Recevez un code. ». À décider ensemble.
 
 ### QA-19 · Bouton WhatsApp du site sans destinataire
+> **Corrigé (lot 2) :** sans `SITE_WHATSAPP`, les liens mènent à la page Contact et le bouton flottant est masqué. Test : `QaLot2Test`.
 - **Pages :** `/contact`, `/` et les autres pages avec « Écrire sur WhatsApp », en visiteur.
 - **Gravité :** mineur. C'est un réglage à faire avant le lancement.
 - **Constat :** le lien est `https://wa.me/?text=…`, sans numéro, donc WhatsApp demande à qui écrire.
@@ -261,6 +271,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** renseigner le numéro WhatsApp d'Alodo dès que tu l'as. On peut aussi masquer le bouton tant que le numéro est vide.
 
 ### QA-20 · Plan du site incomplet
+> **Corrigé (lot 2) :** sitemap fr + fon, `robots.txt` généré par Laravel avec la ligne `Sitemap:` (et la conf Nginx adaptée). Les `hreflang` existaient déjà. Test : `QaLot2Test`.
 - **Pages :** `/sitemap.xml` et `/robots.txt`.
 - **Gravité :** mineur.
 - **Constat :**
@@ -270,6 +281,7 @@ En résumé : **1 bloquant, 8 majeurs, 12 mineurs**.
 - **Correctif :** ajouter les pages en fon au sitemap (`SiteController@sitemap`), la ligne `Sitemap:` à `public/robots.txt`, et des `<link rel="alternate" hreflang>` dans le layout du site.
 
 ### QA-21 · « En retard » le jour même de l'échéance
+> **Corrigé (lot 2) :** `Balance::dueToday()` et `overdue()` : l'échéance du jour est « À payer aujourd'hui », pas un retard. Test : `QaLot2Test`.
 - **Page :** `/groupes/3/rappels`, en président du groupe créé le jour de l'audit.
 - **Gravité :** mineur.
 - **Reproduction :** créer un groupe qui commence aujourd'hui. Les rappels affichent tout de suite « Un membre a un retard » et « Cotisations en retard : 2 000 FCFA ».

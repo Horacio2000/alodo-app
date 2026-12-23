@@ -20,7 +20,7 @@
         @php($supplement = $op->type === OperationType::Cotisation ? $op->related->where('type', OperationType::SupplementCommission)->sum('amount_fcfa') : 0)
         @php($penaltyPaid = $op->type === OperationType::Cotisation ? $op->related->where('type', OperationType::PaiementPenalite)->sum('amount_fcfa') : 0)
         <li class="p-4">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div @class(['line-through text-encre-doux' => $op->reversal])>
                     <p class="font-semibold">
                         @if ($op->type === OperationType::Versement)
@@ -49,12 +49,12 @@
                     <a href="{{ route('payouts.receipt', [$group, $op]) }}" class="text-sm lien">Reçu</a>
                 @elseif ($canRecord && $op->type === OperationType::Penalite && ! $op->reversal)
                     {{-- RM-12 : le trésorier annule une pénalité avec un motif. --}}
-                    <details class="text-sm">
+                    <details class="text-sm open:basis-full open:text-right">
                         <summary class="cursor-pointer lien">Annuler</summary>
-                        <form method="POST" action="{{ route('penalties.cancel', [$group, $op]) }}" class="mt-2 flex gap-2">
+                        <form method="POST" action="{{ route('penalties.cancel', [$group, $op]) }}" class="mt-2 flex w-full gap-2 text-left">
                             @csrf
                             <label for="motif-penalite-{{ $op->id }}" class="sr-only">Motif</label>
-                            <input id="motif-penalite-{{ $op->id }}" name="note" required minlength="3" class="champ min-h-10 py-1" placeholder="Motif">
+                            <input id="motif-penalite-{{ $op->id }}" name="note" required minlength="3" class="champ min-h-10 min-w-0 flex-1 py-1" placeholder="Motif">
                             <button class="btn btn-danger btn-compact">OK</button>
                         </form>
                     </details>

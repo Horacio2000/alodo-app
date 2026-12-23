@@ -108,8 +108,11 @@ class PinTest extends TestCase
     {
         User::factory()->create(['phone' => '+2290197000000']);
 
+        // QA-18 : même message qu'un numéro inconnu (on ne révèle pas que le numéro est inscrit)…
         $this->from('/connexion')->post('/connexion', ['phone' => '0197000000', 'pin' => self::PIN])
-            ->assertSessionHasErrors(['pin' => 'Vous n\'avez pas encore de code PIN. Recevez un code par WhatsApp ou e-mail pour vous connecter, puis choisissez votre PIN.']);
+            ->assertSessionHasErrors(['pin' => 'Numéro ou code PIN incorrect.']);
+        // … et la page de connexion propose toujours de recevoir un code.
+        $this->get('/connexion')->assertSee('pas encore de code PIN ?')->assertSee(route('login.code'), false);
     }
 
     public function test_premiere_connexion_par_code_puis_creation_du_pin(): void

@@ -220,7 +220,7 @@
         <x-site.titre-section etiquette="Groupes pilotes" titre="Construit avec des trésoriers, pas dans un bureau." />
         <div class="flex max-w-[820px] flex-col items-start gap-5 rounded-3xl bg-brume p-7 lg:p-10">
             <p class="texte-l">Alodo est né d'une question simple posée à des trésoriers de tontines au Bénin : « Qu'est-ce qui vous fatigue le plus ? » Leurs réponses ont dessiné chaque écran.</p>
-            <p class="texte-l text-encre-doux">En ce moment, Alodo est en test avec <span class="a-remplir">[3]</span> groupes à <span class="a-remplir">[Cotonou / Abomey-Calavi]</span>. Vous voulez faire partie des premiers ?
+            <p class="texte-l text-encre-doux">En ce moment, Alodo est en test avec ses premiers groupes au Bénin. Vous voulez faire partie des premiers ?
                 @if (Site::founderPlacesLeft() !== null)
                     Il reste {{ Site::founderPlacesLeft() }} places de membre fondateur.
                 @endif

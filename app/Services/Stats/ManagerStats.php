@@ -128,7 +128,7 @@ class ManagerStats
         if ($balance->isLate()) {
             $lateMembers++;
             // QA-07 : ce qu'un nouveau membre doit rattraper n'est pas un retard.
-            $lateAmount += $balance->late() - $balance->catchUp();
+            $lateAmount += $balance->overdue();
         }
 
         $dates = $this->ledger->dueDates($membership, $balance->paid);

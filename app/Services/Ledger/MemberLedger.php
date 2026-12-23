@@ -125,7 +125,26 @@ class MemberLedger
 
         return BalanceCalculator::balance($amounts, $dates, $dueCount, $paid)
             ->withPenalties($penalties)
-            ->withDueBeforeJoining($this->dueBeforeJoining($membership, $dates, $amounts, $dueCount));
+            ->withDueBeforeJoining($this->dueBeforeJoining($membership, $dates, $amounts, $dueCount))
+            ->withDueOnToday($this->dueOnDay($dates, $amounts, $dueCount, $today));
+    }
+
+    /**
+     * QA-21 : le montant de l'échéance qui tombe le jour $day (0 s'il n'y en a pas).
+     *
+     * @param  list<CarbonInterface>  $dates
+     * @param  list<int>  $amounts
+     */
+    private function dueOnDay(array $dates, array $amounts, int $dueCount, CarbonInterface $day): int
+    {
+        $total = 0;
+        foreach (array_slice($dates, 0, $dueCount) as $k => $dueOn) {
+            if ($dueOn->isSameDay($day)) {
+                $total += $amounts[$k] ?? 0;
+            }
+        }
+
+        return $total;
     }
 
     /**

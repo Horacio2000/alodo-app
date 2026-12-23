@@ -72,7 +72,7 @@
                 <div class="site-carte bg-white">
                     <span class="pastille-icone bg-rouge-clair text-rouge-texte"><x-site.icone nom="shield" class="size-[23px]" /></span>
                     <h3 class="titre-m">Vos données sont protégées</h3>
-                    <p class="text-encre-doux">Connexion sécurisée. Données personnelles traitées selon les règles de l'APDP au Bénin. Nous ne vendons jamais vos données. <span class="a-remplir">[À faire : déclaration auprès de l'APDP avant le lancement.]</span></p>
+                    <p class="text-encre-doux">Connexion sécurisée. Données personnelles traitées selon les règles de l'APDP au Bénin. Nous ne vendons jamais vos données. Déclaration auprès de l'APDP : <span class="en-cours">en cours</span>.</p>
                 </div>
                 <div class="site-carte bg-white">
                     <span class="pastille-icone bg-rouge-clair text-rouge-texte"><x-site.icone nom="lock" class="size-[23px]" /></span>

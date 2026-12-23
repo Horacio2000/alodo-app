@@ -23,6 +23,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-brume font-sans text-base leading-6 text-encre antialiased">
+    {{-- QA-13 : au clavier, la 1re touche Tab propose d'aller directement au contenu (sans repasser le menu). --}}
+    <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-encre focus:px-4 focus:py-2 focus:text-white">Aller au contenu</a>
     <header class="border-b border-bordure bg-white">
         <div class="mx-auto flex h-16 max-w-3xl items-center justify-between gap-3 px-4">
             <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" aria-label="Accueil Alodo">
@@ -61,7 +63,7 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-3xl px-4 py-6">
+    <main id="contenu" class="mx-auto max-w-3xl px-4 py-6" tabindex="-1">
         @if (session('status'))
             <div class="mb-4 rounded-2xl bg-vert-clair px-4 py-3 font-medium text-vert" role="status">
                 {{ session('status') }}

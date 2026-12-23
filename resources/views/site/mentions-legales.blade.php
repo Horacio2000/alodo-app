@@ -2,9 +2,9 @@
     'page' => 'mentions-legales',
     'title' => 'Mentions légales',
     'sections' => [
-        'Éditeur du site' => 'Alodo, <span class="a-remplir">[forme juridique, capital]</span>, <span class="a-remplir">[adresse à Cotonou]</span>, <span class="a-remplir">[numéro RCCM et IFU]</span>.',
-        'Directeur de la publication' => '<span class="a-remplir">[nom et prénom]</span>.',
-        'Hébergement' => '<span class="a-remplir">[nom de l\'hébergeur, adresse]</span>.',
+        'Éditeur du site' => 'Alodo. Forme juridique, adresse, RCCM et IFU : <span class="en-cours">en cours</span> (démarches d\'immatriculation pendant le pilote).',
+        'Directeur de la publication' => '<span class="en-cours">En cours</span>.',
+        'Hébergement' => '<span class="en-cours">En cours</span>.',
         'Contact' => 'Par WhatsApp ou par la page Contact du site.',
     ],
 ])

@@ -18,7 +18,7 @@
             ['Et si le trésorier part ?', "L'historique reste au groupe. Le président désigne un nouveau trésorier."],
             ['Le trésorier peut-il tricher ?', 'Chaque modification est enregistrée et chaque membre voit son propre solde. Une erreur se voit tout de suite.'],
             ['Le responsable peut-il prendre une commission ?', "Oui, si votre groupe fonctionne ainsi. Elle est fixée à la création (montant fixe, pourcentage ou une part), affichée avant que vous rejoigniez, et détaillée sur chaque reçu. C'est le responsable qui la fixe. S'il la change, chaque membre est prévenu et le changement reste dans l'historique. Cette commission va au responsable, pas à Alodo."],
-            ["Est-ce que c'est légal ?", "Oui, pour les tontines entre membres qui se connaissent. Alodo refuse les tontiniers et l'Adogbè. <span class=\"a-remplir\">[À confirmer avec un juriste avant publication.]</span>"],
+            ["Est-ce que c'est légal ?", "Oui, pour les tontines entre membres qui se connaissent. Alodo refuse les tontiniers et l'Adogbè."],
         ]],
         'utilisation' => ['Utilisation', [
             ['Ça marche sans internet ?', 'Le trésorier peut noter les cotisations hors connexion. Tout se synchronise quand le réseau revient.'],

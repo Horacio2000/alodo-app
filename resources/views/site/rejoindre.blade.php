@@ -1,6 +1,6 @@
 {{--
     Page Rejoindre (Figma : « 7 · Rejoindre ») : ce que voit un membre invité par son trésorier.
-    Les crochets [..] seront remplacés par les vraies données de l'invitation dans un prochain lot.
+    Page générique : le nom du trésorier et du groupe apparaîtront quand l'invitation aura son propre lien (QA-01).
 
     Aujourd'hui, un membre ouvre son espace avec le lien personnel reçu sur WhatsApp (/a/{jeton}, lot 2).
     Retrouver son espace avec son seul numéro demande un code de connexion : ce n'est pas encore construit,
@@ -13,13 +13,8 @@
         <div class="flex w-full max-w-[560px] flex-col gap-5">
             <div class="flex flex-col items-center gap-3.5 rounded-[28px] bg-white p-7 text-center lg:p-10">
                 <x-site.icone nom="motif-invitation" class="size-16" />
-                <p class="text-encre-doux"><span class="a-remplir">[Nom du trésorier]</span> vous invite dans</p>
-                <h1 class="titre-xl"><span class="a-remplir">[nom du groupe]</span>.</h1>
-                <ul class="flex flex-wrap justify-center gap-2">
-                    @foreach (['[X] membres', '[montant] par semaine', 'Tour [X] sur [Y]'] as $chip)
-                        <li class="rounded-full bg-brume px-3 py-1.5 text-sm font-semibold">{{ $chip }}</li>
-                    @endforeach
-                </ul>
+                <p class="text-encre-doux">Votre trésorier vous invite dans</p>
+                <h1 class="titre-xl">votre groupe sur Alodo.</h1>
             </div>
 
             <ul class="rounded-3xl bg-white px-6 py-2 lg:px-8">

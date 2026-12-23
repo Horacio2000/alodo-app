@@ -44,6 +44,13 @@
                 <span class="size-2 shrink-0 rounded-full bg-rouge" aria-hidden="true"></span>
                 C'est le tour de {{ $nextTurn->membership->user->name }} · {{ $nextTurn->due_on->translatedFormat('l j F') }}
             </p>
+            {{-- QA-16 : la cagnotte aurait déjà dû être versée : on le dit clairement au président. --}}
+            @if ($nextTurn->due_on->lt(today()))
+                @php($daysLate = (int) $nextTurn->due_on->diffInDays(today()))
+                <p class="mt-2 inline-flex rounded-full bg-rouge-clair px-3 py-1 text-sm font-semibold text-rouge-texte">
+                    Versement prévu le {{ $nextTurn->due_on->translatedFormat('j F') }}, en retard de {{ $daysLate }} {{ $daysLate > 1 ? 'jours' : 'jour' }}
+                </p>
+            @endif
         @elseif ($group->type === \App\Enums\GroupType::Rotative)
             <p class="mt-2 text-white/80">L'ordre des tours n'est pas encore tiré.</p>
         @endif
@@ -96,9 +103,10 @@
                                class="flex items-center gap-3 px-4 py-3 hover:bg-brume {{ $m->active ? '' : 'opacity-50' }}">
                                 <x-avatar :user="$m->user" />
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate font-semibold">
-                                        {{ $m->user->name }}
-                                        @if ($m->shares > 1) <span class="text-sm font-normal text-encre-doux">· {{ $m->shares }} mains</span> @endif
+                                    {{-- QA-15 : seul le nom peut être coupé ; le nombre de mains reste toujours lisible. --}}
+                                    <p class="flex min-w-0 items-baseline gap-1.5 font-semibold">
+                                        <span class="truncate">{{ $m->user->name }}</span>
+                                        @if ($m->shares > 1) <span class="shrink-0 text-sm font-normal text-encre-doux">· {{ $m->shares }} mains</span> @endif
                                     </p>
                                     <p class="text-sm text-encre-doux">{{ $row['balance']->summary() }}{{ $m->active ? '' : ' · désactivé' }}</p>
                                 </div>
@@ -135,9 +143,10 @@
     @endif
 
     <section class="mb-6 carte">
-        <div class="mb-3 flex items-center justify-between gap-3">
-            <h2 class="font-semibold">Règles du groupe</h2>
-            <div class="flex gap-4 text-sm">
+        {{-- QA-15 : sur téléphone, les liens passent sous le titre au lieu de l'écraser sur 3 lignes. --}}
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <h2 class="shrink-0 font-semibold">Règles du groupe</h2>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 @can('viewJournal', $group)
                     <a href="{{ route('audit.index', $group) }}" class="lien">Journal</a>
                 @endcan
