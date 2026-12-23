@@ -2,6 +2,11 @@
 
 **Ce document ne change aucun code.** Il prépare l'étape 3, qui attend ton accord.
 
+**Version 2 (23/12/2026)**, après tes réponses :
+- les pages de Mutuelle ne vont sur Google que si leur créateur le choisit (§ 2.2, « Page de Mutuelle ») ;
+- les promesses sont remplacées par des formulations factuelles (§ 2.5) ;
+- la limite gratuite de 15 membres est réglée (§ 1.4, point 12).
+
 **Comment l'audit a été fait :**
 - le site a tourné en local, sur la branche `main` du 23/12/2026 ;
 - un vrai navigateur a ouvert chaque page sur un écran de téléphone (390 px) ;
@@ -136,7 +141,16 @@ Pour Google, c'est du **contenu dupliqué**, déclaré comme une autre langue. C
 10. **Le même H2 apparaît sur toutes les pages** : « On cotise, on s'entraide. », dans le bandeau final. Ce n'est pas grave, mais ce n'est pas un vrai titre de section. Mieux vaut un `<p>` mis en forme comme un titre.
 11. **`/tontine-rotative` n'a qu'un lien entrant**, depuis l'accueil, et aucun depuis Tarifs ou la FAQ.
 12. **Chiffres et promesses à vérifier**, à cause de la règle « aucun chiffre inventé ».
-    - « Gratuit jusqu'à 15 membres » apparaît dans la description de l'accueil et sur Tarifs. Or `SUBSCRIPTION_FREE_MAX_MEMBERS` est **vide** dans `.env.production.example` : en production, la limite n'existe pas aujourd'hui. Le site et l'application doivent dire la même chose.
+    - « Gratuit jusqu'à 15 membres » apparaît dans la description de l'accueil et sur Tarifs. `SUBSCRIPTION_FREE_MAX_MEMBERS` était **vide** dans `.env.production.example`, donc la limite n'existait pas en production.
+      - ✅ **Réglé** : la valeur est maintenant `15` dans `.env.production.example` et `.env.example`, et un test vérifie que le modèle et la page Tarifs disent la même chose.
+      - Sur le serveur, il faudra écrire `SUBSCRIPTION_FREE_MAX_MEMBERS=15` dans le `.env`.
+      - La limite bloque seulement l'**ajout** d'un 16ᵉ membre actif. Un groupe déjà plus grand n'est pas coupé.
+    - ⚠️ **Nouveau, à décider** : la page Tarifs annonce **trois** offres. L'application n'en connaît qu'**une**, à 2 000 FCFA par mois quelle que soit la taille du groupe. Les trois offres annoncées sont :
+      - Gratuit, jusqu'à 15 membres ;
+      - Tontine, à 2 000 FCFA, de 16 à 60 membres ;
+      - Association, à 5 000 FCFA, au-delà de 60 membres.
+
+      Rien ne limite non plus l'offre Tontine à 60 membres, ni ne réserve la caisse sociale à l'offre Association. Le site doit dire la même chose que l'application. Voir le § 2.6.
     - « Prêt en 5 minutes. Promis. », « Ce que nous vous promettons » et « Construit avec des trésoriers » sont des promesses ou des affirmations à garder seulement si elles sont vraies.
     - « Afi, trésorière d'une tontine de 20 membres » et « 20 membres × 5 000 FCFA » sont présentés comme un exemple. Il faut l'écrire clairement (« Exemple : »), pour qu'on ne croie pas à un témoignage.
 13. **`/tontine-rotative` affiche « Photo à réaliser »** : un emplacement de photo visible par les visiteurs.
@@ -186,7 +200,7 @@ Pour Google, c'est du **contenu dupliqué**, déclaré comme une autre langue. C
 2. **Les recherches réelles.** Au Bénin, les gens tapent surtout des mots **français**, même quand ils parlent fon au quotidien : « tontine », « cotisation », « mutuelle », « caisse ». Les titres et descriptions des pages fon gardent donc le mot-clé français au début, suivi du texte en fon. *Pourquoi :* le moteur doit retrouver le mot tapé.
 3. **Les volumes de recherche.** Je n'ai **pas** de données fiables de volume pour le Bénin. Les intentions ci-dessous sont déduites du sens des mots. Après la mise en ligne, Google Search Console montrera les vraies recherches qui mènent à Alodo. Il faudra revoir ce document au bout de 2 à 3 mois.
 4. **L'action principale.** Chaque page commerciale se termine par « Créer mon groupe gratuitement », qui mène à `/inscription`. Le contact WhatsApp passe en second.
-   - Le mot « gratuitement » n'est juste que s'il existe vraiment une offre gratuite. Voir le problème 12.
+   - « Gratuitement » est maintenant exact : la création est gratuite, et l'offre gratuite va jusqu'à 15 membres.
 
 ### 2.2 Page par page
 
@@ -210,8 +224,8 @@ Les longueurs ont été comptées par un script. Toutes les `title` font 60 cara
   - cahier de tontine (comparer : la personne cherche à remplacer son cahier).
 - **Titres :**
   - H1 : « Votre tontine, sans cahier ni calculs. » On le garde, il est clair. Pour ajouter le mot-clé sans alourdir, le sous-titre en `<p>` peut dire « L'application qui tient les comptes de votre tontine ».
-  - « Prêt en 5 minutes. Promis. » devient « Comment ça marche ».
-  - « Construit avec des trésoriers, pas dans un bureau. » devient « Testé avec nos groupes pilotes ».
+  - « Prêt en 5 minutes. Promis. » devient « Comment ça marche, en 3 étapes ». Voir le § 2.5.
+  - « Construit avec des trésoriers, pas dans un bureau. » devient « En test avec nos premiers groupes ». C'est la même formulation que celle choisie pour le pilote (QA-01).
   - « On cotise, on s'entraide. » sort des H2.
 - **Maillage :**
   - vers Tontine rotative, avec l'ancre « gérer une tontine rotative » ;
@@ -245,7 +259,7 @@ Les longueurs ont été comptées par un script. Toutes les `title` font 60 cara
   - transparence des cotisations (s'informer) ;
   - historique des cotisations (s'informer) ;
   - confiance tontine (comparer).
-- **Titres :** « Ce que nous vous promettons. » devient « Nos engagements ». Les 4 H3 restent, à condition que chaque affirmation soit vraie dans l'application.
+- **Titres :** l'étiquette « Garanties » et le titre « Ce que nous vous promettons. » deviennent « Comment Alodo protège votre groupe ». Les 4 H3 restent : ils décrivent des faits vérifiables dans l'application (historique non effaçable, comptes du groupe, données protégées, cadre clair).
 - **Maillage :**
   - vers Confidentialité : « comment nous protégeons vos données » ;
   - vers FAQ (section Argent et sécurité) : « vos questions sur l'argent » ;
@@ -290,6 +304,7 @@ Les longueurs ont été comptées par un script. Toutes les `title` font 60 cara
   - commission du tontinier (s'informer) ;
   - pénalité de retard tontine (s'informer).
 - **Titres :**
+  - le H1 « Gérez l'ordre des tours sans dispute. » devient « Gérez l'ordre des tours, visible par tous. ». On ne peut pas garantir qu'il n'y aura aucune dispute, mais on peut dire ce que fait Alodo ;
   - « Afi, trésorière… » devient « Exemple : une tontine de 20 membres » ;
   - le H2 « Tontine rotative », qui répète le H1, devient « Créer votre tontine rotative ».
 - **Maillage :**
@@ -326,13 +341,35 @@ Les longueurs ont été comptées par un script. Toutes les `title` font 60 cara
 
 Ces pages sont générées pour chaque Mutuelle.
 
+**Ta décision : c'est le créateur de la Mutuelle qui choisit** si sa page est publique ou privée. Google ne voit que les pages publiques.
+
+**Proposition de fonctionnement (étape 3) :**
+
+- **Un réglage « Visibilité de la page »**, dans le formulaire de création et de modification de la Mutuelle :
+  - **Privée (par défaut)** : la page reste accessible avec son lien, pour les membres à qui on l'envoie. Elle porte `noindex` et n'est pas dans le sitemap. Google ne l'affiche pas ;
+  - **Publique** : la page est dans le sitemap, sans `noindex`. Google peut l'afficher, et quelqu'un qui cherche le nom de la Mutuelle la trouve.
+  - *Pourquoi privée par défaut ?* Une page publique montre le nom de la Mutuelle, celui de sa responsable et la liste de ses groupes. C'est à elle de décider de le rendre public, pas à Alodo. On appelle ça la « confidentialité par défaut ».
+- **Qui peut changer le réglage :** seulement le créateur de la Mutuelle (`owner_user_id`). C'est déjà lui qui peut la modifier (`MutuellePolicy`).
+- **En base de données :** une colonne `is_public`, de type booléen, `false` par défaut. Les Mutuelles qui existent déjà restent donc privées tant que leur créateur ne change rien.
+- **Le changement est inscrit au journal**, comme les autres modifications.
+- **Texte du réglage**, sans jargon :
+  - case « Afficher la page de ma Mutuelle sur Google » ;
+  - aide : « Si vous cochez, toute personne qui cherche le nom de votre Mutuelle peut trouver cette page : son nom, sa description, sa responsable et la liste de ses groupes. Les montants et les membres ne sont jamais affichés. »
+  - Il faudra vérifier cette dernière phrase sur la page avant de l'écrire.
+- **Tests :**
+  - une Mutuelle privée a `noindex` et n'est pas dans le sitemap ;
+  - une publique est dans le sitemap et n'a pas `noindex` ;
+  - seul le créateur peut changer le réglage.
+
+**Balises, pour les pages publiques :**
+
 - **title (gabarit)** : `{Nom de la Mutuelle} : groupes et règlement · Alodo`. Si le nom est trop long, on garde « {Nom} · Alodo ».
 - **description (gabarit)** : `{les 110 premiers caractères de la description}. Voyez ses groupes et son règlement sur Alodo.`
 - **Mot-clé principal :** le nom de la Mutuelle, plus « mutuelle » et la ville quand elles sont connues.
+- **Mots-clés secondaires :** mutuelle Bénin, caisse sociale, association d'entraide. Ils servent seulement si la description de la Mutuelle les contient : on n'ajoute pas de mots que la Mutuelle n'a pas écrits.
 - **À ajouter :**
   - un `canonical` ;
   - `og:image`, avec l'image Alodo quand il n'y a pas de bannière ;
-  - la page dans le sitemap, si la Mutuelle le veut. Il faudra peut-être une case « page visible sur Google » ;
   - un lien « Créer mon groupe gratuitement » en bas de page.
 
 ### 2.3 Les pages fon
@@ -362,12 +399,50 @@ Si tu es d'accord :
    - `FAQPage` sur `/faq`.
 6. Les titres : le H1 de `/rejoindre`, les H2 renommés et le bandeau final sorti des H2.
 7. Le maillage interne listé ci-dessus.
-8. La page de Mutuelle : `canonical`, `og:image` et lien vers l'inscription.
+8. La page de Mutuelle :
+   - le réglage public ou privé (migration `is_public`, formulaire, journal) ;
+   - `noindex` et absence du sitemap quand elle est privée ;
+   - `canonical`, `og:image` et lien vers l'inscription.
 9. Les tests :
    - un test vérifie que chaque `title` fait 60 caractères au plus et chaque description 155 au plus ;
    - un autre vérifie qu'il y a un seul H1 par page, et que le sitemap ne contient aucune page `noindex`.
+10. Le remplacement des promesses (§ 2.5).
 
-**À décider par toi avant l'étape 3 :**
-- la limite gratuite (15 membres ou pas) ;
-- les phrases « Promis » et « Ce que nous vous promettons » ;
-- l'indexation des pages de Mutuelle.
+**Décidé :**
+- la limite gratuite est de 15 membres ;
+- les promesses sont remplacées (§ 2.5) ;
+- les pages de Mutuelle sont publiques ou privées au choix du créateur.
+
+**Encore à décider :** les offres de la page Tarifs (§ 2.6).
+
+## 2.5 · Les promesses, remplacées par des faits
+
+**La règle.** On décrit ce que fait Alodo, ce qu'on peut vérifier dans l'application, et pas un résultat qu'on ne contrôle pas. Les phrases qui décrivent un fait de conception restent, comme « Alodo ne touche jamais l'argent du groupe » : c'est vrai, puisque l'application ne gère pas la caisse.
+
+| Où | Aujourd'hui | Proposition | Pourquoi |
+|---|---|---|---|
+| Accueil, « Comment ça marche » | Prêt en 5 minutes. Promis. | Comment ça marche, en 3 étapes | La durée dépend de chacun, alors que les 3 étapes sont un fait |
+| Accueil, groupes pilotes | Construit avec des trésoriers, pas dans un bureau. | En test avec nos premiers groupes | Le pilote commence à peine |
+| Accueil, fonctionnalités | Les totaux sont toujours justes, à jour, sans calculatrice | Les totaux sont calculés par Alodo à chaque saisie | Un total dépend de ce qui est saisi |
+| Accueil et Tontine rotative | Alodo gère l'ordre des tours sans dispute / Gérez l'ordre des tours sans dispute. | Alodo fixe l'ordre des tours et le montre à tous / Gérez l'ordre des tours, visible par tous. | On ne peut pas garantir l'absence de dispute, mais on peut dire que l'ordre est visible |
+| Sécurité | étiquette « Garanties », titre « Ce que nous vous promettons. » | Comment Alodo protège votre groupe | Les 4 points sont des faits, pas des promesses |
+| Tarifs, offre gratuite | Tout l'essentiel, pour toujours. | Tout l'essentiel pour démarrer. | « Pour toujours » engage sur un avenir qu'on ne connaît pas |
+| Tarifs, offre Tontine | Moins que le prix d'un cahier et d'un stylo par mois. | À garder seulement si le prix d'un cahier et d'un stylo dépasse vraiment 2 000 FCFA. Sinon : « Un prix pour tout le groupe, pas par membre. » | C'est une comparaison chiffrée à vérifier |
+
+Ces phrases restent, parce que ce sont des faits ou des règles qu'on applique :
+- « Alodo ne touche jamais l'argent », « Votre argent ne passe jamais par nous », « Il ne tient jamais la caisse » ;
+- « Nous ne vendons jamais vos données ». C'est un engagement de la politique de confidentialité : il doit rester vrai dans les CGU.
+
+## 2.6 · À décider : les offres de la page Tarifs
+
+**Le problème.** La page Tarifs annonce trois offres, mais l'application n'en applique qu'une, à 2 000 FCFA par mois, quel que soit le nombre de membres.
+
+**Deux choix possibles :**
+1. **Simplifier le site maintenant** (recommandé pour le pilote). Deux offres seulement :
+   - « Gratuit, jusqu'à 15 membres » ;
+   - « Abonnement, 2 000 FCFA par mois pour tout le groupe ».
+   - L'offre Association reviendra quand l'application saura la gérer.
+   - C'est rapide, et c'est exact.
+2. **Construire les trois offres dans l'application** : prix selon le nombre de membres, et caisse sociale réservée à l'offre Association.
+   - C'est un vrai chantier, avec des règles à écrire (que se passe-t-il à 61 membres ?) et des tests.
+
