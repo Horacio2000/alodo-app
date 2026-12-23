@@ -46,6 +46,25 @@
     <meta property="og:url" content="{{ Site::url($page) }}">
     <meta property="og:image" content="{{ asset('site/og-image.png') }}">
     <meta property="og:locale" content="fr_BJ">
+    @if ($page === 'accueil')
+        {{-- Qui est Alodo, et ce que fait l'application. Pas de note ni d'avis inventés. --}}
+        <x-site.donnees-structurees :data="array_filter([
+            '@type' => 'Organization',
+            'name' => 'Alodo',
+            'url' => url('/'),
+            'logo' => asset('icons/icon-512.png'),
+            'contactPoint' => Site::hasWhatsapp() ? ['@type' => 'ContactPoint', 'contactType' => 'customer support', 'url' => Site::whatsapp(), 'availableLanguage' => ['French']] : null,
+        ])" />
+        <x-site.donnees-structurees :data="[
+            '@type' => 'SoftwareApplication',
+            'name' => 'Alodo',
+            'url' => url('/'),
+            'applicationCategory' => 'FinanceApplication',
+            'operatingSystem' => 'Web',
+            'description' => $description,
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'XOF', 'description' => 'Gratuit jusqu\'à 15 membres actifs'],
+        ]" />
+    @endif
     {{ $head ?? '' }}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">

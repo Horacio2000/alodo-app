@@ -142,4 +142,45 @@ class SeoTest extends TestCase
             }
         }
     }
+
+    /** Les blocs de données structurées (JSON-LD) de la page, décodés. */
+    private function jsonLd(string $html): array
+    {
+        preg_match_all('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $blocks);
+
+        return collect($blocks[1])->map(fn (string $json) => json_decode($json, true, flags: JSON_THROW_ON_ERROR))->keyBy('@type')->all();
+    }
+
+    public function test_l_accueil_decrit_alodo_aux_moteurs_de_recherche(): void
+    {
+        config(['alodo.site.whatsapp' => '22900000000']);
+        $blocks = $this->jsonLd($this->get(Site::url('accueil', 'fr'))->getContent());
+
+        $this->assertSame('Alodo', $blocks['Organization']['name']);
+        $this->assertSame(url('/'), $blocks['Organization']['url']);
+        $this->assertSame('SoftwareApplication', $blocks['SoftwareApplication']['@type']);
+        $this->assertSame('0', $blocks['SoftwareApplication']['offers']['price']);
+        $this->assertSame('XOF', $blocks['SoftwareApplication']['offers']['priceCurrency']);
+        // Pas de fausse note ni de faux avis (règle des textes).
+        $this->assertArrayNotHasKey('aggregateRating', $blocks['SoftwareApplication']);
+    }
+
+    public function test_la_faq_est_lisible_par_les_moteurs_de_recherche(): void
+    {
+        $html = $this->get(Site::url('faq', 'fr'))->getContent();
+        $faq = $this->jsonLd($html)['FAQPage'];
+
+        $questions = collect($faq['mainEntity']);
+        $this->assertGreaterThanOrEqual(15, $questions->count());
+        $money = $questions->firstWhere('name', "Où va l'argent des cotisations ?");
+        $this->assertSame('Question', $money['@type']);
+        // La réponse est du texte simple : les liens HTML de la page sont retirés.
+        $this->assertStringStartsWith('Dans la caisse ou sur le compte du groupe.', $money['acceptedAnswer']['text']);
+        $this->assertStringNotContainsString('<a', $money['acceptedAnswer']['text']);
+        // Chaque question du bloc est bien visible sur la page (exigence de Google).
+        $questions->each(fn ($q) => $this->assertStringContainsString(e($q['name']), $html));
+
+        // Les autres pages n'ont pas ce bloc.
+        $this->assertArrayNotHasKey('FAQPage', $this->jsonLd($this->get(Site::url('tarifs', 'fr'))->getContent()));
+    }
 }

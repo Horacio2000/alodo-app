@@ -36,6 +36,17 @@
     ];
 @endphp
 <x-site.layout page="faq">
+    <x-slot:head>
+        {{-- Les mêmes questions que la page, en texte simple (les liens sont retirés). --}}
+        <x-site.donnees-structurees :data="[
+            '@type' => 'FAQPage',
+            'mainEntity' => collect($groups)->flatMap(fn ($group) => $group[1])->map(fn ($qa) => [
+                '@type' => 'Question',
+                'name' => $qa[0],
+                'acceptedAnswer' => ['@type' => 'Answer', 'text' => html_entity_decode(strip_tags($qa[1]), ENT_QUOTES)],
+            ])->values()->all(),
+        ]" />
+    </x-slot:head>
 
     <section class="bg-brume">
         <div class="site-conteneur flex flex-col items-center gap-7 pb-14 pt-12 text-center lg:pb-[72px] lg:pt-[88px]">
