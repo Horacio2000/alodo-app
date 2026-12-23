@@ -9,7 +9,7 @@
         <div class="flex flex-col items-start gap-7">
             <div class="flex flex-col gap-[18px]">
                 <p class="etiquette text-rouge-texte">Tontine rotative</p>
-                <h1 class="titre-xl">Gérez l'ordre des tours sans dispute.</h1>
+                <h1 class="titre-xl">Gérez l'ordre des tours, visible par tous.</h1>
                 <p class="texte-l text-encre-doux">Qui a cotisé, qui reçoit cette semaine, qui est en retard : Alodo le sait, et tout le monde le voit.</p>
             </div>
             <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">

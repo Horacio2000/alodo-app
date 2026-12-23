@@ -54,10 +54,10 @@
         </div>
     </section>
 
-    {{-- Nos garanties --}}
+    {{-- Comment Alodo protège le groupe (des faits vérifiables dans l'application, pas des promesses) --}}
     <section class="bg-brume">
         <div class="site-conteneur site-section flex flex-col gap-10">
-            <x-site.titre-section etiquette="Garanties" titre="Ce que nous vous promettons." />
+            <x-site.titre-section etiquette="Protection" titre="Comment Alodo protège votre groupe." />
             <div class="grid gap-4 md:grid-cols-2 lg:gap-6">
                 <div class="site-carte bg-white">
                     <span class="pastille-icone bg-rouge-clair text-rouge-texte"><x-site.icone nom="history" class="size-[23px]" /></span>

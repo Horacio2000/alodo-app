@@ -136,6 +136,6 @@ class ProductionReadinessTest extends TestCase
         // Le site (page Tarifs) annonce « Gratuit jusqu'à 15 membres » : la production doit appliquer cette limite.
         $env = str_replace(chr(13), '', file_get_contents(base_path('.env.production.example')));
         $this->assertMatchesRegularExpression('/^SUBSCRIPTION_FREE_MAX_MEMBERS=15$/m', $env);
-        $this->assertStringContainsString("Jusqu'à 15 membres", file_get_contents(resource_path('views/site/tarifs.blade.php')));
+        $this->assertStringContainsString("Jusqu'à 15 membres actifs", file_get_contents(resource_path('views/site/tarifs.blade.php')));
     }
 }

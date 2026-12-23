@@ -14,18 +14,20 @@
                     <p class="etiquette">Membre fondateur</p>
                     <x-site.places-fondateur class="text-xs" />
                 </div>
-                <p class="titre-m max-w-[760px]">3 000 FCFA pour 3 mois, puis 1 500 FCFA par mois pendant 1 an. Le meilleur prix, et votre voix dans le produit.</p>
+                <p class="titre-m max-w-[760px]">3 000 FCFA pour 3 mois, puis 1 500 FCFA par mois pendant 1 an. Un prix réduit, et votre avis compte pour la suite du produit.</p>
             </div>
             <a href="{{ route('register') }}" class="btn btn-clair shrink-0 self-start px-7 lg:self-center">Réserver ma place <x-site.fleche /></a>
         </div>
     </section>
 
     <section class="site-conteneur flex flex-col gap-6 pb-16 lg:pb-28">
-        <div class="grid gap-4 lg:grid-cols-3 lg:gap-6">
+        {{-- SEO étape 3 : deux offres, celles que l'application applique vraiment (config/alodo.php, « subscription »).
+             Toutes les fonctions sont dans les deux offres : seule la limite de 15 membres actifs les sépare. --}}
+        <h2 class="sr-only">Les offres</h2>
+        <div class="grid gap-4 md:grid-cols-2 lg:gap-6">
             @foreach ([
-                ['Gratuit', null, '0 FCFA', null, "Jusqu'à 15 membres. Tout l'essentiel, pour toujours.", ['Cotisations, tours et pénalités', 'Reçus WhatsApp', 'Espace membre pour chacun'], false],
-                ['Tontine', 'Le plus courant', '2 000 FCFA', 'par mois', "16 à 60 membres. Moins que le prix d'un cahier et d'un stylo par mois.", ['Tout ce qui est gratuit', 'Rappels aux retardataires', 'Bilan du cycle en PDF'], true],
-                ['Association', null, '5 000 FCFA', 'par mois', 'Plus de 60 membres, caisse sociale, plusieurs responsables. Tout le bureau voit la même chose.', ['Tout ce qui est dans Tontine', 'Caisse sociale', 'Plusieurs responsables'], false],
+                ['Gratuit', null, '0 FCFA', null, "Jusqu'à 15 membres actifs. Tout Alodo pour démarrer.", ['Cotisations, tours et pénalités', 'Reçus et rappels WhatsApp', 'Espace membre pour chacun', 'Bilan du cycle en PDF'], false],
+                ['Abonnement', 'Au-delà de 15 membres', '2 000 FCFA', 'par mois', 'Un seul prix pour tout le groupe, quel que soit le nombre de membres.', ['Tout ce qui est gratuit', 'Autant de membres que nécessaire', 'Pour 1, 3 ou 12 mois'], true],
             ] as [$name, $badge, $price, $period, $text, $features, $dark])
                 <div @class(['site-carte gap-5', 'bg-encre text-white' => $dark, 'border border-bordure bg-white' => ! $dark])>
                     <div class="flex items-center justify-between gap-2">
@@ -104,8 +106,8 @@
         </x-site.titre-section>
         <div>
             <x-site.question question="Comment je paie l'abonnement ?" :ouvert="true">Par Mobile Money, depuis le compte du groupe ou du trésorier.</x-site.question>
-            <x-site.question question="Que se passe-t-il si mon groupe dépasse 15 membres ?">Alodo vous prévient. Vous choisissez l'offre Tontine, ou vous restez à 15.</x-site.question>
-            <x-site.question question="Et si j'arrête de payer ?">Vos données restent visibles et vous pouvez télécharger votre bilan. Vous ne pouvez simplement plus ajouter de cotisations au-delà de 15 membres.</x-site.question>
+            <x-site.question question="Que se passe-t-il si mon groupe dépasse 15 membres ?">Alodo vous prévient avant d'ajouter le 16ᵉ membre. Vous prenez l'abonnement, ou vous restez à 15 membres actifs.</x-site.question>
+            <x-site.question question="Et si j'arrête de payer ?">Vos données restent visibles et vous pouvez télécharger votre bilan. Vous ne pouvez simplement plus ajouter de membre au-delà de 15.</x-site.question>
             <x-site.question question="Y a-t-il des frais cachés ?">Non. Le prix affiché est le prix payé.</x-site.question>
         </div>
     </section>
