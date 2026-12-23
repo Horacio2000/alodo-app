@@ -87,9 +87,12 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_connexion_avec_numero_inconnu_renvoie_vers_l_inscription(): void
+    public function test_connexion_avec_numero_inconnu_ne_revele_rien_et_n_envoie_rien(): void
     {
-        $this->post('/connexion/code', ['phone' => '0197000000'])->assertRedirect(route('register'));
+        // F-1 : la même réponse que pour un numéro inscrit ; la page rappelle qu'on peut créer un compte.
+        $this->post('/connexion/code', ['phone' => '0197000000'])
+            ->assertRedirect(route('verify.show'))
+            ->assertSessionHas('status', fn ($s) => str_contains($s, 'créez un compte'));
         $this->assertEmpty($this->whatsapp->sent, 'pas de message envoyé pour rien');
     }
 

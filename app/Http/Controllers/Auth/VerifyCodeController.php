@@ -35,15 +35,19 @@ class VerifyCodeController extends Controller
 
         $channel = LoginChannel::tryFrom($pending['channel'] ?? '') ?? LoginChannel::default();
         // Les autres canaux possibles, pour « Recevoir le code autrement ».
+        // F-1 : pour une connexion, on propose l'e-mail même si on ne sait pas s'il y en a un dans le compte
+        // (le dire révélerait le compte). Pour une inscription, seulement si une adresse a été tapée.
+        $registering = ! empty($pending['register']);
         $others = array_values(array_filter(
             LoginChannel::enabled(),
-            fn (LoginChannel $c) => $c !== $channel && ($c !== LoginChannel::Email || filled($pending['email'] ?? null)),
+            fn (LoginChannel $c) => $c !== $channel && ($c !== LoginChannel::Email || ! $registering || filled($pending['email'] ?? null)),
         ));
 
         return view('auth.verify', [
             'phone' => Phone::display($pending['phone']),
             'channel' => $channel,
-            'email' => $pending['email'] ?? null,
+            // F-1 : l'adresse n'est affichée que si la personne vient de la taper (inscription).
+            'email' => $registering ? ($pending['email'] ?? null) : null,
             'others' => $others,
         ]);
     }
@@ -110,11 +114,22 @@ class VerifyCodeController extends Controller
             ?? LoginChannel::tryFrom($pending['channel'] ?? '')
             ?? LoginChannel::default();
 
-        if ($channel === LoginChannel::Email && blank($pending['email'] ?? null)) {
-            throw ValidationException::withMessages(['channel' => 'Aucune adresse e-mail pour ce compte.']);
+        $request->session()->put('otp.channel', $channel->value);
+
+        // Connexion (F-1) : on relit le compte. Pas de compte, ou pas d'e-mail : rien n'est envoyé,
+        // mais la réponse est la même que si le code était parti.
+        if (empty($pending['register'])) {
+            $user = User::firstWhere('phone', $pending['phone']);
+            if ($user === null || ! $channel->availableFor($user)) {
+                return $this->neutralCodeRedirect($pending['phone'], $channel);
+            }
+
+            return $this->sendCodeAndRedirect($otp, $pending['phone'], $channel, $user->email, neutral: true);
         }
 
-        $request->session()->put('otp.channel', $channel->value);
+        if ($channel === LoginChannel::Email && blank($pending['email'] ?? null)) {
+            throw ValidationException::withMessages(['channel' => 'Indiquez une adresse e-mail à l\'inscription pour recevoir le code par e-mail.']);
+        }
 
         return $this->sendCodeAndRedirect($otp, $pending['phone'], $channel, $pending['email'] ?? null);
     }

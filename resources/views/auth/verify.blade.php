@@ -2,7 +2,7 @@
     <h1 class="mb-2 text-2xl md:text-[28px]">Entrez votre code</h1>
     <p class="mb-6 text-encre-doux">
         @switch($channel)
-            @case(\App\Enums\LoginChannel::Email) Envoyé par e-mail à <strong>{{ $email }}</strong>. Vous pouvez aussi cliquer sur le lien de l'e-mail. @break
+            @case(\App\Enums\LoginChannel::Email) Envoyé par e-mail à <strong>{{ $email ?? "l'adresse enregistrée dans votre compte" }}</strong>. Vous pouvez aussi cliquer sur le lien de l'e-mail. @break
             @default Envoyé sur WhatsApp au <strong>{{ $phone }}</strong>.
         @endswitch
         Il est valable {{ config('alodo.otp.ttl_minutes') }} minutes.
@@ -36,5 +36,7 @@
         @endif
 
         <a href="{{ route('login.code') }}" class="text-encre-doux underline">Changer de numéro</a>
+        {{-- F-1 : on ne dit pas si le numéro a un compte, alors on rappelle le chemin pour en créer un. --}}
+        <p class="text-encre-doux">Pas encore de compte ? <a href="{{ route('register') }}" class="lien">S'inscrire</a></p>
     </div>
 </x-layout>

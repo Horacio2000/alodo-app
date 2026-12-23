@@ -46,8 +46,8 @@ class LoginController extends Controller
             PinResult::NotSet => 'Numéro ou code PIN incorrect.',
             PinResult::Locked => 'Trop d\'erreurs : le code PIN est bloqué '.$pins->lockedMinutes($user).' minute(s). '
                 .'Vous pouvez aussi recevoir un code par WhatsApp ou e-mail et choisir un nouveau PIN.',
-            PinResult::Invalid => 'Numéro ou code PIN incorrect.'
-                .($user?->hasPin() ? ' Il vous reste '.$pins->attemptsLeft($user).' essai(s) avant un blocage de '.config('alodo.pin.lock_minutes').' minutes.' : ''),
+            // F-1 : la même phrase pour tous. Compter les essais restants révélait qu'un compte existe.
+            PinResult::Invalid => 'Numéro ou code PIN incorrect.',
         };
 
         if ($error) {
@@ -78,31 +78,24 @@ class LoginController extends Controller
     {
         $phone = Phone::normalize($request->validated('phone'));
 
-        // Pas de compte pour ce numéro : on envoie vers l'inscription, numéro déjà rempli.
         $user = User::firstWhere('phone', $phone);
-        if ($user === null) {
-            return redirect()
-                ->route('register')
-                ->withInput(['phone' => $request->validated('phone')])
-                ->with('status', 'Aucun compte pour ce numéro. Inscrivez-vous en une minute.');
-        }
-
         $channel = $request->channel();
-        if (! $channel->availableFor($user)) {
-            throw ValidationException::withMessages([
-                'channel' => 'Aucune adresse e-mail n\'est enregistrée pour ce compte. Choisissez WhatsApp, puis ajoutez votre e-mail dans votre profil.',
-            ]);
-        }
 
+        // L'adresse e-mail n'est PAS gardée en session : on la relit dans le compte au moment d'envoyer.
         $request->session()->put('otp', [
             'phone' => $phone,
             'channel' => $channel->value,
-            'email' => $user->email,
             // PIN oublié : après le code, on demandera directement un nouveau PIN.
             'forgot_pin' => $request->boolean('oubli'),
         ]);
 
-        return $this->sendCodeAndRedirect($otp, $phone, $channel, $user->email);
+        // F-1 : numéro inconnu, ou pas d'e-mail dans le compte : on n'envoie rien, mais on répond
+        // exactement comme si le code était parti. La page rappelle qu'on peut créer un compte.
+        if ($user === null || ! $channel->availableFor($user)) {
+            return $this->neutralCodeRedirect($phone, $channel);
+        }
+
+        return $this->sendCodeAndRedirect($otp, $phone, $channel, $user->email, neutral: true);
     }
 
     public function destroy(Request $request): RedirectResponse

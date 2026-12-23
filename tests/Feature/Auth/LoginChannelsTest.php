@@ -122,13 +122,15 @@ class LoginChannelsTest extends TestCase
         $this->get(preg_replace('#/lien/\d+#', '/lien/999', $link))->assertForbidden();
     }
 
-    public function test_connexion_par_e_mail_impossible_sans_adresse_enregistree(): void
+    public function test_connexion_par_e_mail_sans_adresse_enregistree_n_envoie_rien(): void
     {
         User::factory()->create(['phone' => '+2290197000000', 'email' => null]);
 
+        // F-1 : même réponse qu'avec une adresse (on ne révèle pas le compte), mais aucun e-mail ne part.
         $this->from('/connexion/code')
             ->post('/connexion/code', ['phone' => '0197000000', 'channel' => 'email'])
-            ->assertSessionHasErrors('channel');
+            ->assertRedirect(route('verify.show'))
+            ->assertSessionHas('status', fn ($s) => str_starts_with($s, 'Si ce numéro a un compte Alodo'));
 
         Mail::assertNothingSent();
     }
